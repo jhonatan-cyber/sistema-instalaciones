@@ -1,0 +1,1 @@
+ALTER TABLE "sale_items" ADD COLUMN "serialNumbers" TEXT[] DEFAULT ARRAY[]::TEXT[] NOT NULL;

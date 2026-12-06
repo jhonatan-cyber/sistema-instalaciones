@@ -1,0 +1,36 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/h"
+
+subject="$(head -n 1 "$1" | tr -d '\r')"
+commit_regex='^(feat|fix|docs|style|refactor|test|chore|perf|mobile|pwa)(\([[:alnum:]_.\/ -]+\))?: .{1,50}$'
+
+if [ -z "$subject" ]; then
+  echo "El mensaje de commit esta vacio."
+  exit 1
+fi
+
+if ! printf '%s\n' "$subject" | grep -Eq "$commit_regex"; then
+  echo "Formato de commit message invalido."
+  echo ""
+  echo "Formato requerido:"
+  echo "  <tipo>(<alcance>): <descripcion>"
+  echo ""
+  echo "Tipos permitidos:"
+  echo "  feat, fix, docs, style, refactor, test, chore, perf, mobile, pwa"
+  echo ""
+  echo "Ejemplos:"
+  echo "  feat(auth): agregar login con biometria"
+  echo "  fix(mobile): corregir swipe gesture"
+  echo "  pwa: mejorar cache offline"
+  echo "  docs: actualizar README mobile"
+  echo ""
+  exit 1
+fi
+
+if [ "${#subject}" -gt 72 ]; then
+  echo "El subject del commit es demasiado largo (${#subject}/72)."
+  exit 1
+fi
+
+echo "Commit message valido."
+exit 0

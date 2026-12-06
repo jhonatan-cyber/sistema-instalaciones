@@ -1,0 +1,28 @@
+# Local environment and credentials
+**/.env*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p8
+**/*.p12
+**/*.pfx
+**/*.jks
+
+# Dependencies, build output, and test artifacts
+**/node_modules/
+**/.next/
+**/.expo/
+**/.vercel/
+**/coverage/
+**/dist/
+**/build/
+**/out/
+**/test-results/
+**/playwright-report/
+**/*.tsbuildinfo
+**/*.log
+**/backups/
+
+# Local operating-system files
+**/.DS_Store
+**/Thumbs.db

@@ -1,0 +1,10 @@
+// Barrel exports - Use Cases
+export * from "./CreateProductUseCase"
+export * from "./UpdateProductUseCase"
+export * from "./DeleteProductUseCase"
+export * from "./GetProductUseCase"
+export * from "./ListProductsUseCase"
+export * from "./AdjustStockUseCase"
+export * from "./GetProductHistoryUseCase"
+export * from "./GetProductStatsUseCase"
+export * from "./ListProductsForExportUseCase"

@@ -1,0 +1,62 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/h"
+
+echo "Ejecutando pre-commit hooks..."
+
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
+JS_TS_FILES="$(printf '%s\n' "$STAGED_FILES" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs)$' || true)"
+FORMAT_FILES="$(printf '%s\n' "$STAGED_FILES" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs|json|css|md|yml|yaml)$' || true)"
+MODULE_FILES="$(printf '%s\n' "$STAGED_FILES" | grep -E '^modules/.*\.(ts|tsx)$' || true)"
+
+if [ -z "$JS_TS_FILES" ]; then
+  echo "No hay archivos JS/TS staged. Saltando checks."
+  exit 0
+fi
+
+if command -v pnpm >/dev/null 2>&1; then
+  RUNNER="pnpm"
+elif command -v npm >/dev/null 2>&1; then
+  RUNNER="npm"
+else
+  echo "pnpm o npm no encontrados."
+  exit 1
+fi
+
+run_bin() {
+  command="$1"
+  shift
+  if [ "$RUNNER" = "pnpm" ]; then
+    pnpm exec "$command" "$@"
+  else
+    npx "$command" "$@"
+  fi
+}
+
+echo "Ejecutando ESLint en archivos staged..."
+run_bin eslint $JS_TS_FILES
+if [ $? -ne 0 ]; then
+  echo "ESLint encontro errores. Corregilos antes de continuar."
+  exit 1
+fi
+
+# Run TypeScript type check for Clean Architecture rules on modules
+if [ -n "$MODULE_FILES" ]; then
+  echo "Verificando tipos en archivos de modules..."
+  pnpm type-check
+  if [ $? -ne 0 ]; then
+    echo "TypeScript encontro errores. Corregilos antes de continuar."
+    exit 1
+  fi
+fi
+
+if [ -n "$FORMAT_FILES" ]; then
+  echo "Verificando formato en archivos staged..."
+  run_bin prettier --check $FORMAT_FILES
+  if [ $? -ne 0 ]; then
+    echo "El codigo no esta formateado correctamente."
+    exit 1
+  fi
+fi
+
+echo "Pre-commit completado."
+exit 0

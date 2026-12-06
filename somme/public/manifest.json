@@ -1,0 +1,153 @@
+{
+  "name": "Somme  - Sistema de Gestión Empresarial",
+  "short_name": "Somme ERP",
+  "description": "Sistema completo para gestión empresarial con ventas, inventario, instalaciones y más",
+  "theme_color": "#3b82f6",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "scope": "/",
+  "start_url": "/dashboard?source=pwa",
+  "id": "somme-erp-app",
+  "prefer_related_applications": false,
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "icons": [
+    {
+      "src": "/icons/manifest-icon-192.maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/manifest-icon-192.maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/manifest-icon-512.maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/manifest-icon-512.maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/apple-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/manifest-icon-192.maskable.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/manifest-icon-192.maskable.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["business", "productivity", "finance"],
+  "lang": "es-ES",
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "Ir al dashboard principal",
+      "url": "/dashboard?source=shortcut",
+      "icons": [
+        { "src": "/icons/manifest-icon-192.maskable.png", "sizes": "192x192" }
+      ]
+    },
+    {
+      "name": "Nueva Venta",
+      "short_name": "Venta",
+      "description": "Crear nueva venta",
+      "url": "/sales?action=create",
+      "icons": [
+        { "src": "/icons/manifest-icon-192.maskable.png", "sizes": "192x192" }
+      ]
+    },
+    {
+      "name": "Inventario",
+      "short_name": "Inventario",
+      "description": "Ver inventario de productos",
+      "url": "/inventory?source=shortcut",
+      "icons": [
+        { "src": "/icons/manifest-icon-192.maskable.png", "sizes": "192x192" }
+      ]
+    },
+    {
+      "name": "Instalaciones",
+      "short_name": "Instalaciones",
+      "description": "Gestionar instalaciones programadas",
+      "url": "/installations?source=shortcut",
+      "icons": [
+        { "src": "/icons/manifest-icon-192.maskable.png", "sizes": "192x192" }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "/api/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "file",
+          "accept": ["image/*", ".pdf", ".doc", ".docx"]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "/api/upload",
+      "accept": {
+        "image/*": [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"],
+        "application/pdf": [".pdf"],
+        "text/csv": [".csv"],
+        "application/vnd.ms-excel": [".xls"],
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+          ".xlsx"
+        ]
+      }
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+somme",
+      "url": "/handle?protocol=%s"
+    }
+  ],
+  "related_applications": [],
+  "iarc_rating_id": "",
+  "permissions": [
+    "notifications",
+    "camera",
+    "microphone",
+    "geolocation",
+    "storage-access"
+  ]
+}
+

@@ -1,0 +1,10 @@
+{
+  "folders": [
+    { "path": "somme" },
+    { "path": "ecomerce-somme" },
+    { "path": "docs" }
+  ],
+  "settings": {
+    "typescript.autoClosingTags": false
+  }
+}
