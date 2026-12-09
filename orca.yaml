@@ -1,0 +1,33 @@
+# Orca per-workspace environment.
+#
+# Each workspace runs inside the local WSL2 Ubuntu distro over SSH. Orca dials
+# the distro through a dedicated key on 127.0.0.1:2222 and imports the repo from
+# /workspaces/sistema-instalaciones.
+#
+# One-time host preparation (run once, inside WSL, as root):
+#   wsl -d Ubuntu -u root -e bash /mnt/d/DEV/sistema-instalaciones/scripts/orca-vm/wsl-bootstrap.sh
+#
+# Then finish the interactive parts on that host:
+#   ssh -p 2222 root@127.0.0.1
+#   gh auth login && gh auth setup-git
+#   opencode auth login
+#
+# The host is persistent and shared by every workspace, so the recipe uses
+# `destroy: none`: Orca only disconnects its own SSH relay and never deletes the
+# machine. See docs/orca-environment.md for the full walkthrough.
+
+scripts:
+  setup: ./scripts/orca-vm/setup.sh
+
+environmentRecipes:
+  - id: wsl-ubuntu
+    name: WSL Ubuntu (SSH)
+    description: Local WSL2 Ubuntu host reached over SSH; persistent and free.
+    create: .\scripts\orca-vm\wsl-ssh-create.cmd
+    destroy: none
+    timeoutSeconds:
+      create: 1800
+    passEnv:
+      - GH_TOKEN
+      - GITHUB_TOKEN
+      - WSL_*
