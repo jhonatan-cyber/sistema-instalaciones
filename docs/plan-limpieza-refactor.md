@@ -1,7 +1,7 @@
 # Plan de limpieza y refactor — Workspace `sistema-instalaciones`
 
 > Documento de seguimiento. Marca las casillas a medida que avanzas.
-> Última actualización: **2026-12-09**
+> Última actualización: **2026-12-10**
 
 ---
 
@@ -48,7 +48,7 @@ tres comandos de verificación en verde.
 | 4 | Regla `no-unused-vars` + 604 avisos | ~1 día | 🟢 Hecho (604 → 0) |
 | 5 | Imágenes / rendimiento | ~1 día | 🟢 Hecho (`next/image` + optimización activa y medida; piloto Server Component en `/dashboard`, ver §10.1) |
 | 6 | Consolidación estructural | 1–2 semanas | 🟡 Parcial: el «islote» `products-catalog` no está muerto; resto pendiente |
-| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151), sale-detail-dialog (297) y PWA DB (83) troceados <400; `prisma-order-repository` iniciado (adaptador aún 1.090 líneas), `mobile-api` reducido a 296 líneas y dividido en cinco módulos (<400); `quotations-view` reducido a 375 líneas con listado (208), formulario (388), selector de productos (146), hook del catálogo (167) y hook del formulario (372) extraídos; `lib/api` queda en 373 líneas, con imágenes (130), normalizadores (276/236), endpoints de productos (389) y categoría (77) extraídos; checkout pendiente |
+| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: los monolitos listados están divididos, pero el barrido global encontró 109 fuentes por encima de 400 líneas |
 
 ---
 
@@ -398,13 +398,48 @@ Orden sugerido (mayor a menor impacto):
 - [x] `sentrix-admin/.../quotation-form-dialog.tsx` — troceado (orquestador 151)
 - [x] `sentrix-admin/components/sales/sale-detail-dialog.tsx` — 1.461 → diálogo 297, pantalla 395, impresión 297, utilidades 115, contenido PDF 198 y estilos PDF 222 (<400 cada uno)
 - [x] `sentrix-admin/lib/pwa-db.ts` — de 1.045 a 83 líneas; esquema, operaciones comunes y cachés extraídos a `pwa-db-instance.ts`, `pwa-db-core.ts` y módulos de caché por grupo (todos <400 líneas)
-- [ ] `sentrix-admin/.../prisma-order-repository.ts` — 1.249 → 1.090; helpers de mapeo, metadatos y voucher extraídos, quedan los adaptadores/transacciones
+- [x] `sentrix-admin/.../prisma-order-repository.ts` — 1.249 → 1.090 → facade 366; creación (331) y procesamiento (393) movidos a módulos dedicados; exportaciones públicas y transacciones conservadas
 - [x] `sentrix-app/src/features/.../quotations-view.tsx` — 1.558 → 375; estilos (392), componentes (315), fecha (205), utilidades (35), picker (146), diálogos (291), pantalla del formulario (388), paso de productos (146), modelo (65), hook del catálogo (167), listado (208) y hook del formulario (372) extraídos; todos <400
 - [x] `sentrix-app/src/.../mobile-api.ts` — 1.187 → 296; ventas/cotizaciones, caja/gastos, catálogo y administración extraídos a `mobile-api-sales.ts`, `mobile-api-cash.ts`, `mobile-api-catalog.ts`, `mobile-api-management.ts` y `mobile-api-branches-brands.ts` (todos <400)
 - [x] `sentrix-ecomerce/lib/api.ts` — 1.181 → 373; URL de imágenes (`api-image-urls.ts`, 130), normalizadores (`api-normalizers.ts`, 276; `api-product-normalizer.ts`, 236), endpoints de producto (`api-product-endpoints.ts`, 389) y categorías (`api-category-endpoints.ts`, 77) separados; política de caché (12) y utilidades de respuesta (23), todos <400
-- [ ] `sentrix-ecomerce/app/checkout/page.tsx` — 992
+- [x] `sentrix-ecomerce/app/checkout/page.tsx` — 992 → 389; schema y tipos (77), hook de opciones (95), formulario (235), resumen (84), pago (201) y avisos (209) extraídos
 
-Meta: ningún archivo > 400 líneas salvo generados/migraciones.
+Meta: todos los monolitos listados quedan por debajo de 400 líneas; el barrido global de fuentes no cumple todavía la meta transversal.
+
+### Barrido global de fuentes (2026-12-10)
+
+- Alcance: 2.067 archivos rastreados y no rastreados de `sentrix-admin`,
+  `sentrix-app`, `sentrix-ecomerce` y scripts; TypeScript/TSX, JavaScript,
+  CSS, SQL, Prisma, Python y otros formatos de código. Se excluyeron
+  dependencias y directorios de build/generados (`node_modules`, `.next`,
+  `dist`, `build`, `coverage`, `.expo`, `.turbo`, `.vercel`, `generated`).
+- Resultado: 109 archivos superan 400 líneas: 83 admin, 21 app y 5 ecommerce.
+  Por extensión: 63 TSX, 42 TS, 1 CSS, 1 Prisma, 1 Python y 1 SQL.
+- Clasificación: 95 archivos de aplicación, 11 de pruebas, 2 de esquema/migración
+  y 1 script de tooling. Tras las extracciones de instalación, el inventario
+  contiene 2.067 fuentes; 73 tienen 401–599 líneas, 17 tienen 600–799,
+  12 tienen 800–999 y 7 superan 1.000 (109 en total sobre 400).
+- Mayores fuentes de aplicación identificadas para priorizar una revisión
+  funcional: `prisma-product-repository.ts` (1.193),
+  `privacy-security-settings.tsx` (1.062), `installations-view.tsx` (1.043),
+  `pwa-notifications.ts` (962) y `prisma-installation-repository.ts` (938).
+- En curso: la presentación de kits se centralizó en
+  `installation-kits-section.tsx` (140 líneas) y el resumen terminal se extrajo
+  a `installation-completion-section.tsx` (255); la vista de información de
+  programación se separó en `installation-scheduled-details-section.tsx` (200)
+  y los datos de las instalaciones pendientes en
+  `installation-pending-details-section.tsx` (170); el resumen de quién inició
+  el trabajo se separó en `installation-progress-section.tsx` (65), y la
+  generación PDF pasó a `installation-pdf-download.ts` (126). El diálogo queda
+  en 398 líneas, por debajo del umbral.
+- `schema.prisma` (1.323) y la migración inicial SQL (1.425) requieren un
+  tratamiento propio: la migración es historia inmutable y no debe trocearse
+  mecánicamente; el esquema sigue pendiente de evaluar. Los 11 archivos de test
+  están incluidos en el total y requieren evaluación funcional, no exclusión
+  automática del criterio. También se contó un script de tooling (638 líneas).
+- La lista de monolitos original sí está por debajo del umbral, pero no se marca
+  completa la fase ni su criterio transversal hasta clasificar y resolver los
+  casos funcionales restantes y acordar excepciones no divisibles.
 
 ---
 
@@ -420,7 +455,7 @@ Meta: ningún archivo > 400 líneas salvo generados/migraciones.
 - [x] `git status` sin artefactos (quedan 3 carpetas vacías preexistentes:
       `sentrix-admin/public/img/ads`, `sentrix-admin/public/img/slide`,
       `sentrix-ecomerce/app/__tests__`)
-- [ ] Ningún archivo fuente > 400 líneas (Fase 7 pendiente)
+- [ ] Ningún archivo fuente > 400 líneas (barrido realizado: 109 de 2.067 fuentes exceden el límite; ver §12)
 
 ---
 
@@ -429,7 +464,7 @@ Meta: ningún archivo > 400 líneas salvo generados/migraciones.
 | Fecha | Fase | Qué se hizo | Commit | Verificación |
 |---|---|---|---|---|
 | 2026-12-09 | — | Auditoría inicial (solo lectura) | — | tsc/lint/tests en verde |
-| 2026-12-09 | 0 | Borrados `.archify/`, `.impeccable/`, `.playwright-cli/`, `playwright-report/`, ambos `tsconfig.tsbuildinfo`, 10 árboles vacíos; `.gitignore` ampliado | — (sin commit: rama `chore/orca-per-workspace-env` y cambios previos sin commitear) | `tsc --noEmit` verde en las 3 apps |
+| 2026-12-09 | 0 | Borrados `.archify/`, `.impeccable/`, `.playwright-cli/`, `playwright-report/`, ambos `tsconfig.tsbuildinfo`, 10 árboles vacíos; `.gitignore` ampliado | — (sin commit: rama local de entorno y cambios previos sin commitear) | `tsc --noEmit` verde en las 3 apps |
 | 2026-12-09 | 1 | 149 archivos muertos borrados: admin 78 (4.862 líneas), ecommerce 53, app 18; escaneo de imports con resolución de alias y cascada hasta 0 | — (sin commit; backups en `.tmp-admin-*.tar.gz` borrados al validar) | admin: tsc+lint OK · ecommerce: tsc+lint+345 tests OK · app: tsc+lint+193 tests OK |
 | 2026-12-09 | 2 | 18 dependencias sin uso fuera de admin y 4 en ecommerce; `build:analyze`/`analyze:bundle` eliminados; `test`/`test:watch` de app pasan a `bun test` (descubre 5 archivos que la lista omitía) | — | tsc+lint en 3 apps · admin 1.745 tests · ecommerce 345 · app 217 |
 | 2026-12-09 | 3 | `affected-tests.yml` reescrito para `sentrix-*`; deploys movidos a raíz; Husky migrado a raíz (`package.json` + hooks); workspace actualizado; `cap:sync` fuera | — | hooks validados con `sh -n`; tsc+lint re-verificados |
@@ -460,6 +495,14 @@ Meta: ningún archivo > 400 líneas salvo generados/migraciones.
 | 2026-12-10 | 7 | Se extrae la reescritura de URLs de imágenes a `api-image-urls.ts` (130 líneas); `lib/api.ts` baja de 1.181 a 1.071 y sigue exportando `rewriteImageUrl` por la ruta pública | — | Ecommerce: type-check, lint, Prettier, `api.test.ts` 25/25 y `api-catalog.test.ts` 16/16 OK; fachada y otros monolitos siguen pendientes |
 | 2026-12-10 | 7 | Se extraen los normalizadores de respuestas a `api-normalizers.ts` (276 líneas) y `api-product-normalizer.ts` (236); `lib/api.ts` baja a 834 líneas y mantiene sus endpoints/fachada pública | `8e9993f` | Ecommerce: `api.test.ts` 25/25, `api-catalog.test.ts` 16/16, type-check, lint y Prettier OK |
 | 2026-12-10 | 7 | Se separan las peticiones de producto (`api-product-endpoints.ts`, 389 líneas) y categorías (`api-category-endpoints.ts`, 77); política de caché y utilidades de respuesta se centralizan; `lib/api.ts` baja de 834 a 373 y conserva sus exports públicos | `5a457c3` | Ecommerce: `api.test.ts` 25/25, `api-catalog.test.ts` 16/16, type-check, lint, Prettier y `git diff --check` OK |
+| 2026-12-10 | 7 | Checkout dividido en tipos/schema, hook de carga de opciones y componentes de formulario/resumen/pago/avisos; `page.tsx` queda en 389 líneas. Repositorio Prisma dividido: facade 366, creación 331 y procesamiento 393; sin cambios de lógica ni contratos públicos | — | Ecommerce: pruebas 4/4, type-check, lint, Prettier y `git diff --check` OK. Admin: helpers 3/3, type-check, ESLint focalizado, Prettier y `git diff --check` OK |
+| 2026-12-10 | 7 | Barrido global de 2.060 archivos fuente rastreados/no rastreados, excluyendo dependencias y artefactos de build; 110 exceden 400 líneas (96 de aplicación, 11 de test, 2 de esquema/migración y 1 de tooling). Se registraron candidatos y tamaños | — | Recuento automatizado de líneas por archivo; criterio global no aprobado todavía |
+| 2026-12-10 | 7 | Extracción de la presentación de kits duplicada en `installation-details-dialog.tsx` a `installation-kits-section.tsx` (140 líneas); el diálogo baja de 1.343 a 1.182 y conserva ambos casos de estado | — | Test del componente 2/2, type-check y ESLint focalizado OK; Prettier continúa marcando los dos archivos nuevos pese a que su salida formateada coincide visualmente |
+| 2026-12-10 | 7 | Se extrae el resumen de instalación completada a `installation-completion-section.tsx` (255 líneas); `installation-details-dialog.tsx` baja de 1.182 a 954 y conserva los estados y datos presentados | — | Prueba del componente 2/2, type-check, ESLint focalizado y `git diff --check` OK; `prettier --check` sigue marcando los dos archivos nuevos aunque la comparación con salida LF no muestra diferencias de contenido |
+| 2026-12-10 | 7 | Se extrae la información de cliente y detalles técnicos de instalaciones programadas a `installation-scheduled-details-section.tsx` (200 líneas); `installation-details-dialog.tsx` baja de 954 a 756 y mantiene impresión, permisos y acciones en la fachada | — | Pruebas focalizadas de secciones de instalación 4/4; admin: type-check, ESLint, Prettier y `git diff --check` OK |
+| 2026-12-10 | 7 | Se extraen los datos del cliente y la instalación pendiente a `installation-pending-details-section.tsx` (170 líneas); `installation-details-dialog.tsx` baja de 756 a 573 y conserva los fallbacks de cliente y técnicos | — | Prueba focalizada 2/2; admin: type-check, ESLint, Prettier y `git diff --check` OK |
+| 2026-12-10 | 7 | Se extrae la presentación del progreso (responsable y fecha de inicio) a `installation-progress-section.tsx` (65 líneas); el diálogo baja de 573 a 518 y mantiene la condición de renderizado y los fallbacks | — | Prueba focalizada 2/2; admin: `type-check`, ESLint y Prettier OK; `git diff --check` OK |
+| 2026-12-10 | 7 | Se mueve la generación PDF de `installation-details-dialog.tsx` a `installation-pdf-download.ts` (126 líneas), conservando captura, paginado y notificaciones; el diálogo baja de 518 a 398 | — | Admin: `type-check`, ESLint focalizado, Prettier y `git diff --check` OK; 5 suites de secciones, 10/10 tests (sin prueba directa del generador PDF) |
 
 ---
 
@@ -481,6 +524,7 @@ cd ../sentrix-app && bun install
 # C:\Users\NUWESOFT\AppData\Local\Temp\opencode\find-dead.mjs
 ```
 
-> La bitácora distingue cambios ejecutados de estados ya existentes. Las fases
-> 6–7 y la validación del CI en un PR siguen pendientes; revalidar imports antes
-> de borrar si ha pasado mucho tiempo desde el 2026-12-09.
+> La bitácora distingue cambios ejecutados de estados ya existentes. La fase 6 y
+> la validación del CI en un PR siguen pendientes; el barrido global ya se hizo,
+> pero encontró fuentes >400 líneas y la fase 7 permanece parcial. Revalidar
+> imports antes de borrar si ha pasado mucho tiempo.
