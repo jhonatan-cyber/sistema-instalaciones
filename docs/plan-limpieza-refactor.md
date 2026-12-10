@@ -28,7 +28,7 @@ tres comandos de verificación en verde.
 
 ## 3. Reglas de trabajo
 
-- [ ] Crear una rama: `chore/limpieza-workspace`.
+- [x] Crear una rama: `chore/limpieza-workspace`.
 - [ ] Un **commit por app y por fase** (permite revertir un lote aislado).
 - [ ] Después de cada commit: `tsc --noEmit` + `lint` + `test` de la app tocada.
 - [ ] No mezclar en el mismo commit borrado de código y cambios de comportamiento.
@@ -48,7 +48,7 @@ tres comandos de verificación en verde.
 | 4 | Regla `no-unused-vars` + 604 avisos | ~1 día | 🟢 Hecho (604 → 0) |
 | 5 | Imágenes / rendimiento | ~1 día | 🟢 Hecho (`next/image` + optimización activa y medida; piloto Server Component en `/dashboard`, ver §10.1) |
 | 6 | Consolidación estructural | 1–2 semanas | 🟡 Parcial: el «islote» `products-catalog` no está muerto; resto pendiente |
-| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151) y sale-detail-dialog (297) troceados <400; en pwa-db se centralizaron operaciones de caché (832 líneas, meta <400); quedan prisma-order-repository, quotations-view (app), mobile-api (app), lib/api + checkout (ecommerce) |
+| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151) y sale-detail-dialog (297) troceados <400; `pwa-db.ts` bajó a 571 líneas y separó esquema/cola/analítica; cachés aún pendientes; quedan prisma-order-repository, quotations-view (app), mobile-api (app), lib/api + checkout (ecommerce) |
 
 ---
 
@@ -397,7 +397,7 @@ Orden sugerido (mayor a menor impacto):
 - [x] `sentrix-admin/.../product-form.tsx` — troceado (orquestador 206)
 - [x] `sentrix-admin/.../quotation-form-dialog.tsx` — troceado (orquestador 151)
 - [x] `sentrix-admin/components/sales/sale-detail-dialog.tsx` — 1.461 → diálogo 297, pantalla 395, impresión 297, utilidades 115, contenido PDF 198 y estilos PDF 222 (<400 cada uno)
-- [ ] `sentrix-admin/lib/pwa-db.ts` — tipos extraídos a `pwa-db-types.ts` y operaciones repetidas de caché centralizadas; 832 líneas, aún falta dividir la implementación hasta <400
+- [ ] `sentrix-admin/lib/pwa-db.ts` — tipos y operaciones repetidas de caché ya extraídos/centralizados; esquema Dexie y capa compartida de persistencia, cola y analítica movidos a `pwa-db-instance.ts` / `pwa-db-core.ts`; quedan 571 líneas, aún falta dividir las operaciones de caché hasta <400
 - [ ] `sentrix-admin/.../prisma-order-repository.ts` — 1.249
 - [ ] `sentrix-app/src/features/.../quotations-view.tsx` — 1.558
 - [ ] `sentrix-app/src/.../mobile-api.ts` — 1.187
@@ -445,6 +445,7 @@ Meta: ningún archivo > 400 líneas salvo generados/migraciones.
 | 2026-12-09 | 2 | Repetido el inventario de dependencias con Knip: no se quitaron falsos positivos; `sharp` se necesita para `next/image`, y los plugins Expo tienen fallback de SDK. `@lhci/cli` y `postcss-load-config` cubren el script Lighthouse y el tipo JSDoc | — (sin commit) | ecommerce: lint, type-check, 345 tests y build OK; admin: `knip --dependencies` limpio; Next avisa que eligió el `bun.lock` raíz entre dos lockfiles |
 | 2026-12-09 | 5 | Verificado que `next.config.mjs` restringe `allowedDevOrigins` a IPv4 no internas en lugar de `['**']`; sigue pendiente probar desde un dispositivo en LAN | — | Revisión estática de `next.config.mjs` · build ecommerce OK |
 | 2026-12-09 | 7 | Centralizadas en `pwa-db.ts` las operaciones repetidas de caché para las 11 entidades; se conserva la API pública y se agregó un contrato para `cacheProducts`; archivo reducido de 1.045 a 832 líneas, aún pendiente dividirlo hasta <400 | — (sin commit) | admin: `type-check`, ESLint y Prettier OK · prueba `pwa-db` 3/3 · suite completa superó 360 s sin resultado final |
+| 2026-12-09 | 7 | Separadas la instancia Dexie (`pwa-db-instance.ts`) y la capa de operaciones compartidas, cola y analítica (`pwa-db-core.ts`); `pwa-db.ts` conserva sus imports públicos y baja de 832 a 571 líneas; quedan las operaciones de caché por dividir | — | admin: prueba `pwa-db` 4/4 · type-check, ESLint, Prettier de TypeScript y `git diff --check` OK; suite completa no ejecutada |
 
 ---
 

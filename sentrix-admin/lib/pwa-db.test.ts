@@ -35,6 +35,37 @@ describe("pwaDB", () => {
     expect(syncPut).toHaveBeenCalledWith(item);
   });
 
+  it("keeps database operations available across the wrapper hierarchy", () => {
+    const methods = new Set<string>();
+    let prototype = Object.getPrototypeOf(pwaDB);
+
+    while (prototype && prototype !== Object.prototype) {
+      Object.getOwnPropertyNames(prototype).forEach((method) =>
+        methods.add(method),
+      );
+      prototype = Object.getPrototypeOf(prototype);
+    }
+
+    expect([...methods]).toEqual(
+      expect.arrayContaining([
+        "requestPersistentStorage",
+        "addToSync",
+        "getAllSyncItems",
+        "addVisit",
+        "getVisits",
+        "updatePattern",
+        "getPattern",
+        "cacheProducts",
+        "cacheClients",
+        "cacheUsers",
+        "cacheSales",
+        "cachePurchases",
+        "getStorageInfo",
+        "clearAll",
+      ]),
+    );
+  });
+
   it("refreshes cached product metadata without mutating the input", async () => {
     const product: CachedProduct = {
       id: "product-1",
