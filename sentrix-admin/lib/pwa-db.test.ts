@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { db, pwaDB, type SyncItem } from "./pwa-db";
+import { db, pwaDB, type CachedProduct, type SyncItem } from "./pwa-db";
 
 describe("pwaDB", () => {
   const syncPut = vi.fn().mockResolvedValue("sync-1");
@@ -8,6 +8,7 @@ describe("pwaDB", () => {
   const patternsClear = vi.fn().mockResolvedValue(undefined);
   const productsClear = vi.fn().mockResolvedValue(undefined);
   const clientsClear = vi.fn().mockResolvedValue(undefined);
+  const productsBulkPut = vi.fn().mockResolvedValue("product-1");
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -15,7 +16,7 @@ describe("pwaDB", () => {
       syncQueue: { put: syncPut, clear: syncClear },
       analyticsVisits: { clear: visitsClear },
       analyticsPatterns: { clear: patternsClear },
-      cachedProducts: { clear: productsClear },
+      cachedProducts: { bulkPut: productsBulkPut, clear: productsClear },
       cachedClients: { clear: clientsClear },
     });
   });
@@ -32,6 +33,28 @@ describe("pwaDB", () => {
 
     await expect(pwaDB.addToSync(item)).resolves.toBe("sync-1");
     expect(syncPut).toHaveBeenCalledWith(item);
+  });
+
+  it("refreshes cached product metadata without mutating the input", async () => {
+    const product: CachedProduct = {
+      id: "product-1",
+      name: "Product",
+      sku: "SKU-1",
+      price: 10,
+      stock: 2,
+      categoryId: "category-1",
+      lastSynced: 1,
+      isDirty: true,
+    };
+    const startedAt = Date.now();
+
+    await expect(pwaDB.cacheProducts([product])).resolves.toBe("product-1");
+
+    const records = productsBulkPut.mock.calls[0][0] as CachedProduct[];
+    expect(records[0].lastSynced).toBeGreaterThanOrEqual(startedAt);
+    expect(records[0].isDirty).toBe(false);
+    expect(product.lastSynced).toBe(1);
+    expect(product.isDirty).toBe(true);
   });
 
   it("clears the same tables through its public API", async () => {

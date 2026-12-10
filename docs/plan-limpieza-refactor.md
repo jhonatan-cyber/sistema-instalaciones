@@ -48,7 +48,7 @@ tres comandos de verificación en verde.
 | 4 | Regla `no-unused-vars` + 604 avisos | ~1 día | 🟢 Hecho (604 → 0) |
 | 5 | Imágenes / rendimiento | ~1 día | 🟢 Hecho (`next/image` + optimización activa y medida; piloto Server Component en `/dashboard`, ver §10.1) |
 | 6 | Consolidación estructural | 1–2 semanas | 🟡 Parcial: el «islote» `products-catalog` no está muerto; resto pendiente |
-| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151) y sale-detail-dialog (297) troceados <400; pwa-db iniciado (18 tipos extraídos, archivo de 1.045 líneas tras formateo); quedan prisma-order-repository, quotations-view (app), mobile-api (app), lib/api + checkout (ecommerce) |
+| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151) y sale-detail-dialog (297) troceados <400; en pwa-db se centralizaron operaciones de caché (832 líneas, meta <400); quedan prisma-order-repository, quotations-view (app), mobile-api (app), lib/api + checkout (ecommerce) |
 
 ---
 
@@ -397,7 +397,7 @@ Orden sugerido (mayor a menor impacto):
 - [x] `sentrix-admin/.../product-form.tsx` — troceado (orquestador 206)
 - [x] `sentrix-admin/.../quotation-form-dialog.tsx` — troceado (orquestador 151)
 - [x] `sentrix-admin/components/sales/sale-detail-dialog.tsx` — 1.461 → diálogo 297, pantalla 395, impresión 297, utilidades 115, contenido PDF 198 y estilos PDF 222 (<400 cada uno)
-- [ ] `sentrix-admin/lib/pwa-db.ts` — tipos extraídos a `pwa-db-types.ts`; archivo aún de 1.045 líneas (meta <400)
+- [ ] `sentrix-admin/lib/pwa-db.ts` — tipos extraídos a `pwa-db-types.ts` y operaciones repetidas de caché centralizadas; 832 líneas, aún falta dividir la implementación hasta <400
 - [ ] `sentrix-admin/.../prisma-order-repository.ts` — 1.249
 - [ ] `sentrix-app/src/features/.../quotations-view.tsx` — 1.558
 - [ ] `sentrix-app/src/.../mobile-api.ts` — 1.187
@@ -444,6 +444,7 @@ Meta: ningún archivo > 400 líneas salvo generados/migraciones.
 | 2026-12-09 | 0 | Tras autorización explícita, se confirmó que `backups/` y los assets sin referencias de §5 ya estaban ausentes; no se borraron en esta sesión. Se conservan `.webp`, XMP y atribución del video | — (sin commit) | ecommerce: lint, type-check, 345 tests y build OK; `public/sw.js` regenerado y sin esas rutas |
 | 2026-12-09 | 2 | Repetido el inventario de dependencias con Knip: no se quitaron falsos positivos; `sharp` se necesita para `next/image`, y los plugins Expo tienen fallback de SDK. `@lhci/cli` y `postcss-load-config` cubren el script Lighthouse y el tipo JSDoc | — (sin commit) | ecommerce: lint, type-check, 345 tests y build OK; admin: `knip --dependencies` limpio; Next avisa que eligió el `bun.lock` raíz entre dos lockfiles |
 | 2026-12-09 | 5 | Verificado que `next.config.mjs` restringe `allowedDevOrigins` a IPv4 no internas en lugar de `['**']`; sigue pendiente probar desde un dispositivo en LAN | — | Revisión estática de `next.config.mjs` · build ecommerce OK |
+| 2026-12-09 | 7 | Centralizadas en `pwa-db.ts` las operaciones repetidas de caché para las 11 entidades; se conserva la API pública y se agregó un contrato para `cacheProducts`; archivo reducido de 1.045 a 832 líneas, aún pendiente dividirlo hasta <400 | — (sin commit) | admin: `type-check`, ESLint y Prettier OK · prueba `pwa-db` 3/3 · suite completa superó 360 s sin resultado final |
 
 ---
 

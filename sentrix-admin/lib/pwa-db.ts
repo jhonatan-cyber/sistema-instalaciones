@@ -88,6 +88,66 @@ export const db = new SommeDexie();
  * Wrapper de utilidades para PWA Database
  */
 class PWADBWrapper {
+  private async cacheRecords<
+    T extends { lastSynced: number; isDirty: boolean },
+  >(table: Table<T>, records: T[], collectionName: string): Promise<string> {
+    if (!Array.isArray(records) || records.length === 0) {
+      throw new Error(
+        `${dbLogPrefix} ${collectionName} debe ser un array no vacío`,
+      );
+    }
+
+    const now = Date.now();
+    return (await table.bulkPut(
+      records.map((record) => ({
+        ...record,
+        lastSynced: now,
+        isDirty: false,
+      })),
+    )) as string;
+  }
+
+  private async getCachedRecords<T>(
+    table: Table<T>,
+    entityName: string,
+  ): Promise<T[]> {
+    try {
+      return await table.toArray();
+    } catch (error) {
+      logger.error(`${dbLogPrefix} Error obteniendo ${entityName}:`, error);
+      return [];
+    }
+  }
+
+  private async getUnsyncedRecords<T extends { isDirty: boolean }>(
+    table: Table<T>,
+    entityName: string,
+  ): Promise<T[]> {
+    try {
+      return await table.filter((record) => record.isDirty).toArray();
+    } catch (error) {
+      logger.error(
+        `${dbLogPrefix} Error obteniendo ${entityName} sin sincronizar:`,
+        error,
+      );
+      return [];
+    }
+  }
+
+  private async markRecordDirty<T extends { isDirty: boolean }>(
+    table: Table<T>,
+    id: string,
+  ): Promise<number> {
+    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
+    return table.update(id, (record) => {
+      record.isDirty = true;
+    });
+  }
+
+  private async clearCache<T>(table: Table<T>): Promise<void> {
+    await table.clear();
+  }
+
   /**
    * Solicita almacenamiento persistente al navegador
    */
@@ -247,30 +307,14 @@ class PWADBWrapper {
    * Almacena productos en caché
    */
   async cacheProducts(products: CachedProduct[]): Promise<string> {
-    if (!Array.isArray(products) || products.length === 0) {
-      throw new Error(`${dbLogPrefix} products debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const productsWithTimestamp = products.map((p) => ({
-      ...p,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedProducts.bulkPut(productsWithTimestamp);
+    return this.cacheRecords(db.cachedProducts, products, "products");
   }
 
   /**
    * Obtiene todos los productos en caché
    */
   async getCachedProducts(): Promise<CachedProduct[]> {
-    try {
-      return await db.cachedProducts.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo productos:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedProducts, "productos");
   }
 
   /**
@@ -306,30 +350,21 @@ class PWADBWrapper {
    * Marca un producto como modificado
    */
   async markProductDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedProducts.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedProducts, id);
   }
 
   /**
    * Obtiene productos no sincronizados
    */
   async getUnsyncedProducts(): Promise<CachedProduct[]> {
-    try {
-      return await db.cachedProducts.filter((p) => p.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo productos sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedProducts, "productos");
   }
 
   /**
    * Limpia el caché de productos
    */
   async clearProductsCache(): Promise<void> {
-    await db.cachedProducts.clear();
+    await this.clearCache(db.cachedProducts);
   }
 
   // ========== CACHED CLIENTS ==========
@@ -338,30 +373,14 @@ class PWADBWrapper {
    * Almacena clientes en caché
    */
   async cacheClients(clients: CachedClient[]): Promise<string> {
-    if (!Array.isArray(clients) || clients.length === 0) {
-      throw new Error(`${dbLogPrefix} clients debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const clientsWithTimestamp = clients.map((c) => ({
-      ...c,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedClients.bulkPut(clientsWithTimestamp);
+    return this.cacheRecords(db.cachedClients, clients, "clients");
   }
 
   /**
    * Obtiene todos los clientes en caché
    */
   async getCachedClients(): Promise<CachedClient[]> {
-    try {
-      return await db.cachedClients.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo clientes:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedClients, "clientes");
   }
 
   /**
@@ -376,30 +395,21 @@ class PWADBWrapper {
    * Marca un cliente como modificado
    */
   async markClientDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedClients.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedClients, id);
   }
 
   /**
    * Obtiene clientes no sincronizados
    */
   async getUnsyncedClients(): Promise<CachedClient[]> {
-    try {
-      return await db.cachedClients.filter((c) => c.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo clientes sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedClients, "clientes");
   }
 
   /**
    * Limpia el caché de clientes
    */
   async clearClientsCache(): Promise<void> {
-    await db.cachedClients.clear();
+    await this.clearCache(db.cachedClients);
   }
 
   // ========== CACHED USERS ==========
@@ -408,30 +418,14 @@ class PWADBWrapper {
    * Almacena usuarios en caché
    */
   async cacheUsers(users: CachedUser[]): Promise<string> {
-    if (!Array.isArray(users) || users.length === 0) {
-      throw new Error(`${dbLogPrefix} users debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const usersWithTimestamp = users.map((u) => ({
-      ...u,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedUsers.bulkPut(usersWithTimestamp);
+    return this.cacheRecords(db.cachedUsers, users, "users");
   }
 
   /**
    * Obtiene todos los usuarios en caché
    */
   async getCachedUsers(): Promise<CachedUser[]> {
-    try {
-      return await db.cachedUsers.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo usuarios:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedUsers, "usuarios");
   }
 
   /**
@@ -446,30 +440,21 @@ class PWADBWrapper {
    * Obtiene usuarios no sincronizados
    */
   async getUnsyncedUsers(): Promise<CachedUser[]> {
-    try {
-      return await db.cachedUsers.filter((u) => u.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo usuarios sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedUsers, "usuarios");
   }
 
   /**
    * Marca un usuario como modificado
    */
   async markUserDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedUsers.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedUsers, id);
   }
 
   /**
    * Limpia el caché de usuarios
    */
   async clearUsersCache(): Promise<void> {
-    await db.cachedUsers.clear();
+    await this.clearCache(db.cachedUsers);
   }
 
   // ========== CACHED SALES ==========
@@ -478,30 +463,14 @@ class PWADBWrapper {
    * Almacena ventas en caché
    */
   async cacheSales(sales: CachedSale[]): Promise<string> {
-    if (!Array.isArray(sales) || sales.length === 0) {
-      throw new Error(`${dbLogPrefix} sales debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const salesWithTimestamp = sales.map((s) => ({
-      ...s,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedSales.bulkPut(salesWithTimestamp);
+    return this.cacheRecords(db.cachedSales, sales, "sales");
   }
 
   /**
    * Obtiene todas las ventas en caché
    */
   async getCachedSales(): Promise<CachedSale[]> {
-    try {
-      return await db.cachedSales.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo ventas:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedSales, "ventas");
   }
 
   /**
@@ -516,30 +485,21 @@ class PWADBWrapper {
    * Obtiene ventas no sincronizadas
    */
   async getUnsyncedSales(): Promise<CachedSale[]> {
-    try {
-      return await db.cachedSales.filter((s) => s.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo ventas sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedSales, "ventas");
   }
 
   /**
    * Marca una venta como modificada
    */
   async markSaleDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedSales.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedSales, id);
   }
 
   /**
    * Limpia el caché de ventas
    */
   async clearSalesCache(): Promise<void> {
-    await db.cachedSales.clear();
+    await this.clearCache(db.cachedSales);
   }
 
   // ========== CACHED INSTALLATIONS ==========
@@ -550,32 +510,18 @@ class PWADBWrapper {
   async cacheInstallations(
     installations: CachedInstallation[],
   ): Promise<string> {
-    if (!Array.isArray(installations) || installations.length === 0) {
-      throw new Error(
-        `${dbLogPrefix} installations debe ser un array no vacío`,
-      );
-    }
-
-    const now = Date.now();
-    const installationsWithTimestamp = installations.map((i) => ({
-      ...i,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedInstallations.bulkPut(installationsWithTimestamp);
+    return this.cacheRecords(
+      db.cachedInstallations,
+      installations,
+      "installations",
+    );
   }
 
   /**
    * Obtiene todas las instalaciones en caché
    */
   async getCachedInstallations(): Promise<CachedInstallation[]> {
-    try {
-      return await db.cachedInstallations.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo instalaciones:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedInstallations, "instalaciones");
   }
 
   /**
@@ -592,30 +538,21 @@ class PWADBWrapper {
    * Obtiene instalaciones no sincronizadas
    */
   async getUnsyncedInstallations(): Promise<CachedInstallation[]> {
-    try {
-      return await db.cachedInstallations.filter((i) => i.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo instalaciones sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedInstallations, "instalaciones");
   }
 
   /**
    * Marca una instalación como modificada
    */
   async markInstallationDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedInstallations.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedInstallations, id);
   }
 
   /**
    * Limpia el caché de instalaciones
    */
   async clearInstallationsCache(): Promise<void> {
-    await db.cachedInstallations.clear();
+    await this.clearCache(db.cachedInstallations);
   }
 
   // ========== CACHED ATTENDANCES ==========
@@ -624,60 +561,35 @@ class PWADBWrapper {
    * Almacena asistencias en caché
    */
   async cacheAttendances(attendances: CachedAttendance[]): Promise<string> {
-    if (!Array.isArray(attendances) || attendances.length === 0) {
-      throw new Error(`${dbLogPrefix} attendances debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const attendancesWithTimestamp = attendances.map((a) => ({
-      ...a,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedAttendances.bulkPut(attendancesWithTimestamp);
+    return this.cacheRecords(db.cachedAttendances, attendances, "attendances");
   }
 
   /**
    * Obtiene todas las asistencias en caché
    */
   async getCachedAttendances(): Promise<CachedAttendance[]> {
-    try {
-      return await db.cachedAttendances.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo asistencias:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedAttendances, "asistencias");
   }
 
   /**
    * Obtiene asistencias no sincronizadas
    */
   async getUnsyncedAttendances(): Promise<CachedAttendance[]> {
-    try {
-      return await db.cachedAttendances.filter((a) => a.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo asistencias sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedAttendances, "asistencias");
   }
 
   /**
    * Marca una asistencia como modificada
    */
   async markAttendanceDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedAttendances.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedAttendances, id);
   }
 
   /**
    * Limpia el caché de asistencias
    */
   async clearAttendancesCache(): Promise<void> {
-    await db.cachedAttendances.clear();
+    await this.clearCache(db.cachedAttendances);
   }
 
   // ========== CACHED EXPENSES ==========
@@ -686,60 +598,35 @@ class PWADBWrapper {
    * Almacena gastos en caché
    */
   async cacheExpenses(expenses: CachedExpense[]): Promise<string> {
-    if (!Array.isArray(expenses) || expenses.length === 0) {
-      throw new Error(`${dbLogPrefix} expenses debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const expensesWithTimestamp = expenses.map((e) => ({
-      ...e,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedExpenses.bulkPut(expensesWithTimestamp);
+    return this.cacheRecords(db.cachedExpenses, expenses, "expenses");
   }
 
   /**
    * Obtiene todos los gastos en caché
    */
   async getCachedExpenses(): Promise<CachedExpense[]> {
-    try {
-      return await db.cachedExpenses.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo gastos:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedExpenses, "gastos");
   }
 
   /**
    * Obtiene gastos no sincronizados
    */
   async getUnsyncedExpenses(): Promise<CachedExpense[]> {
-    try {
-      return await db.cachedExpenses.filter((e) => e.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo gastos sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedExpenses, "gastos");
   }
 
   /**
    * Marca un gasto como modificado
    */
   async markExpenseDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedExpenses.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedExpenses, id);
   }
 
   /**
    * Limpia el caché de gastos
    */
   async clearExpensesCache(): Promise<void> {
-    await db.cachedExpenses.clear();
+    await this.clearCache(db.cachedExpenses);
   }
 
   // ========== CACHED CASH RECORDS ==========
@@ -748,60 +635,35 @@ class PWADBWrapper {
    * Almacena registros de caja en caché
    */
   async cacheCashRecords(cashRecords: CachedCashRecord[]): Promise<string> {
-    if (!Array.isArray(cashRecords) || cashRecords.length === 0) {
-      throw new Error(`${dbLogPrefix} cashRecords debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const cashRecordsWithTimestamp = cashRecords.map((cr) => ({
-      ...cr,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedCashRecords.bulkPut(cashRecordsWithTimestamp);
+    return this.cacheRecords(db.cachedCashRecords, cashRecords, "cashRecords");
   }
 
   /**
    * Obtiene todos los registros de caja en caché
    */
   async getCachedCashRecords(): Promise<CachedCashRecord[]> {
-    try {
-      return await db.cachedCashRecords.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo registros de caja:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedCashRecords, "registros de caja");
   }
 
   /**
    * Obtiene registros de caja no sincronizados
    */
   async getUnsyncedCashRecords(): Promise<CachedCashRecord[]> {
-    try {
-      return await db.cachedCashRecords.filter((cr) => cr.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo registros de caja sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedCashRecords, "registros de caja");
   }
 
   /**
    * Marca un registro de caja como modificado
    */
   async markCashRecordDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedCashRecords.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedCashRecords, id);
   }
 
   /**
    * Limpia el caché de registros de caja
    */
   async clearCashRecordsCache(): Promise<void> {
-    await db.cachedCashRecords.clear();
+    await this.clearCache(db.cachedCashRecords);
   }
 
   // ========== CACHED PAYROLLS ==========
@@ -810,60 +672,35 @@ class PWADBWrapper {
    * Almacena nóminas en caché
    */
   async cachePayrolls(payrolls: CachedPayroll[]): Promise<string> {
-    if (!Array.isArray(payrolls) || payrolls.length === 0) {
-      throw new Error(`${dbLogPrefix} payrolls debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const payrollsWithTimestamp = payrolls.map((p) => ({
-      ...p,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedPayrolls.bulkPut(payrollsWithTimestamp);
+    return this.cacheRecords(db.cachedPayrolls, payrolls, "payrolls");
   }
 
   /**
    * Obtiene todas las nóminas en caché
    */
   async getCachedPayrolls(): Promise<CachedPayroll[]> {
-    try {
-      return await db.cachedPayrolls.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo nóminas:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedPayrolls, "nóminas");
   }
 
   /**
    * Obtiene nóminas no sincronizadas
    */
   async getUnsyncedPayrolls(): Promise<CachedPayroll[]> {
-    try {
-      return await db.cachedPayrolls.filter((p) => p.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo nóminas sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedPayrolls, "nóminas");
   }
 
   /**
    * Marca una nómina como modificada
    */
   async markPayrollDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedPayrolls.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedPayrolls, id);
   }
 
   /**
    * Limpia el caché de nóminas
    */
   async clearPayrollsCache(): Promise<void> {
-    await db.cachedPayrolls.clear();
+    await this.clearCache(db.cachedPayrolls);
   }
 
   // ========== CACHED QUOTATIONS ==========
@@ -872,60 +709,35 @@ class PWADBWrapper {
    * Almacena cotizaciones en caché
    */
   async cacheQuotations(quotations: CachedQuotation[]): Promise<string> {
-    if (!Array.isArray(quotations) || quotations.length === 0) {
-      throw new Error(`${dbLogPrefix} quotations debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const quotationsWithTimestamp = quotations.map((q) => ({
-      ...q,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedQuotations.bulkPut(quotationsWithTimestamp);
+    return this.cacheRecords(db.cachedQuotations, quotations, "quotations");
   }
 
   /**
    * Obtiene todas las cotizaciones en caché
    */
   async getCachedQuotations(): Promise<CachedQuotation[]> {
-    try {
-      return await db.cachedQuotations.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo cotizaciones:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedQuotations, "cotizaciones");
   }
 
   /**
    * Obtiene cotizaciones no sincronizadas
    */
   async getUnsyncedQuotations(): Promise<CachedQuotation[]> {
-    try {
-      return await db.cachedQuotations.filter((q) => q.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo cotizaciones sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedQuotations, "cotizaciones");
   }
 
   /**
    * Marca una cotización como modificada
    */
   async markQuotationDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedQuotations.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedQuotations, id);
   }
 
   /**
    * Limpia el caché de cotizaciones
    */
   async clearQuotationsCache(): Promise<void> {
-    await db.cachedQuotations.clear();
+    await this.clearCache(db.cachedQuotations);
   }
 
   // ========== CACHED PURCHASES ==========
@@ -934,60 +746,35 @@ class PWADBWrapper {
    * Almacena compras en caché
    */
   async cachePurchases(purchases: CachedPurchase[]): Promise<string> {
-    if (!Array.isArray(purchases) || purchases.length === 0) {
-      throw new Error(`${dbLogPrefix} purchases debe ser un array no vacío`);
-    }
-
-    const now = Date.now();
-    const purchasesWithTimestamp = purchases.map((pu) => ({
-      ...pu,
-      lastSynced: now,
-      isDirty: false,
-    }));
-
-    return db.cachedPurchases.bulkPut(purchasesWithTimestamp);
+    return this.cacheRecords(db.cachedPurchases, purchases, "purchases");
   }
 
   /**
    * Obtiene todas las compras en caché
    */
   async getCachedPurchases(): Promise<CachedPurchase[]> {
-    try {
-      return await db.cachedPurchases.toArray();
-    } catch (error) {
-      logger.error(`${dbLogPrefix} Error obteniendo compras:`, error);
-      return [];
-    }
+    return this.getCachedRecords(db.cachedPurchases, "compras");
   }
 
   /**
    * Obtiene compras no sincronizadas
    */
   async getUnsyncedPurchases(): Promise<CachedPurchase[]> {
-    try {
-      return await db.cachedPurchases.filter((pu) => pu.isDirty).toArray();
-    } catch (error) {
-      logger.error(
-        `${dbLogPrefix} Error obteniendo compras sin sincronizar:`,
-        error,
-      );
-      return [];
-    }
+    return this.getUnsyncedRecords(db.cachedPurchases, "compras");
   }
 
   /**
    * Marca una compra como modificada
    */
   async markPurchaseDirty(id: string): Promise<number> {
-    if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
-    return db.cachedPurchases.update(id, { isDirty: true });
+    return this.markRecordDirty(db.cachedPurchases, id);
   }
 
   /**
    * Limpia el caché de compras
    */
   async clearPurchasesCache(): Promise<void> {
-    await db.cachedPurchases.clear();
+    await this.clearCache(db.cachedPurchases);
   }
 
   // ========== UTILITIES ==========
