@@ -48,7 +48,7 @@ tres comandos de verificación en verde.
 | 4 | Regla `no-unused-vars` + 604 avisos | ~1 día | 🟢 Hecho (604 → 0) |
 | 5 | Imágenes / rendimiento | ~1 día | 🟢 Hecho (`next/image` + optimización activa y medida; piloto Server Component en `/dashboard`, ver §10.1) |
 | 6 | Consolidación estructural | 1–2 semanas | 🟡 Parcial: el «islote» `products-catalog` no está muerto; resto pendiente |
-| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151), sale-detail-dialog (297) y PWA DB (83) troceados <400; quedan prisma-order-repository, quotations-view (app), mobile-api (app), lib/api + checkout (ecommerce) |
+| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151), sale-detail-dialog (297) y PWA DB (83) troceados <400; `prisma-order-repository` iniciado (adaptador aún 1.090 líneas), `mobile-api` reducido a 296 líneas y dividido en cinco módulos (<400); `quotations-view` reducido a 375 líneas con listado (208), formulario (388), selector de productos (146), hook del catálogo (167) y hook del formulario (372) extraídos; `lib/api` pasa de 1.181 a 1.071 líneas con reescritura de imágenes extraída, aún >400; checkout pendiente |
 
 ---
 
@@ -398,10 +398,10 @@ Orden sugerido (mayor a menor impacto):
 - [x] `sentrix-admin/.../quotation-form-dialog.tsx` — troceado (orquestador 151)
 - [x] `sentrix-admin/components/sales/sale-detail-dialog.tsx` — 1.461 → diálogo 297, pantalla 395, impresión 297, utilidades 115, contenido PDF 198 y estilos PDF 222 (<400 cada uno)
 - [x] `sentrix-admin/lib/pwa-db.ts` — de 1.045 a 83 líneas; esquema, operaciones comunes y cachés extraídos a `pwa-db-instance.ts`, `pwa-db-core.ts` y módulos de caché por grupo (todos <400 líneas)
-- [ ] `sentrix-admin/.../prisma-order-repository.ts` — 1.249
-- [ ] `sentrix-app/src/features/.../quotations-view.tsx` — 1.558
-- [ ] `sentrix-app/src/.../mobile-api.ts` — 1.187
-- [ ] `sentrix-ecomerce/lib/api.ts` — 1.181
+- [ ] `sentrix-admin/.../prisma-order-repository.ts` — 1.249 → 1.090; helpers de mapeo, metadatos y voucher extraídos, quedan los adaptadores/transacciones
+- [x] `sentrix-app/src/features/.../quotations-view.tsx` — 1.558 → 375; estilos (392), componentes (315), fecha (205), utilidades (35), picker (146), diálogos (291), pantalla del formulario (388), paso de productos (146), modelo (65), hook del catálogo (167), listado (208) y hook del formulario (372) extraídos; todos <400
+- [x] `sentrix-app/src/.../mobile-api.ts` — 1.187 → 296; ventas/cotizaciones, caja/gastos, catálogo y administración extraídos a `mobile-api-sales.ts`, `mobile-api-cash.ts`, `mobile-api-catalog.ts`, `mobile-api-management.ts` y `mobile-api-branches-brands.ts` (todos <400)
+- [ ] `sentrix-ecomerce/lib/api.ts` — 1.181 → 1.071; reescritura de URLs de imágenes extraída a `api-image-urls.ts` (120); fachada aún >400
 - [ ] `sentrix-ecomerce/app/checkout/page.tsx` — 992
 
 Meta: ningún archivo > 400 líneas salvo generados/migraciones.
@@ -447,6 +447,17 @@ Meta: ningún archivo > 400 líneas salvo generados/migraciones.
 | 2026-12-09 | 7 | Centralizadas en `pwa-db.ts` las operaciones repetidas de caché para las 11 entidades; se conserva la API pública y se agregó un contrato para `cacheProducts`; archivo reducido de 1.045 a 832 líneas, aún pendiente dividirlo hasta <400 | — (sin commit) | admin: `type-check`, ESLint y Prettier OK · prueba `pwa-db` 3/3 · suite completa superó 360 s sin resultado final |
 | 2026-12-09 | 7 | Separadas la instancia Dexie (`pwa-db-instance.ts`) y la capa de operaciones compartidas, cola y analítica (`pwa-db-core.ts`); `pwa-db.ts` conserva sus imports públicos y baja de 832 a 571 líneas; quedan las operaciones de caché por dividir | — | admin: prueba `pwa-db` 4/4 · type-check, ESLint, Prettier de TypeScript y `git diff --check` OK; suite completa no ejecutada |
 | 2026-12-09 | 7 | Separadas las cachés de productos/clientes/usuarios y las demás entidades en `pwa-db-cache-catalog.ts` / `pwa-db-cache-operations.ts`; `pwa-db.ts` pasa de 571 a 83 líneas y se amplía el contrato de la API heredada | local | admin: prueba `pwa-db` 4/4 · type-check, ESLint, Prettier y `git diff --check` OK; suite completa no ejecutada |
+| 2026-12-09 | 7 | Inicio del troceado de `prisma-order-repository.ts`: helpers de código/mapeo/metadatos y guardado de voucher extraídos; el adaptador pasa de 1.249 a 1.090 líneas, sin modificar transacciones | — | admin: prueba de helpers 3/3 · type-check, ESLint, Prettier y `git diff --check` OK |
+| 2026-12-10 | 7 | Separadas las llamadas de ventas y cotizaciones de `sentrix-app/src/lib/mobile-api.ts` a `mobile-api-sales.ts`; se conservan las exportaciones en la ruta pública y no cambian rutas ni payloads | — | App: `typecheck`, lint, Prettier (`--no-semi`) del módulo nuevo y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Extraídas las llamadas de caja y gastos de `sentrix-app/src/lib/mobile-api.ts` a `mobile-api-cash.ts`; el módulo principal pasa de 967 a 810 líneas y conserva los exports públicos | — | App: typecheck, lint, Prettier y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Extraídas la importación de inventario y las APIs de productos/categorías a `mobile-api-catalog.ts` (336 líneas); `mobile-api.ts` pasa de 810 a 567 antes del siguiente bloque de extracción | — | App: typecheck, lint, Prettier y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Separadas las APIs de administración en `mobile-api-management.ts` (346 líneas) y las de sucursales/marcas en `mobile-api-branches-brands.ts` (<400); la fachada queda en 296 líneas | — | App: typecheck, lint, Prettier y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Inicio del troceado de `quotations-view.tsx`: 1.558 → 1.084 líneas; estilos (392), componentes (315), calendario (205) y utilidades (35) pasan a módulos dedicados; la fachada y la meta <400 siguen pendientes | — | App: `typecheck`, lint, Prettier de los cuatro módulos y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Se extraen el selector paginado de productos a `quotation-product-picker-sheet.tsx` (146) y los diálogos de conversión, detalles y eliminación a `quotation-view-dialogs.tsx` (291); `quotations-view.tsx` baja de 1.084 a 954 líneas, sin alterar los flujos | — | App: `typecheck`, lint y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Se extraen el asistente de cotización (`quotation-form-screen.tsx`, 388 líneas), su paso de productos (146), el modelo del borrador (65) y la búsqueda/paginación del catálogo (`use-quotation-products.ts`, 167); `quotations-view.tsx` baja de 954 a 766 líneas y conserva los exports y callbacks | — | App: `typecheck`, lint sin errores ni avisos, Prettier en los cinco módulos y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Extraída la presentación del listado, filtros, métricas, carga/vacío y tarjetas a `quotation-list-screen.tsx` (208 líneas); `quotations-view.tsx` baja de 766 a 637 y conserva el estado de visibilidad y las callbacks | — | App: typecheck, lint, Prettier y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Se traslada la carga de clientes, estado y acciones del formulario a `use-quotation-form.ts` (372 líneas), se separan los totales de conversión en el modelo; `quotations-view.tsx` baja de 637 a 375 | — | App: typecheck, lint sin advertencias y Prettier OK; tests omitidos por instrucción de `AGENTS.md` |
+| 2026-12-10 | 7 | Se extrae la reescritura de URLs de imágenes a `api-image-urls.ts` (120 líneas); `lib/api.ts` baja de 1.181 a 1.071 y sigue exportando `rewriteImageUrl` por la ruta pública | — | Ecommerce: type-check, lint, Prettier, `api.test.ts` 25/25 y `api-catalog.test.ts` 16/16 OK; fachada y otros monolitos siguen pendientes |
 
 ---
 

@@ -3,7 +3,6 @@
  * Infrastructure implementation of order data access
  */
 
-import { randomInt } from "crypto";
 import {
   Prisma,
   StoreOrder,
@@ -11,15 +10,9 @@ import {
   StoreOrderPayment,
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import {
-  sanitizeUploadName,
-  saveUploadBuffer,
-} from "@/lib/server/upload-storage";
 import { StockMovementService } from "@/modules/inventory/infrastructure/services/StockMovementService";
 import { getReservationExpiry } from "@/modules/inventory/domain/stock-reservation";
 import { recordAuditEvent } from "@/modules/audit/infrastructure/prisma/audit-event";
-import sharp from "sharp";
-import { OrderValidationError } from "../../domain/errors";
 import {
   assertValidOrderInput,
   buildOrderLines,
@@ -34,173 +27,21 @@ import type {
   UpdatePaymentStatusRepository,
   ProcessOrderRepository,
   OrderResponse,
-  OrderItemResponse,
-  OrderPaymentResponse,
   StoreOrderRow,
   StoreOrderItemRow,
   StoreOrderPaymentRow,
   PaymentEmailEventRow,
 } from "../../application/ports/order-repository";
-
-/* ============================================================================
- * Helpers
- * ============================================================================ */
-
-const STORE_ORDER_CODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-const STORE_ORDER_CODE_LENGTH = 8;
-const MAX_STORE_ORDER_CODE_ATTEMPTS = 10;
-
-function generateStoreOrderCode(): string {
-  let code = "";
-
-  for (let index = 0; index < STORE_ORDER_CODE_LENGTH; index += 1) {
-    code +=
-      STORE_ORDER_CODE_ALPHABET[randomInt(0, STORE_ORDER_CODE_ALPHABET.length)];
-  }
-
-  return code;
-}
-
-const STORE_ORDER_INCLUDE = {
-  items: { orderBy: { createdAt: "asc" as const } },
-  payments: { orderBy: { createdAt: "desc" as const } },
-} satisfies Prisma.StoreOrderInclude;
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function mapOrderItem(item: StoreOrderItem): OrderItemResponse {
-  return {
-    id: item.id,
-    productId: item.productId,
-    productCatalogId: item.productCatalogId,
-    productCode: item.productCode,
-    productName: item.productName,
-    productPhoto: item.productPhoto,
-    productPrice: Number(item.productPrice),
-    quantity: item.quantity,
-    subtotal: Number(item.subtotal),
-    createdAt: item.createdAt,
-  };
-}
-
-function mapOrderPayment(payment: StoreOrderPayment): OrderPaymentResponse {
-  return {
-    id: payment.id,
-    provider: payment.provider,
-    status: payment.status,
-    verifiedBy: payment.verifiedBy,
-    providerReference: payment.providerReference,
-    amountExpected: Number(payment.amountExpected),
-    amountPaid: payment.amountPaid == null ? null : Number(payment.amountPaid),
-    qrExpiresAt: payment.qrExpiresAt,
-    paidAt: payment.paidAt,
-    createdAt: payment.createdAt,
-  };
-}
-
-function mapOrder(
-  order: StoreOrder & {
-    items: StoreOrderItem[];
-    payments: StoreOrderPayment[];
-  },
-): OrderResponse {
-  return {
-    id: order.id,
-    code: order.code,
-    customerName: order.customerName,
-    customerEmail: order.customerEmail,
-    customerPhone: order.customerPhone,
-    customerAddress: order.customerAddress,
-    subtotal: Number(order.subtotal),
-    tax: Number(order.tax),
-    discount: Number(order.discount),
-    total: Number(order.total),
-    status: order.status,
-    deliveryMethod: order.deliveryMethod,
-    paymentMethod: order.paymentMethod,
-    paymentStatus: order.paymentStatus,
-    paymentVerifiedBy: order.paymentVerifiedBy,
-    paymentReference: order.paymentReference,
-    paymentQrImageUrl: order.paymentQrImageUrl,
-    voucherImageUrl: order.voucherImageUrl,
-    paymentQrExpiresAt: order.paymentQrExpiresAt,
-    paidAt: order.paidAt,
-    notes: order.notes,
-    paymentNotes: order.paymentNotes,
-    source: order.source,
-    createdAt: order.createdAt,
-    updatedAt: order.updatedAt,
-    items: order.items.map(mapOrderItem),
-    payments: order.payments.map(mapOrderPayment),
-  };
-}
-
-function appendRegisteredByMetadata(
-  notes: string | null | undefined,
-  user: { id: string; firstName: string; lastName: string } | null,
-): string | null {
-  const base = (notes ?? "").trim();
-  if (!user) return base || null;
-
-  const userName = `${user.firstName} ${user.lastName}`.trim();
-  const metadata = `[registered_by_id:${user.id}] [registered_by_name:${userName}]`;
-
-  return base ? `${base} ${metadata}` : metadata;
-}
-
-function parsePickupBranchIdFromNotes(
-  notes: string | null | undefined,
-): string | null {
-  if (!notes) return null;
-  const match = notes.match(/\[pickup_branch_id:([^\]]+)\]/i);
-  return match?.[1]?.trim() || null;
-}
-
-async function saveOrderVoucherImage(input: {
-  fileName: string;
-  mimeType: string;
-  dataBase64: string;
-  orderCode: string;
-}): Promise<string | null> {
-  const rawBuffer = Buffer.from(input.dataBase64, "base64");
-  if (rawBuffer.length === 0) return null;
-  if (rawBuffer.length > 5 * 1024 * 1024) {
-    throw new OrderValidationError(
-      "INVALID_VOUCHER_IMAGE",
-      "El voucher supera 5 MB",
-    );
-  }
-
-  const image = sharp(rawBuffer);
-  const metadata = await image.metadata().catch(() => null);
-  if (!metadata?.format || !["jpeg", "png", "webp"].includes(metadata.format)) {
-    throw new OrderValidationError(
-      "INVALID_VOUCHER_IMAGE",
-      "El voucher no contiene una imagen válida",
-    );
-  }
-
-  const optimizedBuffer = await image
-    .rotate()
-    .resize({
-      width: 1800,
-      height: 1800,
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .webp({ quality: 84 })
-    .toBuffer();
-
-  const saved = await saveUploadBuffer({
-    buffer: optimizedBuffer,
-    bucket: "warranties",
-    extension: "webp",
-    prefix: `voucher-${sanitizeUploadName(input.orderCode)}`,
-  });
-
-  return saved.publicPath;
-}
+import {
+  appendRegisteredByMetadata,
+  generateStoreOrderCode,
+  mapOrder,
+  MAX_STORE_ORDER_CODE_ATTEMPTS,
+  parsePickupBranchIdFromNotes,
+  STORE_ORDER_INCLUDE,
+  UUID_PATTERN,
+} from "./prisma-order-repository-helpers";
+import { saveOrderVoucherImage } from "./prisma-order-voucher-image";
 
 /* ============================================================================
  * Create Order Repository
@@ -688,7 +529,7 @@ export class PrismaUpdatePaymentStatusRepository implements UpdatePaymentStatusR
   }> {
     const {
       orderId,
-      
+
       paymentStatus,
       paymentReference,
       paymentNotes,
