@@ -26,3 +26,10 @@
 # Local operating-system files
 **/.DS_Store
 **/Thumbs.db
+# Local AI runtime state
+.atl/
+
+# Generated artifacts from local tooling
+**/.impeccable/
+**/.playwright-cli/
+.archify/

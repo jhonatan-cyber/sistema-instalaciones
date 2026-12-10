@@ -1,0 +1,167 @@
+name: Affected tests
+
+on:
+  push:
+    paths:
+      - "sentrix-admin/**"
+      - "sentrix-ecomerce/**"
+      - "sentrix-app/**"
+      - ".github/workflows/affected-tests.yml"
+  pull_request:
+    paths:
+      - "sentrix-admin/**"
+      - "sentrix-ecomerce/**"
+      - "sentrix-app/**"
+      - ".github/workflows/affected-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: affected-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      admin: ${{ steps.detect.outputs.admin }}
+      ecommerce: ${{ steps.detect.outputs.ecommerce }}
+      mobile: ${{ steps.detect.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed apps
+        id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          echo "admin=false" >> "$GITHUB_OUTPUT"
+          echo "ecommerce=false" >> "$GITHUB_OUTPUT"
+          echo "mobile=false" >> "$GITHUB_OUTPUT"
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$BEFORE_SHA" =~ ^0+$ ]]; then
+            echo "admin=true" >> "$GITHUB_OUTPUT"
+            echo "ecommerce=true" >> "$GITHUB_OUTPUT"
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            CHANGED_FILES="$(git diff --name-only --diff-filter=ACMRD "$BASE_SHA...$HEAD_SHA")"
+          else
+            CHANGED_FILES="$(git diff --name-only --diff-filter=ACMRD "$BEFORE_SHA...$HEAD_SHA")"
+          fi
+
+          if grep -q '^sentrix-admin/' <<< "$CHANGED_FILES"; then echo "admin=true" >> "$GITHUB_OUTPUT"; fi
+          if grep -q '^sentrix-ecomerce/' <<< "$CHANGED_FILES"; then echo "ecommerce=true" >> "$GITHUB_OUTPUT"; fi
+          if grep -q '^sentrix-app/' <<< "$CHANGED_FILES"; then echo "mobile=true" >> "$GITHUB_OUTPUT"; fi
+          if grep -q '^\.github/workflows/affected-tests.yml$' <<< "$CHANGED_FILES"; then
+            echo "admin=true" >> "$GITHUB_OUTPUT"
+            echo "ecommerce=true" >> "$GITHUB_OUTPUT"
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  admin:
+    name: sentrix-admin · type / lint / test
+    needs: changes
+    if: needs.changes.outputs.admin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: somme
+          POSTGRES_PASSWORD: somme
+          POSTGRES_DB: somme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U somme"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://somme:somme@localhost:5432/somme
+      NEXT_PUBLIC_APP_URL: https://somme.test
+      NEXT_PUBLIC_API_URL: https://somme.test
+      NEXTAUTH_SECRET: ci-test-secret-at-least-24-characters
+      NEXTAUTH_URL: https://somme.test
+      AI_BASE_URL: http://localhost:1234/v1
+      AI_MODEL: ci-test-model
+    defaults:
+      run:
+        working-directory: sentrix-admin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: bun install --frozen-lockfile
+      - name: Type check
+        run: bun run type-check
+      - name: Lint
+        run: bun run lint
+      - name: Unit tests
+        run: bun run test
+
+  ecommerce:
+    name: sentrix-ecomerce · type / lint / test
+    needs: changes
+    if: needs.changes.outputs.ecommerce == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: sentrix-ecomerce
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - name: Type check
+        run: bun run type-check
+      - name: Lint
+        run: bun run lint
+      - name: Tests
+        run: bun run test
+
+  mobile:
+    name: sentrix-app · type / lint / test
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sentrix-app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - run: bun install --frozen-lockfile
+      - name: Type check
+        run: bun run typecheck
+      - name: Lint
+        run: bun run lint
+      - name: Tests
+        run: bun run test

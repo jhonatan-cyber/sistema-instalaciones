@@ -1,0 +1,116 @@
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, Activity, PowerOff, Shield } from "lucide-react";
+import { formatNumber } from "@/lib/format-utils";
+import { User } from "@/lib/types";
+
+interface UsersStatsProps {
+  users: User[];
+}
+
+export function UsersStats({ users }: UsersStatsProps) {
+  const total = users.length;
+  const active = users.filter((user) => user.status === "active").length;
+  const inactive = users.filter((user) => user.status === "inactive").length;
+  const usersWithRole = users.filter((user) => user.role && user.role !== "sin_acceso" && user.roleId).length;
+
+  const percent = (value: number) =>
+    total > 0 ? Math.round((value / total) * 100) : 0;
+
+  return (
+    <div className="grid grid-cols-2 gap-2 md:gap-3 md:grid-cols-4">
+      <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 relative z-10 p-1.5">
+          <CardTitle className="text-[10px] sm:text-xs md:text-sm font-semibold text-foreground/90 leading-tight">
+            Total Usuarios
+          </CardTitle>
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary/20 rounded-xl blur-md group-hover:blur-lg transition-all duration-300" />
+            <div className="relative bg-gradient-to-br from-primary/20 to-primary/10 dark:from-primary/30 dark:to-primary/20 p-1.5 rounded-lg border border-primary/20 group-hover:scale-105 transition-transform duration-300">
+              <Users className="h-3.5 w-3.5 text-primary" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10 px-2 pt-0 pb-2">
+          <div className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-foreground mb-0.5 tracking-tight">
+            {formatNumber(total)}
+          </div>
+          <p className="text-[9px] sm:text-[10px] md:text-xs font-medium text-muted-foreground leading-tight">
+            usuarios en el sistema
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10 hover:-translate-y-0.5">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 relative z-10 p-1.5">
+          <CardTitle className="text-[10px] sm:text-xs md:text-sm font-semibold text-foreground/90 leading-tight">
+            Activos
+          </CardTitle>
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary/20 rounded-xl blur-md group-hover:blur-lg transition-all duration-300" />
+            <div className="relative bg-gradient-to-br from-primary/20 to-primary/10 dark:from-primary/30 dark:to-primary/20 p-1.5 rounded-lg border border-primary/20 group-hover:scale-105 transition-transform duration-300">
+              <Activity className="h-3.5 w-3.5 text-primary" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10 px-2 pt-0 pb-2">
+          <div className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-primary mb-0.5 tracking-tight">
+            {formatNumber(active)}
+          </div>
+          <p className="text-[9px] sm:text-[10px] md:text-xs font-medium text-muted-foreground leading-tight">
+            {total > 0 ? `${percent(active)}% del total` : "sin datos"}
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10 hover:-translate-y-0.5">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 relative z-10 p-1.5">
+          <CardTitle className="text-[10px] sm:text-xs md:text-sm font-semibold text-foreground/90 leading-tight">
+            Inactivos
+          </CardTitle>
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary/20 rounded-xl blur-md group-hover:blur-lg transition-all duration-300" />
+            <div className="relative bg-gradient-to-br from-primary/20 to-primary/10 dark:from-primary/30 dark:to-primary/20 p-1.5 rounded-lg border border-primary/20 group-hover:scale-105 transition-transform duration-300">
+              <PowerOff className="h-3.5 w-3.5 text-primary" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10 px-2 pt-0 pb-2">
+          <div className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-primary mb-0.5 tracking-tight">
+            {formatNumber(inactive)}
+          </div>
+          <p className="text-[9px] sm:text-[10px] md:text-xs font-medium text-muted-foreground leading-tight">
+            {total > 0 ? `${percent(inactive)}% del total` : "sin datos"}
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10 hover:-translate-y-0.5">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 relative z-10 p-1.5">
+          <CardTitle className="text-[10px] sm:text-xs md:text-sm font-semibold text-foreground/90 leading-tight">
+            Con Rol Asignado
+          </CardTitle>
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary/20 rounded-xl blur-md group-hover:blur-lg transition-all duration-300" />
+            <div className="relative bg-gradient-to-br from-primary/20 to-primary/10 dark:from-primary/30 dark:to-primary/20 p-1.5 rounded-lg border border-primary/20 group-hover:scale-105 transition-transform duration-300">
+              <Shield className="h-3.5 w-3.5 text-primary" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10 px-2 pt-0 pb-2">
+          <div className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-primary mb-0.5 tracking-tight">
+            {formatNumber(usersWithRole)}
+          </div>
+          <p className="text-[9px] sm:text-[10px] md:text-xs font-medium text-muted-foreground leading-tight">
+            con permisos asignados
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -1,0 +1,45 @@
+#!/usr/bin/env sh
+
+# Type-check solo de las apps afectadas por los commits a subir.
+# Los tests completos se ejecutan en CI (afectados por app); aquí se evita
+# bloquear el push con suites largas.
+
+if ! command -v bun >/dev/null 2>&1; then
+  echo "Bun no encontrado."
+  exit 1
+fi
+
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+  if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+    CHANGED_FILES="$(git diff --name-only HEAD~1 HEAD)"
+  else
+    CHANGED_FILES="$(git diff-tree --no-commit-id --name-only -r HEAD)"
+  fi
+else
+  CHANGED_FILES=""
+fi
+
+failed=0
+
+if printf '%s\n' "$CHANGED_FILES" | grep -q '^sentrix-admin/'; then
+  echo "Type-check de sentrix-admin..."
+  ( cd sentrix-admin && bun run type-check ) || failed=1
+fi
+
+if printf '%s\n' "$CHANGED_FILES" | grep -q '^sentrix-ecomerce/'; then
+  echo "Type-check de sentrix-ecomerce..."
+  ( cd sentrix-ecomerce && bun run type-check ) || failed=1
+fi
+
+if printf '%s\n' "$CHANGED_FILES" | grep -q '^sentrix-app/'; then
+  echo "Type-check de sentrix-app..."
+  ( cd sentrix-app && bun run typecheck ) || failed=1
+fi
+
+if [ "$failed" -ne 0 ]; then
+  echo "El type-check falló. No se puede hacer push."
+  exit 1
+fi
+
+echo "Pre-push completado. Push permitido."
+exit 0

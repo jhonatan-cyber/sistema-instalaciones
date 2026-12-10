@@ -1,0 +1,103 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sentrix-ecomerce
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: bun install --frozen-lockfile
+
+      - name: Lint client/server boundary
+        run: bun run lint:boundary
+
+      - name: Lint JS/TS
+        run: bun run lint:js
+
+      - name: Type check
+        run: bun run type-check
+
+      - name: Tests
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://sommetechnology.com' }}
+          NEXT_PUBLIC_API_URL: https://dashboard.sommetechnology.com/api
+          NEXT_PUBLIC_STORE_API_URL: https://dashboard.sommetechnology.com/api/store
+          NEXT_PUBLIC_UPLOADS_URL: https://dashboard.sommetechnology.com
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+          NEXT_PUBLIC_PUSHER_KEY: ${{ vars.NEXT_PUBLIC_PUSHER_KEY }}
+          NEXT_PUBLIC_PUSHER_CLUSTER: ${{ vars.NEXT_PUBLIC_PUSHER_CLUSTER || 'us2' }}
+
+      - name: Deploy to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "sentrix-ecomerce/.next/*,sentrix-ecomerce/public/*,sentrix-ecomerce/package.json,sentrix-ecomerce/bun.lock,sentrix-ecomerce/next.config.mjs"
+          target: "/var/www/ecomerce-somme"
+          strip_components: 1
+
+      - name: Remote install & restart
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /var/www/ecomerce-somme
+            export BUN_INSTALL="$HOME/.bun"
+            export PATH="$BUN_INSTALL/bin:$PATH"
+            if ! command -v bun >/dev/null 2>&1 || [ "$(bun --version)" != "1.4.0" ]; then
+              curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.0"
+              export PATH="$BUN_INSTALL/bin:$PATH"
+            fi
+            test "$(bun --version)" = "1.4.0"
+            umask 077
+            # Rollback: conservar el build anterior por si el healthcheck falla.
+            rm -rf .next.prev
+            [ -d .next ] && cp -a .next .next.prev
+            printf '%s\n' \
+              "NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://sommetechnology.com' }}" \
+              "NEXT_PUBLIC_API_URL=https://dashboard.sommetechnology.com/api" \
+              "NEXT_PUBLIC_STORE_API_URL=https://dashboard.sommetechnology.com/api/store" \
+              "NEXT_PUBLIC_UPLOADS_URL=https://dashboard.sommetechnology.com" \
+              "NEXT_PUBLIC_WHATSAPP_NUMBER=${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}" \
+              "NEXT_PUBLIC_PUSHER_KEY=${{ vars.NEXT_PUBLIC_PUSHER_KEY }}" \
+              "NEXT_PUBLIC_PUSHER_CLUSTER=${{ vars.NEXT_PUBLIC_PUSHER_CLUSTER || 'us2' }}" \
+              > .env
+            chmod 600 .env
+            bun install --production --frozen-lockfile
+            pm2 reload ecomerce-somme --update-env || pm2 start node_modules/.bin/next --name ecomerce-somme -- start -p 3000
+            sleep 10
+            if curl -fsS http://localhost:3000/api/health > /dev/null; then
+              echo "Healthcheck OK"
+              rm -rf .next.prev
+            else
+              echo "Healthcheck FAILED: restaurando build anterior"
+              rm -rf .next
+              [ -d .next.prev ] && mv .next.prev .next
+              pm2 reload ecomerce-somme --update-env || pm2 start node_modules/.bin/next --name ecomerce-somme -- start -p 3000
+              exit 1
+            fi
