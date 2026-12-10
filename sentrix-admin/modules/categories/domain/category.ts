@@ -1,6 +1,6 @@
-// ============================================
-// DOMAIN TYPES
-// ============================================
+
+
+
 
 export type CategoryInput = {
   name: string
@@ -12,9 +12,9 @@ export type ToggleCategoryInput = {
   active: boolean
 }
 
-// ============================================
-// DOMAIN ERRORS
-// ============================================
+
+
+
 
 export class CategoryNotFoundError extends Error {
   constructor(message = "Categoria no encontrada") {
@@ -44,9 +44,9 @@ export class CategoryValidationError extends Error {
   }
 }
 
-// ============================================
-// DOMAIN VALIDATION
-// ============================================
+
+
+
 
 export function assertValidCreateCategoryInput(
   input: unknown,
@@ -88,9 +88,9 @@ export function assertValidToggleCategoryInput(
   }
 }
 
-// ============================================
-// TYPE GUARDS
-// ============================================
+
+
+
 
 export function isCategoryNotFoundError(error: unknown): error is CategoryNotFoundError {
   return error instanceof CategoryNotFoundError

@@ -258,8 +258,8 @@ export class PrismaVehicleReportsRepository implements VehicleReportsRepository 
       supplies: supplyMovements.map((movement) => ({
         id: movement.id,
         productId: movement.productId,
-        // El nombre congelado en el movimiento gana: renombrar el producto no debe
-        // reescribir el historial del vehiculo.
+
+
         productName: movement.productName || movement.product.name,
         productCode: movement.product.code,
         quantityAdded: movement.quantity,
@@ -277,8 +277,8 @@ export class PrismaVehicleReportsRepository implements VehicleReportsRepository 
       withdrawals: withdrawalMovements.map((movement) => ({
         id: movement.id,
         productId: movement.productId,
-        // El nombre congelado en el movimiento gana: renombrar el producto no debe
-        // reescribir el historial del vehiculo.
+
+
         productName: movement.productName || movement.product.name,
         productCode: movement.product.code,
         quantity: Math.abs(movement.quantity),

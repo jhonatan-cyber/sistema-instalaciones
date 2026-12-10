@@ -7,10 +7,10 @@ Loading third-party scripts in Next.js.
 Always use `next/script` instead of native `<script>` tags for better performance.
 
 ```tsx
-// Bad: Native script tag
+
 <script src="https://example.com/script.js"></script>
 
-// Good: Next.js Script component
+
 import Script from 'next/script'
 
 <Script src="https://example.com/script.js" />
@@ -21,13 +21,13 @@ import Script from 'next/script'
 Inline scripts require an `id` attribute for Next.js to track them.
 
 ```tsx
-// Bad: Missing id
+
 <Script dangerouslySetInnerHTML={{ __html: 'console.log("hi")' }} />
 
-// Good: Has id
+
 <Script id="my-script" dangerouslySetInnerHTML={{ __html: 'console.log("hi")' }} />
 
-// Good: Inline with id
+
 <Script id="show-banner">
   {`document.getElementById('banner').classList.remove('hidden')`}
 </Script>
@@ -38,7 +38,7 @@ Inline scripts require an `id` attribute for Next.js to track them.
 `next/script` should not be placed inside `next/head`. It handles its own positioning.
 
 ```tsx
-// Bad: Script inside Head
+
 import Head from 'next/head'
 import Script from 'next/script'
 
@@ -46,7 +46,7 @@ import Script from 'next/script'
   <Script src="/analytics.js" />
 </Head>
 
-// Good: Script outside Head
+
 <Head>
   <title>Page</title>
 </Head>
@@ -56,17 +56,17 @@ import Script from 'next/script'
 ## Loading Strategies
 
 ```tsx
-// afterInteractive (default) - Load after page is interactive
+
 <Script src="/analytics.js" strategy="afterInteractive" />
 
-// lazyOnload - Load during idle time
+
 <Script src="/widget.js" strategy="lazyOnload" />
 
-// beforeInteractive - Load before page is interactive (use sparingly)
-// Only works in app/layout.tsx or pages/_document.js
+
+
 <Script src="/critical.js" strategy="beforeInteractive" />
 
-// worker - Load in web worker (experimental)
+
 <Script src="/heavy.js" strategy="worker" />
 ```
 
@@ -75,7 +75,7 @@ import Script from 'next/script'
 Use `@next/third-parties` instead of inline GA scripts.
 
 ```tsx
-// Bad: Inline GA script
+
 <Script src="https://www.googletagmanager.com/gtag/js?id=G-XXXXX" />
 <Script id="ga-init">
   {`window.dataLayer = window.dataLayer || [];
@@ -84,7 +84,7 @@ Use `@next/third-parties` instead of inline GA scripts.
     gtag('config', 'G-XXXXX');`}
 </Script>
 
-// Good: Next.js component
+
 import { GoogleAnalytics } from '@next/third-parties/google'
 
 export default function Layout({ children }) {
@@ -115,12 +115,12 @@ export default function Layout({ children }) {
 ## Other Third-Party Scripts
 
 ```tsx
-// YouTube embed
+
 import { YouTubeEmbed } from '@next/third-parties/google'
 
 <YouTubeEmbed videoid="dQw4w9WgXcQ" />
 
-// Google Maps
+
 import { GoogleMapsEmbed } from '@next/third-parties/google'
 
 <GoogleMapsEmbed

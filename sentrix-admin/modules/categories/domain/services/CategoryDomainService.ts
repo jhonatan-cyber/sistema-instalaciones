@@ -1,29 +1,29 @@
-/**
- * CategoryDomainService - Pure domain logic for category operations
- * NO Prisma imports - framework-agnostic business rules
- * Migrated from lib/categories/canonicalization.ts
- */
+
+
+
+
+
 
 const INVARIABLE_TOKENS = new Set(["ups", "wifi", "hdmi", "vga", "ip", "sd", "ptz", "cctv", "utp"])
 
-/**
- * Sanitize a category name - trim and normalize whitespace
- */
+
+
+
 export function sanitizeCategoryName(name: string): string {
   return name.trim().replace(/\s+/g, " ")
 }
 
-/**
- * Strip accents from a string (é -> e, ñ -> n, etc.)
- */
+
+
+
 function stripAccents(value: string): string {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "")
 }
 
-/**
- * Singularize a token (cameras -> camera, products -> product)
- * Skip tokens in INVARIABLE_TOKENS set (like "ups", "wifi", etc.)
- */
+
+
+
+
 function singularizeToken(token: string): string {
   if (token.length <= 3 || INVARIABLE_TOKENS.has(token)) return token
   if (token.endsWith("ces")) return `${token.slice(0, -3)}z`
@@ -32,14 +32,14 @@ function singularizeToken(token: string): string {
   return token
 }
 
-/**
- * Generate a semantic key from a category name for comparison
- * - Strips accents
- * - Lowercases
- * - Removes special characters
- * - Singularizes tokens
- * - Joins with spaces
- */
+
+
+
+
+
+
+
+
 export function getCategorySemanticKey(name: string): string {
   const cleaned = stripAccents(sanitizeCategoryName(name))
     .toLowerCase()
@@ -54,10 +54,10 @@ export function getCategorySemanticKey(name: string): string {
     .join(" ")
 }
 
-/**
- * Get detail subcategory name from a parent's description
- * Returns null if the description doesn't qualify as a subcategory name
- */
+
+
+
+
 export function getDetailSubcategoryName(
   parentName: string,
   description: string | null | undefined,
@@ -72,10 +72,10 @@ export function getDetailSubcategoryName(
   return sanitizedDescription
 }
 
-/**
- * Normalize a category description
- * Truncates to 220 characters if too long
- */
+
+
+
+
 export function normalizeCategoryDescription(description: string | null | undefined): string | null {
   const sanitized = sanitizeCategoryName(description ?? "")
   if (!sanitized) return null
@@ -83,10 +83,10 @@ export function normalizeCategoryDescription(description: string | null | undefi
   return sanitized.length > 220 ? `${sanitized.slice(0, 217).trim()}...` : sanitized
 }
 
-/**
- * Check if a category description should be updated
- * Considers whether current description is a legacy auto-generated one
- */
+
+
+
+
 export function shouldUpdateCategoryDescription(
   currentDescription: string | null | undefined,
   nextDescription: string | null | undefined,
@@ -112,9 +112,9 @@ export function shouldUpdateCategoryDescription(
   return currentLooksLikeLegacyDetail
 }
 
-/**
- * Category with counts for canonical operations
- */
+
+
+
 export type CategoryWithCounts = {
   id: string
   name: string
@@ -127,13 +127,13 @@ export type CategoryWithCounts = {
   }
 }
 
-/**
- * Sort categories by canonical criteria:
- * 1. Most children
- * 2. Most relations (products + catalogs)
- * 3. Shortest name
- * 4. Alphabetical (es locale)
- */
+
+
+
+
+
+
+
 export function sortCanonicalCategories(
   a: { name: string; _count: { children: number; products: number; productCatalogs: number } },
   b: { name: string; _count: { children: number; products: number; productCatalogs: number } },

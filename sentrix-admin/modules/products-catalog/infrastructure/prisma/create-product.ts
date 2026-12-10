@@ -1,7 +1,7 @@
-/**
- * Create Product - Infrastructure layer
- * Migrated from lib/products/create-product.ts
- */
+
+
+
+
 
 import { Prisma } from "@prisma/client"
 

@@ -1,7 +1,7 @@
-/**
- * Storefront Product Domain Errors
- * Custom error types for storefront product operations
- */
+
+
+
+
 
 export class StorefrontProductError extends Error {
   constructor(

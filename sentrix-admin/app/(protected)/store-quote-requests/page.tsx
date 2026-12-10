@@ -123,7 +123,7 @@ function normalizeStatus(status: RawQuoteRequestStatus): QuoteRequestStatus {
   return "new";
 }
 
-// ponytail: local wrappers preserve 2-decimal and null-handling behavior
+
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("es-BO", {
     style: "currency",
@@ -418,7 +418,7 @@ export default function StoreQuoteRequestsPage() {
     }
 
     setIsExporting(true);
-    
+
     try {
       const result = await exportQuoteRequestsToExcel({
         requests,
@@ -427,7 +427,7 @@ export default function StoreQuoteRequestsPage() {
         includeStatusHistory: false,
         filename: `solicitudes-cotizacion-${new Date().toISOString().split('T')[0]}`
       });
-      
+
       toast.success(`Archivo exportado: ${result.filename}`);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error al exportar a Excel";
@@ -906,11 +906,11 @@ export default function StoreQuoteRequestsPage() {
         ) : null}
       </ModalLayout>
 
-      {/* Línea de tiempo - mostrada fuera del modal */}
+
       {selectedRequest && (
-        <QuoteRequestTimeline 
-          request={selectedRequest} 
-          className="mt-6" 
+        <QuoteRequestTimeline
+          request={selectedRequest}
+          className="mt-6"
         />
       )}
 

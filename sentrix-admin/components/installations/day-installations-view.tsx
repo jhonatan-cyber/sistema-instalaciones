@@ -91,25 +91,25 @@ export function DayInstallationsView({
   const [isUpdating, setIsUpdating] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
 
-  // Update current time every minute to refresh overdue status
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
-    }, 60000); // Update every minute
+    }, 60000);
 
     return () => clearInterval(timer);
   }, []);
 
-  // Sincronizar estado local con las props del padre
+
   useEffect(() => {
     setLocalInstallations(installations);
   }, [installations]);
 
-  // Aplicar filtros locales
+
   const filteredInstallations = useMemo(() => {
     let filtered = [...localInstallations];
 
-    // Búsqueda
+
     if (search) {
       filtered = filtered.filter(
         (sale) =>
@@ -122,14 +122,14 @@ export function DayInstallationsView({
       );
     }
 
-    // Filtro por estado
+
     if (statusFilter !== "all") {
       filtered = filtered.filter(
         (sale) => normalizeInstallationStatus(sale.installationStatus) === statusFilter
       );
     }
 
-    // Filtro por técnico
+
     if (technicianFilter !== "all") {
       filtered = filtered.filter(
         (sale) => sale.installerName === technicianFilter
@@ -139,7 +139,7 @@ export function DayInstallationsView({
     return filtered;
   }, [localInstallations, search, statusFilter, technicianFilter]);
 
-  // Obtener lista única de técnicos
+
   const technicians = useMemo(() => {
     const uniqueTechnicians = new Set<string>();
     localInstallations.forEach((sale) => {
@@ -179,16 +179,16 @@ export function DayInstallationsView({
   const handleStatusUpdate = async (sale: Sale, newStatus: string) => {
     if (!onUpdateStatus) return;
 
-    // Si vamos a finalizar una instalación, mostrar diálogo de productos del vehículo
+
     if (newStatus === "completada") {
       setSelectedSaleForCompletion(sale);
       setShowCompleteDialog(true);
       return;
     }
 
-    // Para otros casos, actualizar directamente
-    // Actualización optimista: actualizar el estado local inmediatamente
-    setLocalInstallations(prev => 
+
+
+    setLocalInstallations(prev =>
       prev.map(s =>
         matchesInstallationRecord(s, sale)
           ? { ...s, installationStatus: newStatus }
@@ -201,7 +201,7 @@ export function DayInstallationsView({
       logger.info("✅ Estado actualizado exitosamente para:", sale.id);
     } catch (error) {
       logger.error("❌ Error actualizando estado, revirtiendo...", { error });
-      // Revertir en caso de error
+
       setLocalInstallations(installations);
     } finally {
       setIsUpdating(false);
@@ -226,8 +226,8 @@ export function DayInstallationsView({
     });
 
     setIsUpdating(true);
-    // Actualización optimista
-    setLocalInstallations(prev => 
+
+    setLocalInstallations(prev =>
       prev.map(s =>
         matchesInstallationRecord(s, selectedSaleForCompletion)
           ? { ...s, installationStatus: "completada" }
@@ -236,14 +236,14 @@ export function DayInstallationsView({
     );
 
     try {
-      // Convertir productos seleccionados al formato esperado por la API
+
       const saleData = {
         items: data.products.map(product => ({
           productId: product.productId,
           name: product.name,
           code: product.code,
           quantity: product.selectedQuantity,
-          price: 0, // No necesitamos precio para el retiro de productos
+          price: 0,
         })),
         discount: 0,
         iva: 0,
@@ -269,11 +269,11 @@ export function DayInstallationsView({
   const getStatusColor = (sale: Sale) => {
     const status = normalizeInstallationStatus(sale.installationStatus);
 
-    // Verificar si está atrasada (solo para servicios técnicos con lógica de turno)
+
     if (sale.installationScheduledAt && !isInstallationTerminal(status)) {
       const scheduledDate = new Date(sale.installationScheduledAt);
 
-      // Solo aplicar lógica de turno para servicios técnicos
+
       if (sale.serviceType === "technical_visit" && sale.shift) {
         const today = new Date();
         const isToday = scheduledDate.toDateString() === today.toDateString();
@@ -281,21 +281,21 @@ export function DayInstallationsView({
         if (isToday) {
           const currentHour = currentTime.getHours();
 
-          // Turno mañana (8:00 - 12:00): atrasado después de las 12:00
+
           if (sale.shift === "morning" && currentHour >= 12) {
             return "bg-red-100 text-red-800";
           }
 
-          // Turno tarde (14:00 - 18:00): atrasado después de las 18:00
+
           if (sale.shift === "afternoon" && currentHour >= 18) {
             return "bg-red-100 text-red-800";
           }
         } else if (scheduledDate < currentTime) {
-          // Si es un día anterior, está atrasado
+
           return "bg-red-100 text-red-800";
         }
       } else {
-        // Para instalaciones normales, usar la lógica anterior
+
         if (scheduledDate < currentTime) {
           return "bg-red-100 text-red-800";
         }
@@ -315,7 +315,7 @@ export function DayInstallationsView({
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-        {/* Pendientes */}
+
         <Card className="hover:shadow-sm transition-shadow h-full border-amber-500/20 bg-linear-to-br from-card to-amber-500/5">
           <CardContent className="p-2 sm:p-4">
             <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -330,7 +330,7 @@ export function DayInstallationsView({
           </CardContent>
         </Card>
 
-        {/* En progreso */}
+
         <Card className="hover:shadow-sm transition-shadow h-full border-orange-500/20 bg-linear-to-br from-card to-orange-500/5">
           <CardContent className="p-2 sm:p-4">
             <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -345,7 +345,7 @@ export function DayInstallationsView({
           </CardContent>
         </Card>
 
-        {/* Completadas */}
+
         <Card className="hover:shadow-sm transition-shadow h-full border-emerald-500/20 bg-linear-to-br from-card to-emerald-500/5">
           <CardContent className="p-2 sm:p-4">
             <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -360,7 +360,7 @@ export function DayInstallationsView({
           </CardContent>
         </Card>
 
-        {/* Canceladas */}
+
         <Card className="hover:shadow-sm transition-shadow h-full border-red-500/20 bg-linear-to-br from-card to-red-500/5">
           <CardContent className="p-2 sm:p-4">
             <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -376,9 +376,9 @@ export function DayInstallationsView({
         </Card>
       </div>
 
-      {/* Filtros Compactos - Estilo Flush */}
+
       <div className="flex flex-col gap-3">
-        {/* Búsqueda */}
+
         <div className="relative w-full">
           <span className="text-[10px] font-bold text-muted-foreground/80 uppercase px-1">Buscar</span>
           <div className="relative mt-1">
@@ -403,7 +403,7 @@ export function DayInstallationsView({
         </div>
 
         <div className="grid grid-cols-2 lg:flex lg:flex-row gap-3">
-          {/* Filtro por estado */}
+
           <div className="flex flex-col gap-1.5 col-span-1 lg:flex-1">
             <span className="text-[10px] font-bold text-muted-foreground/80 uppercase px-1">Estado</span>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -422,7 +422,7 @@ export function DayInstallationsView({
             </Select>
           </div>
 
-          {/* Filtro por técnico */}
+
           {technicians.length > 0 && (
             <div className="flex flex-col gap-1.5 col-span-1 lg:flex-1">
               <span className="text-[10px] font-bold text-muted-foreground/80 uppercase px-1">Técnico</span>
@@ -446,7 +446,7 @@ export function DayInstallationsView({
           )}
         </div>
 
-        {/* Botón de Limpiar (Solo si hay filtros activos) */}
+
         {activeFilters > 0 && (
           <Button
             variant="ghost"
@@ -460,7 +460,7 @@ export function DayInstallationsView({
         )}
       </div>
 
-      {/* Lista de Instalaciones */}
+
       <div className="space-y-4">
         {filteredInstallations.length === 0 ? (
           <Card>
@@ -489,12 +489,12 @@ export function DayInstallationsView({
           </Card>
         ) : (
           <>
-            {/* Vista de Cards para móvil */}
+
             <div className="block md:hidden">
               <div className="space-y-2 pb-6">
                 {filteredInstallations.map((sale) => {
                   const statusColor = getStatusColor(sale);
-                  // Extract border class or simulate it
+
                   const borderClass = statusColor.includes('red') ? 'border-red-200' :
                     statusColor.includes('yellow') ? 'border-yellow-200' :
                       statusColor.includes('orange') ? 'border-orange-200' :
@@ -504,7 +504,7 @@ export function DayInstallationsView({
                     <Card key={sale.id} className={`hover:shadow-sm transition-shadow border ${borderClass} overflow-hidden shadow-none bg-background`}>
                       <CardContent className="p-3">
                         <div className="flex flex-col gap-2">
-                          {/* Header: Cliente y ID */}
+
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
                               <h3 className="font-bold text-xs truncate leading-none mb-1">
@@ -525,7 +525,7 @@ export function DayInstallationsView({
                             </Badge>
                           </div>
 
-                          {/* Info Grid: Teléfono, Técnico y Horario */}
+
                           <div className="grid grid-cols-2 gap-2 bg-muted/30 rounded-lg p-2 border border-border/20">
                             <div className="flex flex-col">
                               <span className="text-[8px] text-muted-foreground uppercase font-bold leading-none mb-0.5">Teléfono</span>
@@ -560,7 +560,7 @@ export function DayInstallationsView({
                             </div>
                           </div>
 
-                          {/* Trabajos a realizar (alcance) */}
+
                           {sale.workToDo && (
                             <div className="mt-2 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900 rounded-lg p-2">
                               <span className="text-[8px] text-muted-foreground uppercase font-bold leading-none">
@@ -572,7 +572,7 @@ export function DayInstallationsView({
                             </div>
                           )}
 
-                          {/* Aviso de cobro extra */}
+
                           {sale.extraChargesApplicable && (
                             <div className="mt-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-lg p-2">
                               <span className="text-[8px] text-amber-700 dark:text-amber-400 uppercase font-bold leading-none">
@@ -587,7 +587,7 @@ export function DayInstallationsView({
                             </div>
                           )}
 
-                          {/* Acciones compactas horizontales */}
+
                           <div className="flex gap-1.5 mt-0.5">
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -621,7 +621,7 @@ export function DayInstallationsView({
                                 </Tooltip>
                               )}
 
-                            {/* Botón Reprogramar (Móvil) */}
+
                             {canRescheduleInstallation(sale.installationStatus) && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
@@ -639,7 +639,7 @@ export function DayInstallationsView({
                                 </Tooltip>
                               )}
 
-                            {/* Botón Dinámico de Estado */}
+
                             {(() => {
                               const status = normalizeInstallationStatus(sale.installationStatus);
                               if (isInstallationPendingLike(status)) {
@@ -691,7 +691,7 @@ export function DayInstallationsView({
               </div>
             </div>
 
-            {/* Vista de tabla para desktop */}
+
             <div className="hidden md:block">
               <div className="space-y-4">
                 {filteredInstallations.map((sale) => (
@@ -699,7 +699,7 @@ export function DayInstallationsView({
                     <CardContent className="p-6">
                       <div className="flex items-start justify-between">
                         <div className="flex-1 space-y-4">
-                          {/* Header con badges */}
+
                           <div className="flex items-center gap-3">
                             <Badge className={getStatusColor(sale)}>
                               <div className="flex items-center gap-1">
@@ -764,7 +764,7 @@ export function DayInstallationsView({
                             </span>
                           </div>
 
-                          {/* Información principal */}
+
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                               <h3 className="font-semibold text-lg">
@@ -833,7 +833,7 @@ export function DayInstallationsView({
                                 <TooltipContent>Ver toda la información</TooltipContent>
                               </Tooltip>
 
-                              {/* Botón Iniciar */}
+
                               {isInstallationPendingLike(sale.installationStatus) && (
                                   <Tooltip>
                                     <TooltipTrigger asChild>
@@ -851,7 +851,7 @@ export function DayInstallationsView({
                                   </Tooltip>
                                 )}
 
-                              {/* Botón Reprogramar */}
+
                               {canRescheduleInstallation(sale.installationStatus) && (
                                   <Tooltip>
                                     <TooltipTrigger asChild>
@@ -870,7 +870,7 @@ export function DayInstallationsView({
                                   </Tooltip>
                                 )}
 
-                              {/* Botón Eliminar */}
+
                               {onDelete &&
                                 canRescheduleInstallation(sale.installationStatus) && (
                                   <Tooltip>
@@ -890,7 +890,7 @@ export function DayInstallationsView({
                                   </Tooltip>
                                 )}
 
-                              {/* Botón Finalizar */}
+
                               {isInstallationInProgress(sale.installationStatus) && (
                                   <Tooltip>
                                     <TooltipTrigger asChild>
@@ -919,7 +919,7 @@ export function DayInstallationsView({
         )}
       </div>
 
-      {/* Modal de completar instalación */}
+
       <CompleteInstallationDialog
         open={showCompleteDialog}
         onOpenChange={setShowCompleteDialog}

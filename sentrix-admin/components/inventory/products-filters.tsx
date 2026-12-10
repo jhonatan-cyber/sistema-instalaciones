@@ -153,7 +153,7 @@ export function ProductsFilters({
     </div>
   );
 
-  // Derivar subcategorías según la categoría seleccionada (desde dropdown o desde card)
+
   const selectedParentCategory =
     categoryFilter && categoryFilter !== "all"
       ? categories.find((c) => c.id === categoryFilter)
@@ -166,7 +166,7 @@ export function ProductsFilters({
 
     return (
       <div className="flex flex-col gap-4 w-full">
-        {/* Línea 1: Buscador Solo */}
+
         <div className="relative w-full">
           <label
             htmlFor={`products-search-input${suffix}`}
@@ -200,10 +200,10 @@ export function ProductsFilters({
           </div>
         </div>
 
-        {/* Línea 2: Resto de Filtros y Selector de Vista */}
+
         <div className="flex flex-wrap md:flex-nowrap items-end gap-3 w-full overflow-x-auto pb-1 md:pb-0">
-          
-          {/* Selector de Categoría (solo cuando no hay categoría seleccionada desde el grid) */}
+
+
           {showCategorySelector && (
             <div className="flex flex-col gap-1 min-w-[160px]">
               <label
@@ -228,7 +228,7 @@ export function ProductsFilters({
             </div>
           )}
 
-          {/* Selector de Subcategoría (cuando hay subcategorías disponibles) */}
+
           {availableSubcategories.length > 0 && (
             <div className="flex flex-col gap-1 min-w-[160px]">
               <label

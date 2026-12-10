@@ -1,10 +1,10 @@
 import { logger } from "@/lib/server/logger";
-// ========== CONFIGURACIÓN ==========
+
 
 import {
   incrementAppBadge,
-  
-  
+
+
 } from "./app-badges";
 
 const CONFIG = {
@@ -19,27 +19,27 @@ const CONFIG = {
 
 const notificationsPrefix = `${CONFIG.NOTIFICATIONS_PREFIX} PWANotifications`;
 
-// ========== INTERFACES ==========
 
-/**
- * Acción disponible en una notificación
- */
+
+
+
+
 export interface NotificationAction {
   action: string;
   title: string;
   icon?: string;
 }
 
-/**
- * Opciones extendidas de notificación
- */
+
+
+
 export interface ExtendedNotificationOptions extends NotificationOptions {
   actions?: NotificationAction[];
 }
 
-/**
- * Configuración completa de una notificación
- */
+
+
+
 export interface NotificationConfig {
   title: string;
   body: string;
@@ -51,55 +51,55 @@ export interface NotificationConfig {
   requireInteraction?: boolean;
 }
 
-/**
- * Configuración de cronograma para notificaciones
- */
+
+
+
 export interface NotificationSchedule {
   hour: number;
   minute: number;
   weekdays?: number[];
 }
 
-/**
- * Información de producto con stock
- */
+
+
+
 export interface ProductStockNotification {
   name: string;
   stock: number;
   minStock: number;
 }
 
-/**
- * Información de instalación
- */
+
+
+
 export interface InstallationNotification {
   id: string;
   client: string;
   date: string;
 }
 
-/**
- * Información de venta completada
- */
+
+
+
 export interface CompletedSaleNotification {
   id: string;
   total: number;
   client: string;
 }
 
-/**
- * Sistema de notificaciones push para PWA
- * Gestiona notificaciones locales y push del servidor
- */
+
+
+
+
 class PWANotifications {
   private static instance: PWANotifications;
   private registration: ServiceWorkerRegistration | null = null;
   private scheduledNotifications: Map<string, NodeJS.Timeout> = new Map();
 
-  /**
-   * Ejecuta una tarea con reintento simple para timeouts transitorios.
-   * @private
-   */
+
+
+
+
   private async withTimeoutRetry<T>(
     task: () => Promise<T>,
     retries = 1,
@@ -127,13 +127,13 @@ class PWANotifications {
     throw lastError;
   }
 
-  /**
-   * Reintenta la suscripción limpiando una suscripción previa corrupta/incompatible.
-   * @private
-   */
+
+
+
+
   private async retrySubscribeAfterCleanup(
     registration: ServiceWorkerRegistration,
-    convertedVapidKey: Uint8Array,
+    convertedVapidKey: Uint8Array<ArrayBuffer>,
   ): Promise<PushSubscription> {
     const staleSubscription = await registration.pushManager.getSubscription();
     if (staleSubscription) {
@@ -142,21 +142,21 @@ class PWANotifications {
 
     return registration.pushManager.subscribe({
       userVisibleOnly: true,
-      // @ts-expect-error Push API type compatibility
-      applicationServerKey: convertedVapidKey,
+
+      applicationServerKey: new Uint8Array(convertedVapidKey).buffer,
     });
   }
 
-  /**
-   * Reinicia service workers y suscripción push para errores persistentes del servicio push.
-   * @private
-   */
+
+
+
+
   private async hardResetPushAndSubscribe(
-    convertedVapidKey: Uint8Array,
+    convertedVapidKey: Uint8Array<ArrayBuffer>,
   ): Promise<PushSubscription> {
     const registrations = await navigator.serviceWorker.getRegistrations();
 
-    // Limpiar todos los registros en paralelo
+
     await Promise.allSettled(
       registrations.map(async (reg) => {
         const sub = await reg.pushManager.getSubscription();
@@ -165,27 +165,27 @@ class PWANotifications {
       }),
     );
 
-    // Pequeña pausa para que el navegador procese los unregister
+
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     const freshRegistration = await navigator.serviceWorker.register("/sw.js", {
       scope: "/",
     });
 
-    // Esperar a que el SW quede activo antes de suscribir push
+
     await this.waitForServiceWorkerController();
 
-    // freshRegistration.active se setea después de activate, usar .ready como fallback
+
     const activeRegistration: ServiceWorkerRegistration =
       freshRegistration.active ? freshRegistration : await navigator.serviceWorker.ready;
 
     return this.subscribeWithBackoff(activeRegistration, convertedVapidKey);
   }
 
-  /**
-   * Espera a que exista un service worker controlador para la página actual.
-   * @private
-   */
+
+
+
+
   private async waitForServiceWorkerController(timeoutMs = 6000): Promise<void> {
     if (navigator.serviceWorker.controller) return;
 
@@ -209,13 +209,13 @@ class PWANotifications {
     });
   }
 
-  /**
-   * Intenta subscribe con backoff corto para errores transitorios del push service.
-   * @private
-   */
+
+
+
+
   private async subscribeWithBackoff(
     registration: ServiceWorkerRegistration,
-    convertedVapidKey: Uint8Array,
+    convertedVapidKey: Uint8Array<ArrayBuffer>,
   ): Promise<PushSubscription> {
     const delays = [0, 700, 1500];
     let lastError: unknown;
@@ -227,8 +227,8 @@ class PWANotifications {
       try {
         return await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          // @ts-expect-error Push API type compatibility
-          applicationServerKey: convertedVapidKey,
+
+          applicationServerKey: new Uint8Array(convertedVapidKey).buffer,
         });
       } catch (error) {
         lastError = error;
@@ -238,10 +238,10 @@ class PWANotifications {
     throw lastError;
   }
 
-  /**
-   * Asegura que /sw.js esté registrado y activo antes de pedir PushManager.
-   * @private
-   */
+
+
+
+
   private async ensureActivePushRegistration(): Promise<ServiceWorkerRegistration> {
     if (!window.isSecureContext) {
       throw new Error("Las notificaciones push requieren HTTPS o localhost.");
@@ -263,9 +263,9 @@ class PWANotifications {
     return readyRegistration.active ? readyRegistration : registration;
   }
 
-  /**
-   * Obtiene la instancia singleton de PWANotifications
-   */
+
+
+
   static getInstance(): PWANotifications {
     if (!PWANotifications.instance) {
       PWANotifications.instance = new PWANotifications();
@@ -273,12 +273,12 @@ class PWANotifications {
     return PWANotifications.instance;
   }
 
-  // ========== CONFIGURACIÓN INICIAL ==========
 
-  /**
-   * Solicita permisos de notificación al usuario
-   * @returns Estado de permiso de notificaciones
-   */
+
+
+
+
+
   async requestPermission(): Promise<NotificationPermission> {
     try {
       if (!("Notification" in window)) {
@@ -306,9 +306,9 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Configura el Service Worker para notificaciones persistentes
-   */
+
+
+
   async setupServiceWorker(): Promise<void> {
     try {
       if ("serviceWorker" in navigator) {
@@ -322,12 +322,12 @@ class PWANotifications {
     }
   }
 
-  // ========== NOTIFICACIONES LOCALES ==========
 
-  /**
-   * Envía una notificación local
-   * @param config Configuración de la notificación
-   */
+
+
+
+
+
   async sendNotification(config: NotificationConfig): Promise<void> {
     try {
       if (!config.title || !config.body) {
@@ -347,7 +347,7 @@ class PWANotifications {
       const badge = config.badge || CONFIG.DEFAULT_BADGE;
 
       if (this.registration) {
-        // Usar Service Worker para notificaciones persistentes
+
         await this.registration.showNotification(config.title, {
           body: config.body,
           icon,
@@ -360,7 +360,7 @@ class PWANotifications {
           timestamp: Date.now(),
         } as ExtendedNotificationOptions);
       } else {
-        // Fallback a notificación básica
+
         new Notification(config.title, {
           body: config.body,
           icon,
@@ -369,7 +369,7 @@ class PWANotifications {
         });
       }
 
-      // Incrementar el badge del icono de la app
+
       await incrementAppBadge();
     } catch (error) {
       logger.error(
@@ -380,11 +380,11 @@ class PWANotifications {
     }
   }
 
-  // ========== NOTIFICACIONES DE NEGOCIO ==========
 
-  /**
-   * Notifica sobre stock bajo de un producto
-   */
+
+
+
+
   async notifyLowStock(product: ProductStockNotification): Promise<void> {
     try {
       if (
@@ -416,9 +416,9 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Notifica sobre una instalación programada
-   */
+
+
+
   async notifyInstallationReminder(
     installation: InstallationNotification,
   ): Promise<void> {
@@ -447,9 +447,9 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Recordatorio de registrar asistencia
-   */
+
+
+
   async notifyAttendanceReminder(): Promise<void> {
     try {
       await this.sendNotification({
@@ -470,9 +470,9 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Notifica cuando se completa una venta
-   */
+
+
+
   async notifySaleCompleted(sale: CompletedSaleNotification): Promise<void> {
     try {
       if (!sale.id || !sale.client || sale.total === undefined) {
@@ -496,14 +496,14 @@ class PWANotifications {
     }
   }
 
-  // ========== NOTIFICACIONES PROGRAMADAS ==========
 
-  /**
-   * Programa notificaciones recurrentes de negocio
-   */
+
+
+
+
   scheduleRecurringNotifications(): void {
     try {
-      // Recordatorio de asistencia (lunes a viernes 8:00 AM)
+
       this.scheduleNotificationRecurring(
         "attendance-morning",
         {
@@ -514,7 +514,7 @@ class PWANotifications {
         { hour: 8, minute: 0, weekdays: [1, 2, 3, 4, 5] },
       );
 
-      // Recordatorio de cierre de caja (lunes a viernes 6:00 PM)
+
       this.scheduleNotificationRecurring(
         "cash-close-reminder",
         {
@@ -532,17 +532,17 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Programa una notificación recurrente
-   * @private
-   */
+
+
+
+
   private scheduleNotificationRecurring(
     id: string,
     config: NotificationConfig,
     schedule: NotificationSchedule,
   ): void {
     try {
-      // Limpiar timeout anterior si existe
+
       if (this.scheduledNotifications.has(id)) {
         clearTimeout(this.scheduledNotifications.get(id)!);
       }
@@ -553,7 +553,7 @@ class PWANotifications {
       const timeoutId = setTimeout(async () => {
         try {
           await this.sendNotification(config);
-          // Reprogramar para el siguiente período
+
           this.scheduleNotificationRecurring(id, config, schedule);
         } catch (error) {
           logger.error(
@@ -572,21 +572,21 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Calcula el próximo momento para enviar una notificación
-   * @private
-   */
+
+
+
+
   private calculateNextNotificationTime(schedule: NotificationSchedule): Date {
     const now = new Date();
     const nextTime = new Date();
     nextTime.setHours(schedule.hour, schedule.minute, 0, 0);
 
-    // Si ya pasó la hora de hoy, programar para mañana
+
     if (nextTime <= now) {
       nextTime.setDate(nextTime.getDate() + 1);
     }
 
-    // Encontrar el próximo día válido si se especificaron weekdays
+
     if (schedule.weekdays && schedule.weekdays.length > 0) {
       while (!schedule.weekdays.includes(nextTime.getDay())) {
         nextTime.setDate(nextTime.getDate() + 1);
@@ -596,9 +596,9 @@ class PWANotifications {
     return nextTime;
   }
 
-  /**
-   * Detiene una notificación programada
-   */
+
+
+
   cancelScheduledNotification(id: string): void {
     try {
       if (this.scheduledNotifications.has(id)) {
@@ -613,9 +613,9 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Detiene todas las notificaciones programadas
-   */
+
+
+
   cancelAllScheduledNotifications(): void {
     try {
       this.scheduledNotifications.forEach((timeoutId) =>
@@ -630,13 +630,15 @@ class PWANotifications {
     }
   }
 
-  // ========== PUSH NOTIFICATIONS DEL SERVIDOR ==========
 
-  /**
-   * Convierte una clave VAPID en base64 a Uint8Array
-   * @private
-   */
-  private urlBase64ToUint8Array(base64String: string): Uint8Array {
+
+
+
+
+
+  private urlBase64ToUint8Array(
+    base64String: string,
+  ): Uint8Array<ArrayBuffer> {
     try {
       const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
       const base64 = (base64String + padding)
@@ -656,17 +658,17 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Suscribe el dispositivo a notificaciones push del servidor
-   * Intenta reutilizar suscripción existente o crear una nueva
-   */
+
+
+
+
   async subscribeToPush(): Promise<boolean> {
     if (!("serviceWorker" in navigator)) {
       logger.error(`${notificationsPrefix} Service Worker no soportado`);
       return false;
     }
 
-    // No intentar push subscription en desarrollo a menos que se fuerce con env
+
     if (
       process.env.NODE_ENV === "development" &&
       !process.env.NEXT_PUBLIC_ENABLE_PUSH_DEV
@@ -680,14 +682,14 @@ class PWANotifications {
     try {
       const activeRegistration = await this.ensureActivePushRegistration();
 
-      // Verificar si ya existe una suscripción
+
       const existingSubscription =
         await activeRegistration.pushManager.getSubscription();
       if (existingSubscription) {
         return await this.syncSubscriptionWithServer(existingSubscription);
       }
 
-      // Obtener clave VAPID
+
       const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!vapidPublicKey) {
         logger.error(`${notificationsPrefix} VAPID Public Key no configurada`);
@@ -700,8 +702,8 @@ class PWANotifications {
       try {
         subscription = await activeRegistration.pushManager.subscribe({
           userVisibleOnly: true,
-          // @ts-expect-error Push API type compatibility
-          applicationServerKey: convertedVapidKey,
+
+          applicationServerKey: new Uint8Array(convertedVapidKey).buffer,
         });
       } catch (subscribeError) {
         const message =
@@ -724,7 +726,7 @@ class PWANotifications {
               convertedVapidKey,
             );
           } catch {
-            // Último fallback: si el navegador creó suscripción en otro registro, usarla
+
             const fallbackRegistration = await navigator.serviceWorker.ready;
             const fallbackSubscription =
               await fallbackRegistration.pushManager.getSubscription();
@@ -742,10 +744,10 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Sincroniza una suscripción existente con el servidor
-   * @private
-   */
+
+
+
+
   private async syncSubscriptionWithServer(
     subscription: PushSubscription,
   ): Promise<boolean> {
@@ -774,10 +776,10 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Envía una nueva suscripción al servidor
-   * @private
-   */
+
+
+
+
   private async sendSubscriptionToServer(
     subscription: PushSubscription,
   ): Promise<boolean> {
@@ -806,10 +808,10 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Realiza un fetch con timeout
-   * @private
-   */
+
+
+
+
   private async fetchWithTimeout(
     url: string,
     options: RequestInit,
@@ -828,12 +830,12 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Maneja errores de suscripción a push
-   * Retorna false siempre (la suscripción falló).
-   * Loggea si el error es permanente o transitorio para que los callers decidan si reintentar.
-   * @private
-   */
+
+
+
+
+
+
   private handlePushSubscriptionError(error: unknown): boolean {
     logger.error(`${notificationsPrefix} Error en suscripción a push:`, error);
 
@@ -862,12 +864,12 @@ class PWANotifications {
     return false;
   }
 
-  // ========== GESTIÓN DE NOTIFICACIONES ==========
 
-  /**
-   * Limpia notificaciones activas por tag
-   * @param tag Tag opcional para filtrar notificaciones
-   */
+
+
+
+
+
   async clearNotifications(tag?: string): Promise<void> {
     try {
       if (!this.registration) {
@@ -885,9 +887,9 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Limpia todas las notificaciones activas
-   */
+
+
+
   async clearAllNotifications(): Promise<void> {
     try {
       if (!this.registration) {
@@ -905,9 +907,9 @@ class PWANotifications {
     }
   }
 
-  /**
-   * Limpia recursos y cancela todas las notificaciones programadas
-   */
+
+
+
   destroy(): void {
     try {
       this.cancelAllScheduledNotifications();
@@ -920,18 +922,18 @@ class PWANotifications {
   }
 }
 
-// ========== INSTANCIA SINGLETON ==========
 
-/**
- * Instancia global de PWANotifications
- */
+
+
+
+
 export const pwaNotiifications = PWANotifications.getInstance();
 
-// ========== HOOK REACT ==========
 
-/**
- * Hook para acceder a notificaciones en componentes React
- */
+
+
+
+
 export function usePWANotifications() {
   return {
     requestPermission: () => pwaNotiifications.requestPermission(),

@@ -2,8 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import * as React from "react";
 
-// next/dynamic real: carga el módulo y muestra el skeleton de loading hasta
-// resolver. Lo simulamos para que el test resuelva el import real.
+
+
 vi.mock("next/dynamic", () => ({
   default: (loader: () => Promise<unknown>, options?: { loading?: React.ComponentType }) => {
     const Loading = options?.loading;
@@ -11,7 +11,7 @@ vi.mock("next/dynamic", () => ({
       const [Component, setComponent] = React.useState<React.ComponentType | null>(null);
       React.useEffect(() => {
         loader().then((mod) => {
-          // El loader de dashboard-charts-lazy ya unwrappe con .then((m) => m.DashboardCharts)
+
           const resolved = (mod as { default?: React.ComponentType })?.default ?? mod;
           if (resolved) setComponent(() => resolved as React.ComponentType);
         });

@@ -70,8 +70,8 @@ describe("CategorySidebar", () => {
   })
 
   it("returns empty search message when no matches", () => {
-    // We can test this by checking the component renders without errors
-    // with various category structures
+
+
     render(<CategorySidebar categories={[]} />)
     expect(screen.getByText("No hay categorías que coincidan con la búsqueda.")).toBeInTheDocument()
   })

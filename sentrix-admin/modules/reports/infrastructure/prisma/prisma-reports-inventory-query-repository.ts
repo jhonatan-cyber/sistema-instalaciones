@@ -20,19 +20,19 @@ type RotatedProduct = {
   productId: string;
   quantity: number;
   revenue: number;
-  /** Costo ya congelado, cubriendo `snapshottedQty` unidades. */
+
   snapshotCost: number;
   snapshottedQty: number;
-  /** Nombre congelado de la linea, si existe. */
+
   snapshotName: string | null;
 };
 
-/**
- * Agrega lineas de venta por producto preservando el costo congelado en
- * `sale_items.unit_cost`. `groupBy` no puede seleccionar campos no agregados,
- * asi que agrupar en SQL perderia el snapshot y la utilidad historica volveria
- * a depender del precio de compra vigente.
- */
+
+
+
+
+
+
 function aggregateSaleItemsByProduct(
   items: SaleLineForRotation[],
 ): RotatedProduct[] {
@@ -78,11 +78,11 @@ function toFrozenUnitCost(value: unknown): number | null {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-/**
- * Costo de la rotacion: usa el costo congelado de las lineas que lo tienen y
- * solo cae al precio vigente para las queTodavia no lo tienen (ventas previas
- * a la migracion de `unit_cost`).
- */
+
+
+
+
+
 function resolveRotationCost(
   item: RotatedProduct,
   currentPurchasePrice: number,
@@ -144,7 +144,7 @@ export class PrismaReportsInventoryQueryRepository implements ReportsInventoryQu
     const since90 = new Date();
     since90.setDate(since90.getDate() - 90);
 
-    // Previous 90-day window for comparison
+
     const prevSince90 = new Date(since90);
     prevSince90.setDate(prevSince90.getDate() - 90);
     const prevUntil90 = new Date(since90);
@@ -269,7 +269,7 @@ export class PrismaReportsInventoryQueryRepository implements ReportsInventoryQu
       })
       .filter((value): value is NonNullable<typeof value> => Boolean(value));
 
-    // Build comparison for rotation metrics
+
     let comparison:
       | {
           totalSoldQty: number;

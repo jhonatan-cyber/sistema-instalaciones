@@ -1,21 +1,21 @@
-/**
- * Resolución server-side de URLs remotas del storefront (proxy hacia el
- * dashboard). Módulo EXCLUSIVAMENTE server-side: resuelve siempre URL
- * absoluta (clientFallback: false) y lanza si falta config. Lo protege
- * `import "server-only"` + el lint de CI `lint:boundary`
- * (scripts/lint-client-boundary.js); no debe importarse desde componentes.
- */
+
+
+
+
+
+
+
 import "server-only"
 
 import { buildStoreApiUrl } from "./store-api-root"
 import type { ResolveStoreApiRootOptions } from "./store-api-root"
 
-/**
- * Opciones para la resolución server-side de la URL del storefront:
- * siempre URL absoluta (sin fallback de cliente) y error si falta config.
- * Todas las URLs remotas del proxy delegan en buildStoreApiUrl, el único
- * punto de construcción de URLs del storefront.
- */
+
+
+
+
+
+
 const REMOTE_STORE_OPTIONS: ResolveStoreApiRootOptions = {
   clientFallback: false,
   throwIfMissing: true,

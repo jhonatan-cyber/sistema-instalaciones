@@ -13,7 +13,7 @@ export const generateInstallationKitPDF = async (
   const margin = 20;
   let yPos = 20;
 
-  // --- Header: Company Info & Logo ---
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(24);
   doc.setTextColor(15, 23, 42);
@@ -21,10 +21,10 @@ export const generateInstallationKitPDF = async (
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(100, 116, 139); // slate-500
+  doc.setTextColor(100, 116, 139);
   doc.text("THECNOLOGY", margin, yPos + 6);
 
-  // Logo (Right Aligned)
+
   try {
     const logoWidth = 25;
     const logoHeight = 25;
@@ -49,7 +49,7 @@ export const generateInstallationKitPDF = async (
 
   yPos += 15;
 
-  // --- Title ---
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
@@ -61,8 +61,8 @@ export const generateInstallationKitPDF = async (
 
   yPos += splitTitle.length * 7 + 5;
 
-  // --- Price Block ---
-  doc.setDrawColor(226, 232, 240); // slate-200
+
+  doc.setDrawColor(226, 232, 240);
   doc.line(margin, yPos, pageWidth - margin, yPos);
   yPos += 10;
 
@@ -77,7 +77,7 @@ export const generateInstallationKitPDF = async (
 
   yPos += 20;
 
-  // --- Components Table ---
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(15, 23, 42);
@@ -119,7 +119,7 @@ export const generateInstallationKitPDF = async (
 
   yPos = tableEndY(doc, yPos) + 15;
 
-  // --- Benefits / Warranty ---
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(15, 23, 42);
@@ -145,7 +145,7 @@ export const generateInstallationKitPDF = async (
     }
   });
 
-  // --- Simple Footer ---
+
   const pageHeight = doc.internal.pageSize.height;
   doc.setDrawColor(241, 245, 249);
   doc.line(margin, pageHeight - 20, pageWidth - margin, pageHeight - 20);
@@ -170,13 +170,13 @@ const generateQuotationPDFRich = async (
   const margin = 14;
   let yPos = 20;
 
-  // --- Header ---
+
   doc.setFontSize(22);
-  doc.setTextColor(15, 23, 42); // slate-900
+  doc.setTextColor(15, 23, 42);
   doc.setFont("helvetica", "bold");
   doc.text("SOMME", margin, yPos);
 
-  // Cargar y mostrar Logo
+
   try {
     const img = new Image();
     img.src = "/img/logo.png";
@@ -184,9 +184,9 @@ const generateQuotationPDFRich = async (
       img.onload = resolve;
       img.onerror = reject;
     });
-    // Logo (right aligned) - Ajustado tamaño y posición
+
     const logoWidth = 30;
-    const logoHeight = 30; // Asumiendo logo cuadrado o ajustar según ratio
+    const logoHeight = 30;
     doc.addImage(
       img,
       "PNG",
@@ -196,7 +196,7 @@ const generateQuotationPDFRich = async (
       logoHeight,
     );
   } catch  {
-    // Fallback si falla la imagen
+
     doc.setFillColor(15, 23, 42);
     doc.rect(pageWidth - margin - 30, yPos - 10, 30, 30, "F");
     doc.setTextColor(255, 255, 255);
@@ -204,7 +204,7 @@ const generateQuotationPDFRich = async (
     doc.text("S", pageWidth - margin - 19, yPos + 10);
   }
 
-  // Información debajo del logo (alineada a la derecha)
+
   const logoBottomY = yPos + 20;
   doc.setFontSize(9);
   doc.setTextColor(15, 23, 42);
@@ -219,7 +219,7 @@ const generateQuotationPDFRich = async (
 
   yPos += 8;
   doc.setFontSize(10);
-  doc.setTextColor(51, 65, 85); // slate-700
+  doc.setTextColor(51, 65, 85);
   doc.setFont("helvetica", "normal");
   doc.text("Cochabamba - Cercado", margin, yPos);
   yPos += 5;
@@ -229,9 +229,9 @@ const generateQuotationPDFRich = async (
   yPos += 5;
   doc.text(`Hora: ${new Date().toLocaleTimeString("es-BO")}`, margin, yPos);
 
-  yPos += 25; // Aumentar espacio para separar del título
+  yPos += 25;
 
-  // --- Title ---
+
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
   doc.setFont("helvetica", "bold");
@@ -239,14 +239,14 @@ const generateQuotationPDFRich = async (
 
   yPos += 15;
 
-  // --- Info Grid ---
+
   const col1X = margin;
   const col2X = pageWidth / 2 + 10;
 
   doc.setFontSize(10);
 
-  // Left Column
-  doc.setTextColor(100, 116, 139); // slate-500
+
+  doc.setTextColor(100, 116, 139);
   doc.text(s("Usuario:"), col1X, yPos);
   doc.setTextColor(15, 23, 42);
   doc.text(s(quotation.sellerName || "N/A"), col1X, yPos + 5);
@@ -258,7 +258,7 @@ const generateQuotationPDFRich = async (
     doc.text(s(quotation.notes), col1X, yPos + 17);
   }
 
-  // Right Column
+
   doc.setTextColor(100, 116, 139);
   doc.text(s("Cliente:"), col2X, yPos);
   doc.setTextColor(15, 23, 42);
@@ -271,12 +271,12 @@ const generateQuotationPDFRich = async (
 
   yPos += 40;
 
-  // --- Table ---
-  // Verificar si algún producto tiene marca o modelo
+
+
   const hasBrand = quotation.items?.some((item) => item.product?.brand);
   const hasModel = quotation.items?.some((item) => item.product?.model);
 
-  // Construir encabezado y datos de la tabla dinámicamente
+
   const headers = ["Producto"];
   const columnStyles: Record<string, Partial<Styles>> = {
     0: { cellWidth: "auto" },
@@ -290,17 +290,17 @@ const generateQuotationPDFRich = async (
   }
   headers.push("Cant.", "Precio", "Subtotal");
 
-  // Ajustar estilos de columnas según visibilidad
+
   let colIndex = hasBrand ? 1 : 0;
   if (hasBrand) columnStyles[colIndex++] = { cellWidth: "auto" };
   if (hasModel) columnStyles[colIndex++] = { cellWidth: "auto" };
-  columnStyles[colIndex++] = { halign: "right" }; // Cantidad
-  columnStyles[colIndex++] = { halign: "right" }; // Precio
-  columnStyles[colIndex] = { halign: "right", fontStyle: "bold" }; // Subtotal
+  columnStyles[colIndex++] = { halign: "right" };
+  columnStyles[colIndex++] = { halign: "right" };
+  columnStyles[colIndex] = { halign: "right", fontStyle: "bold" };
 
   const tableBody = quotation.items?.map((item) => {
     const row = [
-      // El nombre congelado en la linea gana sobre el nombre vigente.
+
       (
         item.productName ||
         item.product?.name ||
@@ -331,19 +331,19 @@ const generateQuotationPDFRich = async (
       fillColor: [241, 245, 249],
       textColor: [15, 23, 42],
       fontStyle: "bold",
-    }, // slate-100, slate-900
+    },
     styles: { fontSize: 9, cellPadding: 3, textColor: [15, 23, 42] },
     columnStyles,
   });
 
-  // --- Totals ---
+
   const finalY = tableEndY(doc, yPos) + 10;
   const rightColX = pageWidth - margin - 50;
   const valueX = pageWidth - margin;
 
   doc.setFontSize(10);
 
-  // Installation Detail
+
   if (quotation.installationDetail) {
     doc.setFont("helvetica", "bold");
     doc.text(s("Detalle de Instalación:"), margin, finalY);
@@ -353,7 +353,7 @@ const generateQuotationPDFRich = async (
 
   let currentY = finalY;
 
-  // Totals Block
+
   const addTotalRow = (
     label: string,
     value: string,
@@ -388,11 +388,11 @@ const generateQuotationPDFRich = async (
       `-${formatCurrency(quotation.discount)}`,
       false,
       [220, 38, 38],
-    ); // red-600
+    );
   }
 
-  // Final Total Line
-  doc.setDrawColor(203, 213, 225); // slate-300
+
+  doc.setDrawColor(203, 213, 225);
   doc.line(rightColX, currentY - 2, pageWidth - margin, currentY - 2);
   currentY += 2;
 
@@ -404,7 +404,7 @@ const generateQuotationPDFRich = async (
     align: "right",
   });
 
-  // --- Footer ---
+
   const pageHeight = doc.internal.pageSize.height;
   doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
@@ -446,8 +446,8 @@ async function generateQuotationPDFLikeSale(
     const hasModel = items.some((item) => item.product?.model);
     const rows = items
       .map((item, index) => {
-        // El nombre congelado en la linea gana: renombrar el producto no debe
-        // reescribir una cotizacion ya emitida.
+
+
         const name =
           item.productName ||
           item.product?.name ||
@@ -567,11 +567,11 @@ async function generateQuotationPDFLikeSale(
   }
 }
 
-/**
- * Genera una cotización básica sin imágenes ni plugins. Se utiliza únicamente
- * si el documento enriquecido falla por datos antiguos, imágenes bloqueadas o
- * incompatibilidades del navegador con jspdf-autotable.
- */
+
+
+
+
+
 function generateQuotationPDFFallback(quotation: Quotation): void {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const margin = 14;
@@ -610,7 +610,7 @@ function generateQuotationPDFFallback(quotation: Quotation): void {
     addLine("Sin productos registrados");
   } else {
     items.forEach((item, index) => {
-      // El nombre congelado en la linea gana sobre el nombre vigente.
+
       const name =
         item.productName ||
         item.product?.name ||
@@ -666,13 +666,13 @@ export const generatePurchasePDF = async (
   const margin = 14;
   let yPos = 20;
 
-  // --- Header ---
+
   doc.setFontSize(22);
-  doc.setTextColor(15, 23, 42); // slate-900
+  doc.setTextColor(15, 23, 42);
   doc.setFont("helvetica", "bold");
   doc.text("SOMME", margin, yPos);
 
-  // Cargar y mostrar Logo
+
   try {
     const img = new Image();
     img.src = "/img/logo.png";
@@ -680,9 +680,9 @@ export const generatePurchasePDF = async (
       img.onload = resolve;
       img.onerror = reject;
     });
-    // Logo (right aligned) - Ajustado tamaño y posición
+
     const logoWidth = 30;
-    const logoHeight = 30; // Asumiendo logo cuadrado o ajustar según ratio
+    const logoHeight = 30;
     doc.addImage(
       img,
       "PNG",
@@ -692,7 +692,7 @@ export const generatePurchasePDF = async (
       logoHeight,
     );
   } catch  {
-    // Fallback si falla la imagen
+
     doc.setFillColor(15, 23, 42);
     doc.rect(pageWidth - margin - 30, yPos - 10, 30, 30, "F");
     doc.setTextColor(255, 255, 255);
@@ -700,7 +700,7 @@ export const generatePurchasePDF = async (
     doc.text("S", pageWidth - margin - 19, yPos + 10);
   }
 
-  // Información debajo del logo (alineada a la derecha)
+
   const logoBottomY = yPos + 20;
   doc.setFontSize(9);
   doc.setTextColor(15, 23, 42);
@@ -715,7 +715,7 @@ export const generatePurchasePDF = async (
 
   yPos += 8;
   doc.setFontSize(10);
-  doc.setTextColor(51, 65, 85); // slate-700
+  doc.setTextColor(51, 65, 85);
   doc.setFont("helvetica", "normal");
   doc.text("Cochabamba - Cercado", margin, yPos);
   yPos += 5;
@@ -725,9 +725,9 @@ export const generatePurchasePDF = async (
   yPos += 5;
   doc.text(`Hora: ${new Date().toLocaleTimeString("es-BO")}`, margin, yPos);
 
-  yPos += 25; // Aumentar espacio para separar del título
+  yPos += 25;
 
-  // --- Title ---
+
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
   doc.setFont("helvetica", "bold");
@@ -735,14 +735,14 @@ export const generatePurchasePDF = async (
 
   yPos += 15;
 
-  // --- Info Grid ---
+
   const col1X = margin;
   const col2X = pageWidth / 2 + 10;
 
   doc.setFontSize(10);
 
-  // Left Column
-  doc.setTextColor(100, 116, 139); // slate-500
+
+  doc.setTextColor(100, 116, 139);
   doc.text(s("Proveedor:"), col1X, yPos);
   doc.setTextColor(15, 23, 42);
   doc.text(s(purchase.supplier?.name || "N/A"), col1X, yPos + 5);
@@ -757,7 +757,7 @@ export const generatePurchasePDF = async (
   doc.setTextColor(15, 23, 42);
   doc.text(s(purchase.paymentMethod || "N/A"), col1X, yPos + 29);
 
-  // Right Column
+
   doc.setTextColor(100, 116, 139);
   doc.text(s("Código:"), col2X, yPos);
   doc.setTextColor(15, 23, 42);
@@ -775,7 +775,7 @@ export const generatePurchasePDF = async (
 
   yPos += 40;
 
-  // Notes
+
   if (purchase.notes) {
     doc.setTextColor(100, 116, 139);
     doc.text(s("Notas:"), margin, yPos);
@@ -784,12 +784,12 @@ export const generatePurchasePDF = async (
     yPos += 15;
   }
 
-  // --- Table ---
-  // Verificar si algún producto tiene marca o modelo
+
+
   const hasBrand = purchase.items?.some((item) => item.product?.brand);
   const hasModel = purchase.items?.some((item) => item.product?.model);
 
-  // Construir encabezado y datos de la tabla dinámicamente
+
   const headers = ["Producto"];
   const columnStyles: Record<string, Partial<Styles>> = {
     0: { cellWidth: "auto" },
@@ -803,17 +803,17 @@ export const generatePurchasePDF = async (
   }
   headers.push("Cant.", "Precio", "Subtotal");
 
-  // Ajustar estilos de columnas según visibilidad
+
   let colIndex = hasBrand ? 1 : 0;
   if (hasBrand) columnStyles[colIndex++] = { cellWidth: "auto" };
   if (hasModel) columnStyles[colIndex++] = { cellWidth: "auto" };
-  columnStyles[colIndex++] = { halign: "right" }; // Cantidad
-  columnStyles[colIndex++] = { halign: "right" }; // Precio
-  columnStyles[colIndex] = { halign: "right", fontStyle: "bold" }; // Subtotal
+  columnStyles[colIndex++] = { halign: "right" };
+  columnStyles[colIndex++] = { halign: "right" };
+  columnStyles[colIndex] = { halign: "right", fontStyle: "bold" };
 
   const tableBody = purchase.items?.map((item) => {
     const row = [
-      // El nombre congelado en la linea gana sobre el nombre vigente.
+
       item.productName ||
         item.product?.name ||
         `Producto ${item.productId || "Eliminado"}`,
@@ -841,12 +841,12 @@ export const generatePurchasePDF = async (
       fillColor: [241, 245, 249],
       textColor: [15, 23, 42],
       fontStyle: "bold",
-    }, // slate-100, slate-900
+    },
     styles: { fontSize: 9, cellPadding: 3, textColor: [15, 23, 42] },
     columnStyles,
   });
 
-  // --- Totals ---
+
   const finalY = tableEndY(doc, yPos) + 10;
   const rightColX = pageWidth - margin - 50;
   const valueX = pageWidth - margin;
@@ -855,7 +855,7 @@ export const generatePurchasePDF = async (
 
   let currentY = finalY;
 
-  // Totals Block
+
   const addTotalRow = (
     label: string,
     value: string,
@@ -872,8 +872,8 @@ export const generatePurchasePDF = async (
 
   addTotalRow("SUBTOTAL:", formatCurrency(purchase.subtotal));
 
-  // Final Total Line
-  doc.setDrawColor(203, 213, 225); // slate-300
+
+  doc.setDrawColor(203, 213, 225);
   doc.line(rightColX, currentY - 2, pageWidth - margin, currentY - 2);
   currentY += 2;
 
@@ -885,7 +885,7 @@ export const generatePurchasePDF = async (
     align: "right",
   });
 
-  // --- Footer ---
+
   const pageHeight = doc.internal.pageSize.height;
   doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);

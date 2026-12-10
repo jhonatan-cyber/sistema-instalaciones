@@ -1,7 +1,7 @@
-/**
- * Prisma Order Repository
- * Infrastructure implementation of order data access
- */
+
+
+
+
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -24,9 +24,9 @@ import {
 export { PrismaCreateOrderRepository } from "./prisma-create-order-repository";
 export { PrismaProcessOrderRepository } from "./prisma-process-order-repository";
 
-/* ============================================================================
- * Get Order Repository
- * ============================================================================ */
+
+
+
 
 export class PrismaGetOrderRepository implements GetOrderRepository {
   async getById(id: string): Promise<OrderResponse | null> {
@@ -64,9 +64,9 @@ export class PrismaGetOrderRepository implements GetOrderRepository {
   }
 }
 
-/* ============================================================================
- * List Orders Repository (Admin)
- * ============================================================================ */
+
+
+
 
 export class PrismaListOrdersRepository implements ListOrdersRepository {
   async list(params: {
@@ -173,9 +173,9 @@ export class PrismaListOrdersRepository implements ListOrdersRepository {
   }
 }
 
-/* ============================================================================
- * Update Payment Status Repository
- * ============================================================================ */
+
+
+
 
 export class PrismaUpdatePaymentStatusRepository implements UpdatePaymentStatusRepository {
   async updatePaymentStatus(params: {
@@ -209,7 +209,7 @@ export class PrismaUpdatePaymentStatusRepository implements UpdatePaymentStatusR
       tax,
     } = params;
 
-    // Get existing order
+
     const [existingOrder] = await prisma.$queryRaw<
       Array<{
         id: string;
@@ -247,7 +247,7 @@ export class PrismaUpdatePaymentStatusRepository implements UpdatePaymentStatusR
     const nextPaymentMethod = paymentMethod ?? existingOrder.paymentMethod;
     const nextTotal = existingOrder.subtotal + nextTax - existingOrder.discount;
 
-    // Get latest payment
+
     const [latestPayment] = await prisma.$queryRaw<
       Array<{
         id: string;
@@ -274,7 +274,7 @@ export class PrismaUpdatePaymentStatusRepository implements UpdatePaymentStatusR
           ? "cancelled"
           : existingOrder.status;
 
-    // Update order/payment metadata only. Stock discount is handled when processing order.
+
     const updatedOrders = await prisma.$transaction(async (tx) => {
       const updatedOrders = await tx.$queryRaw<
         Array<{

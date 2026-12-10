@@ -1,10 +1,10 @@
-/**
- * DeduplicationService - Infrastructure service for product catalog deduplication
- * Orchestrates domain logic and database operations
- *
- * LOCATION: infrastructure/ - This service contains data access logic which belongs
- * in the infrastructure layer, not application layer.
- */
+
+
+
+
+
+
+
 
 import type { TransactionClient } from "../../domain/types/product-transaction"
 import {
@@ -13,12 +13,12 @@ import {
   pickCanonicalCatalog,
   getCatalogStock,
   getCatalogBranches,
-  
+
 } from "../../domain/services/DeduplicationDomain"
 
 
 
-// ProductTx is now TransactionClient from domain/types
+
 type ProductTx = TransactionClient
 
 export interface DuplicateGroupPreview {
@@ -37,9 +37,9 @@ export interface ConsolidateResult {
   mergedGroups: string[]
 }
 
-/**
- * Fetch catalog with full relations for deduplication
- */
+
+
+
 async function fetchCatalogForDeduplication(
   tx: ProductTx,
   id: string,
@@ -109,9 +109,9 @@ const catalog = (await tx.productCatalog.findUnique({
   }
 }
 
-/**
- * Merge branch inventories from duplicate to canonical
- */
+
+
+
 type BranchInventoryRecord = {
   id: string
   branchId: string | null
@@ -160,15 +160,15 @@ async function mergeBranchInventories(
   }
 }
 
-/**
- * Reassign all relations from duplicate to canonical
- */
+
+
+
 async function reassignCatalogRelations(
   tx: ProductTx,
   canonicalId: string,
   duplicateId: string,
 ): Promise<void> {
-   
+
   await Promise.all([
     tx.product.updateMany({
       where: { catalogProductId: duplicateId },
@@ -205,9 +205,9 @@ async function reassignCatalogRelations(
   ])
 }
 
-/**
- * Merge a duplicate catalog into canonical
- */
+
+
+
 async function mergeDuplicateCatalogIntoCanonical(
   tx: ProductTx,
   canonicalId: string,
@@ -223,17 +223,17 @@ async function mergeDuplicateCatalogIntoCanonical(
   await reassignCatalogRelations(tx, canonical.id, duplicate.id)
   await mergeBranchInventories(tx, canonical.id, duplicate.id)
 
-  // Merge snapshots in domain (imported)
+
   const { mergeCatalogSnapshots } = await import("../../domain/services/DeduplicationDomain")
   const snapshot = mergeCatalogSnapshots(canonical, duplicate)
 
-   
+
   await tx.productCatalog.update({
     where: { id: canonical.id },
     data: snapshot,
   })
 
-  // Sync branch inventories
+
   const branchIds = (await tx.product.findMany({
     where: { catalogProductId: canonical.id },
     distinct: ["branchId"],
@@ -241,7 +241,7 @@ async function mergeDuplicateCatalogIntoCanonical(
   })) as unknown as Array<{ branchId: string | null }>
 
   for (const branch of branchIds) {
-    // Get all products for this branch to calculate aggregated stock
+
     const products = (await tx.product.findMany({
       where: { catalogProductId: canonical.id, branchId: branch.branchId },
       select: { stock: true, active: true },
@@ -270,9 +270,9 @@ async function mergeDuplicateCatalogIntoCanonical(
   await tx.productCatalog.delete({ where: { id: duplicate.id } })
 }
 
-/**
- * Get duplicate groups for preview
- */
+
+
+
 export async function getDuplicateGroups(tx: ProductTx): Promise<DuplicateGroupPreview[]> {
   const catalogs = (await tx.productCatalog.findMany({
     where: { active: true },
@@ -333,18 +333,18 @@ export async function getDuplicateGroups(tx: ProductTx): Promise<DuplicateGroupP
     })
 }
 
-/**
- * Preview duplicate product catalogs
- */
+
+
+
 export async function previewDuplicateProductCatalogs(
   tx: ProductTx,
 ): Promise<DuplicateGroupPreview[]> {
   return getDuplicateGroups(tx)
 }
 
-/**
- * Consolidate duplicate product catalogs
- */
+
+
+
 export async function consolidateDuplicateProductCatalogs(
   tx: ProductTx,
   options: { approvedGroupKeys?: string[] } = {},

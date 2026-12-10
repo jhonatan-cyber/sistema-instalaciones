@@ -23,7 +23,7 @@ function renderFilters(overrides: Partial<Parameters<typeof SimpleFilters>[0]> =
 describe("SimpleFilters", () => {
   it("renderiza las variantes móvil y desktop del buscador", () => {
     renderFilters();
-    // Dos inputs con label "Buscar:" (móvil + desktop)
+
     expect(screen.getAllByLabelText("Buscar:")).toHaveLength(2);
     expect(screen.getAllByPlaceholderText("Buscar...")).toHaveLength(2);
   });

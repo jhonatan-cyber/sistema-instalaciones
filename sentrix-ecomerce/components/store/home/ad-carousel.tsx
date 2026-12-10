@@ -38,7 +38,7 @@ export function AdCarousel({ ads }: AdCarouselProps) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Slides: current slide is in-flow (establece el alto), others are absolute (apiladas para el fade) */}
+
       {ads.map((ad, i) => (
         <div
           key={`${ad.url}-${i}`}
@@ -60,7 +60,7 @@ export function AdCarousel({ ads }: AdCarouselProps) {
         </div>
       ))}
 
-      {/* Navigation arrows */}
+
       {ads.length > 1 && (
         <>
           <button
@@ -82,7 +82,7 @@ export function AdCarousel({ ads }: AdCarouselProps) {
         </>
       )}
 
-      {/* Dots */}
+
       {ads.length > 1 && (
         <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
           {ads.map((_, i) => (

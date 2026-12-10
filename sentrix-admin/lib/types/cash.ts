@@ -21,17 +21,17 @@ export interface CashRecord {
   cashCode?: string | null;
   date: Date | string;
   openingBalance: number;
-  /** @deprecated Usar ledger CashMovement. Mantenido para compatibilidad. */
+
   cashIncome: number;
-  /** @deprecated Usar ledger CashMovement. Mantenido para compatibilidad. */
+
   qrIncome?: number;
-  /** @deprecated Usar ledger CashMovement. Mantenido para compatibilidad. */
+
   cardIncome?: number;
-  /** @deprecated Usar ledger CashMovement. Mantenido para compatibilidad. */
+
   transferIncome?: number;
-  /** @deprecated Usar ledger CashMovement (totalOutgoing). Mantenido para compatibilidad. */
+
   cashExpenses: number;
-  /** Para abiertas: expectedBalance del ledger. Para cerradas: saldo físico real. */
+
   closingBalance: number;
   notes?: string | null;
   userId: string;
@@ -40,7 +40,7 @@ export interface CashRecord {
   branchId?: string | null;
   branch?: Branch;
   branchName?: string;
-  status: string; // "open" o "closed"
+  status: string;
   closedAt?: Date | string | null;
   closedByUserId?: string | null;
   metadata?: CashRecordMetadata | null;

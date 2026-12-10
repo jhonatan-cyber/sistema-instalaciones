@@ -259,10 +259,10 @@ describe("PrismaFullUpdateSaleRepository", () => {
       prisma as unknown as FullUpdatePrismaClient,
     );
 
-    // product-1 has 0 stock, but we need 1 (returned stock from existing sale = 2, so available = 2)
-    // Let's make a case where stock is truly insufficient:
-    // existing sale has product-1 qty 2, new input has product-1 qty 1 -> returned = 2, available = 0+2 = 2 (enough)
-    // product-2 is new, stock = 0, need 1, returned = 0 -> insufficient
+
+
+
+
     await expect(repository.updateFull(updateInput)).rejects.toThrowError(
       new SalesDomainError(
         "Stock insuficiente para el producto Product 2. Disponible: 0, solicitado: 1",
@@ -273,7 +273,7 @@ describe("PrismaFullUpdateSaleRepository", () => {
 
   it("updates sale successfully with stock adjustment", async () => {
     const prisma = makePrisma();
-    // Give product-2 enough stock
+
     (prisma.$transaction as ReturnType<typeof vi.fn>).mockImplementation(
       async (
         callback: (client: {
@@ -327,16 +327,16 @@ describe("PrismaFullUpdateSaleRepository", () => {
     expect(result).toBeDefined();
     expect(result.id).toBe("sale-1");
 
-    // Verify stock adjustments were called
+
     expect(adjustProductStockWithPrismaMock).toHaveBeenCalledTimes(2);
 
-    // Return stock for product-1 (was 2, now 1 -> return 1)
+
     expect(adjustProductStockWithPrismaMock).toHaveBeenCalledWith(
       expect.objectContaining({ product: expect.any(Object) }),
       { productId: "product-1", delta: 1 },
     );
 
-    // Discount stock for product-2 (new item, qty 1)
+
     expect(adjustProductStockWithPrismaMock).toHaveBeenCalledWith(
       expect.objectContaining({ product: expect.any(Object) }),
       {
@@ -347,10 +347,10 @@ describe("PrismaFullUpdateSaleRepository", () => {
       },
     );
 
-    // Verify transaction was called
+
     expect(prisma.$transaction).toHaveBeenCalled();
 
-    // Verify cash record was updated (total changed from 100 to 80)
+
     expect(prisma.cashRecord.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "cash-1" },
@@ -416,8 +416,8 @@ describe("PrismaFullUpdateSaleRepository", () => {
       paymentMethod: "qr",
     });
 
-    // Cash record update should decrement cashIncome (efectivo) and increment qr
-    // (los deltas se expresan como increment neto por campo)
+
+
     expect(prisma.cashRecord.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "cash-1" },
@@ -484,7 +484,7 @@ describe("PrismaFullUpdateSaleRepository", () => {
       paymentMethod: "qr",
     });
 
-    // Verify the metadata includes a reclassification record
+
     const updateCall = (prisma.cashRecord.update as ReturnType<typeof vi.fn>)
       .mock.calls[0];
     const metadata = updateCall[0].data.metadata;
@@ -543,7 +543,7 @@ describe("PrismaFullUpdateSaleRepository", () => {
           },
         }),
     );
-    // Same total and same payment method as existing sale
+
     const sameInput = {
       ...updateInput,
       items: [
@@ -560,7 +560,7 @@ describe("PrismaFullUpdateSaleRepository", () => {
 
     await repository.updateFull(sameInput);
 
-    // cashRecord.update should NOT be called
+
     expect(prisma.cashRecord.update).not.toHaveBeenCalled();
   });
 
@@ -619,7 +619,7 @@ describe("PrismaFullUpdateSaleRepository", () => {
       subtotal: 150,
     });
 
-    // Existing was qty 2, new total qty is 3 -> only discount delta 1 once.
+
     expect(adjustProductStockWithPrismaMock).toHaveBeenCalledTimes(1);
     expect(adjustProductStockWithPrismaMock).toHaveBeenCalledWith(
       expect.objectContaining({ product: expect.any(Object) }),
@@ -744,16 +744,16 @@ describe("PrismaFullUpdateSaleRepository", () => {
       paymentMethod: "efectivo",
     });
 
-    // Product-2 was removed from sale entirely => return qty 1 to stock.
+
     expect(adjustProductStockWithPrismaMock).toHaveBeenCalledWith(
       expect.objectContaining({ product: expect.any(Object) }),
       { productId: "product-2", delta: 1 },
     );
 
-    // No discount should happen for product-1 because qty stayed the same.
+
     expect(adjustProductStockWithPrismaMock).toHaveBeenCalledTimes(1);
 
-    // Cash total changed 130 -> 100, so closing balance must decrease by 30.
+
     const cashUpdateCall = (
       prisma.cashRecord.update as ReturnType<typeof vi.fn>
     ).mock.calls[0];

@@ -108,8 +108,8 @@ export class PrismaCreateSaleRepository implements CreateSaleRepository {
     const productCatalogMap = new Map(
       products.map((product) => [product.id, product.catalogProductId ?? null]),
     );
-    // Congelamos costo y nombre de cada linea para que editar luego el producto
-    // (nombre, precio de compra) no altere las ventas ya realizadas.
+
+
     const unitCostMap = new Map(
       products.map((product) => [
         product.id,
@@ -323,7 +323,7 @@ export class PrismaCreateSaleRepository implements CreateSaleRepository {
         },
       });
     } catch {
-      // La venta principal no debe fallar si la instalacion opcional no pudo persistirse.
+
       return;
     }
   }

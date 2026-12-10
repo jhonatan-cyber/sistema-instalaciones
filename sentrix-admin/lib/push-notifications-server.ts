@@ -19,7 +19,7 @@ function ensureVapidConfigured(): boolean {
 
     webpush.setVapidDetails(subject, publicKey, privateKey);
     vapidReady = true;
-  
+
     return true;
 }
 
@@ -98,7 +98,7 @@ export async function sendPushNotification(userId: string, payload: PushPayload)
 }
 
 export async function sendPushNotificationToRole(roleName: string, payload: PushPayload) {
-    // Implementación para enviar a todos los usuarios de un rol
+
     const users = await prisma.user.findMany({
         where: { role: { name: roleName } },
         select: { id: true }

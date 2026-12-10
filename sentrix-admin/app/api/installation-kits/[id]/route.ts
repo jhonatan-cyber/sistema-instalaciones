@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission, isPermissionError } from "@/lib/api-permissions";
 import { InstallationKitSchema } from "@/modules/installation-kits/application/validations/installation-kit";
-import {  getInstallationKitWithPrisma,
+import {
+  getInstallationKitWithPrisma,
   updateInstallationKitWithPrisma,
   deleteInstallationKitWithPrisma,
   canDeleteInstallationKitWithPrisma,
 } from "@/modules/installation-kits/interface/api/installation-kits";
 import {
-  
-  
   InstallationKitNotFoundError,
 } from "@/modules/installation-kits/domain/installation-kit";
 import { logger } from "@/lib/server/logger";
@@ -99,7 +98,6 @@ export async function DELETE(
 
     const { id } = await params;
 
-    // Check if the kit has associated installations
     const { canDelete, usageCount } = await canDeleteInstallationKitWithPrisma(id);
     if (!canDelete) {
       return NextResponse.json(

@@ -1,6 +1,6 @@
-/**
- * Payroll Calculation Domain Types
- */
+
+
+
 
 export interface PayrollSettingsConfig {
   salaryType: "monthly" | "hourly" | "daily"

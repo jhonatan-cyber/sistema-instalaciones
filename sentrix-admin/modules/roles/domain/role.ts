@@ -1,4 +1,4 @@
-// Domain types and validation for Role module
+
 
 export type RoleInput = {
   name: string
@@ -48,7 +48,7 @@ export function assertValidRoleUpdateInput(input: unknown): asserts input is Rol
 
   const data = input as Record<string, unknown>
 
-  // For update, only validate that if fields are present, they are valid
+
   if (data.name !== undefined) {
     if (typeof data.name !== "string" || data.name.length < 2) {
       throw new RoleValidationError("INVALID_NAME", "El nombre debe tener al menos 2 caracteres")

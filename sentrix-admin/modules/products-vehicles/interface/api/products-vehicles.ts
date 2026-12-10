@@ -15,7 +15,7 @@ import {
   PrismaWithdrawProductVehicleRepository,
 } from "../../infrastructure/prisma/prisma-product-vehicle-repository"
 
-// Initialize repositories
+
 const listRepository = new PrismaListProductVehicleRepository()
 const getRepository = new PrismaGetProductVehicleRepository()
 const createRepository = new PrismaCreateProductVehicleRepository()
@@ -23,7 +23,7 @@ const updateRepository = new PrismaUpdateProductVehicleRepository()
 const deleteRepository = new PrismaDeleteProductVehicleRepository()
 const withdrawRepository = new PrismaWithdrawProductVehicleRepository()
 
-// Initialize use cases
+
 const listProductVehiclesUseCase = new ListProductVehiclesUseCase(listRepository)
 const getProductVehicleUseCase = new GetProductVehicleUseCase(getRepository)
 const createProductVehicleUseCase = new CreateProductVehicleUseCase(

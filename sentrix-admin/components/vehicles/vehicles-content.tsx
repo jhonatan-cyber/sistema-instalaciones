@@ -34,7 +34,7 @@ interface VehiclesContentProps {
 }
 
 export function VehiclesContent({
-  
+
   paginatedVehicles,
   isLoading,
   emptyMessage,
@@ -58,7 +58,7 @@ export function VehiclesContent({
 }: VehiclesContentProps) {
   return (
     <>
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <VehiclesStats
           total={stats.total}

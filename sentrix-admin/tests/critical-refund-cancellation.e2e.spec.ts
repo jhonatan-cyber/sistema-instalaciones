@@ -4,17 +4,17 @@ import { config as loadEnv } from "dotenv"
 import { PrismaClient } from "@prisma/client"
 import { E2E, cleanupE2EData, seedE2EState } from "./e2e-fixtures"
 
-/**
- * Flujos críticos de devolución de ventas y anulación de compras (e2e).
- *
- * Requisitos:
- *   - PostgreSQL local accesible desde DATABASE_URL (.env)
- *   - Ejecutar con: bun run test:e2e:refund
- *
- * Cubre:
- *   1. Anulación de venta → stock restaurado + movimiento de caja revertido
- *   2. Eliminación de compra en borrador → compra eliminada de la base
- */
+
+
+
+
+
+
+
+
+
+
+
 test.setTimeout(120_000)
 
 async function gotoLoginPage(page: Page) {
@@ -25,7 +25,7 @@ async function gotoLoginPage(page: Page) {
       await emailInput.waitFor({ state: "visible", timeout: 40_000 })
       return
     } catch {
-      // Reintentar
+
     }
   }
   throw new Error("No se pudo cargar la página /login tras 3 intentos")
@@ -43,9 +43,9 @@ async function loginAs(page: Page) {
   ).toBeVisible({ timeout: 15_000 })
 }
 
-/**
- * Crea una venta vía API usando la sesión del navegador.
- */
+
+
+
 async function createSaleViaAPI(page: Page, productId: string, branchId: string): Promise<string> {
   const response = await page.request.post("/api/sales", {
     data: {
@@ -68,9 +68,9 @@ async function createSaleViaAPI(page: Page, productId: string, branchId: string)
   return sale.id
 }
 
-/**
- * Crea una compra vía API en estado borrador.
- */
+
+
+
 async function createPurchaseViaAPI(
   page: Page,
   productId: string,
@@ -123,19 +123,19 @@ test.describe("flujos críticos de devolución y anulación", () => {
     }
   })
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // ANULACIÓN DE VENTA
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
 
   test("anular venta: stock restaurado y movimiento de caja revertido", async ({
     page,
   }) => {
     await loginAs(page)
 
-    // 1. Crear una venta de 2 unidades vía API (stock inicial: 5 → queda 3)
+
     await createSaleViaAPI(page, productId, branchId)
 
-    // Verificar stock post-venta: 5 - 2 = 3
+
     let productsResponse = await page.request.get(
       `/api/products?search=${E2E.productCode}&grouped=true`,
     )
@@ -144,32 +144,32 @@ test.describe("flujos críticos de devolución y anulación", () => {
     let product = products.find((p: any) => p.code === E2E.productCode)
     expect(product?.totalStock ?? product?.stock).toBe(E2E.initialStock - 2)
 
-    // 2. Navegar a ventas
+
     await page.goto("/sales")
     await expect(
       page.getByText("Ventas", { exact: false }).first(),
     ).toBeVisible({ timeout: 15_000 })
 
-    // 3. Filtrar por cliente para encontrar la venta
+
     await page.getByRole("textbox", { name: "Buscar ventas" }).fill("Cliente Refund E2E")
     const saleRow = page.getByRole("row").filter({ hasText: "Cliente Refund E2E" })
     await expect(saleRow.getByText("Completada", { exact: true })).toBeVisible({ timeout: 10_000 })
 
-    // 4. Hacer clic en el botón "Anular venta" (XCircle icon)
+
     const cancelButton = saleRow.getByRole("button", { name: "Anular venta" })
     await expect(cancelButton).toBeVisible()
     await cancelButton.click()
 
-    // 5. Confirmar anulación en el diálogo
+
     await expect(page.getByText("¿Anular venta?")).toBeVisible({ timeout: 10_000 })
     await expect(page.getByText("Se devolverá el stock")).toBeVisible()
 
     await page.getByRole("button", { name: "Anular" }).click()
 
-    // 6. Esperar a que se cierre el diálogo y aparezca el toast
+
     await expect(page.getByText("¿Anular venta?")).toBeHidden({ timeout: 10_000 })
 
-    // 7. Verificar que la venta ahora tiene estado "cancelada"
+
     const salesResponse = await page.request.get(
       `/api/sales?search=${encodeURIComponent("Cliente Refund E2E")}`,
     )
@@ -181,7 +181,7 @@ test.describe("flujos críticos de devolución y anulación", () => {
     expect(sale, "la venta debe existir").toBeTruthy()
     expect(sale.status).toBe("cancelada")
 
-    // 8. Verificar que el stock fue restaurado: 3 + 2 = 5 (vuelve al inicial)
+
     productsResponse = await page.request.get(
       `/api/products?search=${E2E.productCode}&grouped=true`,
     )
@@ -191,16 +191,16 @@ test.describe("flujos críticos de devolución y anulación", () => {
     expect(product?.totalStock ?? product?.stock).toBe(E2E.initialStock)
   })
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // ELIMINACIÓN DE COMPRA EN BORRADOR
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
 
   test("eliminar compra en borrador: compra removida de la base", async ({
     page,
   }) => {
     await loginAs(page)
 
-    // 1. Crear una compra en borrador vía API
+
     const purchaseId = await createPurchaseViaAPI(
       page,
       productId,
@@ -209,53 +209,53 @@ test.describe("flujos críticos de devolución y anulación", () => {
       userId,
     )
 
-    // Verificar que la compra existe
+
     const checkResponse = await page.request.get(`/api/purchases/${purchaseId}`)
     expect(checkResponse.ok()).toBeTruthy()
 
-    // 2. Navegar a compras
+
     await page.goto("/purchases")
     await expect(
       page.getByText("Compras", { exact: false }).first(),
     ).toBeVisible({ timeout: 15_000 })
 
-    // 3. Buscar la compra por código
+
     const purchaseCode = purchaseId.slice(0, 8)
     await page.getByPlaceholder("Buscar por proveedor, código, notas...").first().fill(purchaseCode)
     const purchaseRow = page.getByRole("row").filter({ hasText: purchaseCode })
     await expect(purchaseRow.getByText("Borrador", { exact: true })).toBeVisible({ timeout: 10_000 })
     await page.waitForLoadState("networkidle")
 
-    // 4. Hacer clic en el botón "Eliminar compra" (Trash2 icon)
+
     const deleteButton = purchaseRow.getByRole("button", { name: "Eliminar compra" })
     await expect(deleteButton).toBeVisible()
     await deleteButton.click()
 
-    // 5. Confirmar eliminación en el diálogo
+
     await expect(page.getByRole("heading", { name: "¿Eliminar compra?" })).toBeVisible({ timeout: 10_000 })
     await page.getByRole("button", { name: "Eliminar" }).click()
 
-    // 6. Esperar a que se cierre el diálogo
+
     await expect(page.getByRole("heading", { name: "¿Eliminar compra?" })).toBeHidden({ timeout: 10_000 })
 
-    // 7. Verificar que la compra ya no existe
+
     const deletedResponse = await page.request.get(`/api/purchases/${purchaseId}`)
     expect(deletedResponse.status()).toBe(404)
   })
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // FLUJO COMPLETO: CREAR VENTA → ANULAR → VERIFICAR ESTADO FINAL
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
 
   test("flujo completo: venta → anulación → verificación de estado final", async ({
     page,
   }) => {
     await loginAs(page)
 
-    // 1. Crear venta vía API
+
     const saleId = await createSaleViaAPI(page, productId, branchId)
 
-    // 2. Verificar stock post-venta
+
     let response = await page.request.get(
       `/api/products?search=${E2E.productCode}&grouped=true`,
     )
@@ -264,7 +264,7 @@ test.describe("flujos críticos de devolución y anulación", () => {
     let prod = list.find((p: any) => p.code === E2E.productCode)
     expect(prod?.totalStock ?? prod?.stock).toBe(E2E.initialStock - 2)
 
-    // 3. Anular vía API directa (simula el flujo del dialog)
+
     const cancelResponse = await page.request.patch(`/api/sales/${saleId}`, {
       data: { status: "cancelada" },
     })
@@ -272,7 +272,7 @@ test.describe("flujos críticos de devolución y anulación", () => {
     const cancelledSale = (await cancelResponse.json()) as { status: string }
     expect(cancelledSale.status).toBe("cancelada")
 
-    // 4. Verificar stock restaurado
+
     response = await page.request.get(
       `/api/products?search=${E2E.productCode}&grouped=true`,
     )
@@ -281,7 +281,7 @@ test.describe("flujos críticos de devolución y anulación", () => {
     prod = list.find((p: any) => p.code === E2E.productCode)
     expect(prod?.totalStock ?? prod?.stock).toBe(E2E.initialStock)
 
-    // 5. Verificar que la venta aparece como cancelada en la UI
+
     await page.goto("/sales")
     await page.getByRole("textbox", { name: "Buscar ventas" }).fill("Cliente Refund E2E")
     const cancelledSaleRow = page.getByRole("row").filter({ hasText: "Cliente Refund E2E" })

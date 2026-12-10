@@ -79,7 +79,7 @@ describe("ReportFilters", () => {
     expect(props.onEndDateChange).toHaveBeenCalledWith(
       toLocalDateStr(new Date(now.getFullYear(), qi * 3 + 3, 0))
     );
-    // El picker se cierra tras aplicar
+
     expect(screen.queryByText("Selecciona el trimestre:")).not.toBeInTheDocument();
     void container;
   });
@@ -116,7 +116,7 @@ describe("ReportFilters", () => {
     const props = baseProps();
     const { container } = render(<ReportFilters {...props} />);
     const [startInput, endInput] = container.querySelectorAll('input[type="date"]');
-    // fireEvent.change para el input controlado
+
     fireEvent.change(startInput, { target: { value: "2026-09-01" } });
     fireEvent.change(endInput, { target: { value: "2026-09-30" } });
     expect(props.onStartDateChange).toHaveBeenCalledWith("2026-09-01");
@@ -166,7 +166,7 @@ describe("ReportFilters", () => {
     await user.click(screen.getByRole("button", { name: /Comparando meses/ }));
     expect(onComparisonToggle).toHaveBeenCalled();
     expect(screen.getByText("Selecciona los meses a comparar:")).toBeInTheDocument();
-    // El resumen parte el texto en spans: Comparando: {fecha} → {fecha}
+
     expect(screen.getByText(/Comparando:/)).toBeInTheDocument();
     expect(screen.getAllByText("2026-07-01").length).toBeGreaterThan(0);
   });
@@ -182,7 +182,7 @@ describe("ReportFilters", () => {
       onCompareStartDateChange,
     });
     render(<ReportFilters {...props} />);
-    // combobox[0] = sucursal, [1] = mes Desde, [2] = año Desde, ...
+
     await user.click(screen.getAllByRole("combobox")[1]);
     await user.click(await screen.findByRole("option", { name: "Marzo" }));
     expect(onCompareStartDateChange).toHaveBeenCalledWith("2026-03-01");

@@ -4,7 +4,7 @@ import { listQuotationsWithPrisma, createQuotationWithPrisma } from "@/modules/q
 
 export async function GET(request: NextRequest) {
   try {
-    // Verificar permiso de lectura
+
     const permissionCheck = await requirePermission(
       request,
       "quotations",
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(quotation, { status: 201 });
   } catch (error) {
-    // Handle domain errors
+
     if (error && typeof error === "object" && "code" in error) {
       const domainError = error as { code: string; message: string };
       if (domainError.code.startsWith("INVALID_")) {
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Handle Prisma constraint errors
+
     if (error && typeof error === "object" && "code" in error) {
       const prismaError = error as { code: string; meta?: Record<string, unknown> };
       if (prismaError.code === "P2003") {

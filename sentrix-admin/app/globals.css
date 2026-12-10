@@ -39,7 +39,7 @@
   --sidebar-accent-foreground: #0B0B0C;
   --sidebar-border: #D4D4D8;
   --sidebar-ring: var(--ring);
-  /* Escalas heredadas remapeadas a la paleta de marca (tema claro) */
+
   --brand-tint-1: #F5FFD9;
   --brand-tint-2: #EBFFB0;
   --brand-tint-3: #DBFF7A;
@@ -51,7 +51,7 @@
   --brand-strong-line: #151517;
   --brand-surface-tint: #232C0D;
   --brand-surface-deep: #1B220A;
-  /* Safe area insets para Capacitor/Android */
+
   --status-bar-height: 0px;
   --safe-area-inset-top: 0px;
   --safe-area-inset-bottom: 0px;
@@ -93,8 +93,8 @@
   --sidebar-accent-foreground: #0B0B0C;
   --sidebar-border: #37373B;
 
-  /* Escalas heredadas remapeadas a la paleta de marca (tema oscuro):
-     los acentos de texto pasan a verde voltio para mantener contraste. */
+
+
   --brand-tint-1: #1B220A;
   --brand-tint-2: #232C0D;
   --brand-tint-3: #2E3A12;
@@ -180,26 +180,26 @@
   [type="reset"]:disabled {
     @apply cursor-not-allowed;
   }
-  
-  /* Safe area support para Capacitor/Android */
+
+
   .safe-area-container {
     padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
     padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
     padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
     padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   }
-  
+
   .safe-area-content {
     padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   }
 }
 
 
-/* Paleta de marca: negro #0B0B0C · blanco #FFFFFF · verde voltio #C6FF24.
-   Las escalas heredadas (blue, indigo, purple, violet, teal, cyan) se remapean
-   a la paleta para que ningún acento quede fuera de ella. Los valores son
-   variables que cambian con el tema: en claro el acento de texto es negro y en
-   oscuro verde voltio, así los mismos componentes se leen en ambos modos. */
+
+
+
+
+
 @theme inline {
   --color-blue-50: var(--brand-tint-1);
   --color-blue-100: var(--brand-tint-2);
@@ -286,58 +286,58 @@ html.reduce-motion *::after {
   scroll-behavior: auto !important;
 }
 
-/* Dialog close button custom styles */
+
 @layer components {
-  /* Estilo para el botón de cerrar del modal en modo oscuro */
+
   .dark [data-slot="dialog-close"] {
     @apply text-black hover:text-black/70;
     background-color: transparent;
   }
-  
+
   .dark [data-slot="dialog-close"]:hover {
     background-color: rgba(255, 255, 255, 0.1);
   }
-  
-  /* Estilo para el botón de cerrar del modal en modo claro */
+
+
   [data-slot="dialog-close"] {
     @apply text-gray-500 hover:text-gray-700;
   }
 }
 
-/* Print styles */
+
 @media print {
   .print\:hidden {
     display: none !important;
   }
-  
+
   .print\:overflow-visible {
     overflow: visible !important;
   }
-  
+
   .print\:max-h-none {
     max-height: none !important;
   }
-  
+
   .print\:p-12 {
     padding: 3rem !important;
   }
-  
+
   .print\:block {
     display: block !important;
   }
-  
+
   @page {
     margin: 1cm;
     size: A4;
   }
-  
+
   body {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 }
 
-/* Mobile header visibility fix */
+
 @media (max-width: 768px) {
   header[class*="sticky"] {
     position: sticky !important;
@@ -346,30 +346,30 @@ html.reduce-motion *::after {
     display: block !important;
     visibility: visible !important;
   }
-  
-  /* Ensure main content doesn't overlap header */
+
+
   main {
     margin-top: 0 !important;
     padding-top: 0 !important;
   }
 }
 
-/* Popover z-index fix for modals - SIMPLE AND EFFECTIVE */
+
 .modal-popover-override {
   z-index: 99999 !important;
 }
 
-/* Target the actual popover content wrapper */
+
 [data-radix-popper-content-wrapper]:has(.modal-popover-override) {
   z-index: 99999 !important;
 }
 
-/* Ensure all radix portal content has high z-index when needed */
+
 [data-radix-portal]:has(.modal-popover-override) {
   z-index: 99999 !important;
 }
 
-/* Unified modal body scroll style (native scroll containers) */
+
 .modal-body-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
@@ -390,7 +390,7 @@ html.reduce-motion *::after {
   background-clip: content-box;
 }
 
-/* System scrollbar: match sidebar scrollbar look */
+
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
@@ -411,7 +411,7 @@ html.reduce-motion *::after {
   border: 2px solid transparent;
   background-clip: content-box;
 }
-/* Shared shape for action buttons, including native and asChild buttons. */
+
 :where(button, [data-slot="button"], [role="button"]) {
   border-radius: 9999px !important;
 }

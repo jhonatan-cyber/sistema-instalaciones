@@ -41,7 +41,7 @@ export class PrismaDeleteExpenseRepository implements DeleteExpenseRepository {
       }
     }
 
-    // Revertir el movimiento OUT del ledger: el gasto eliminado ya no es egreso.
+
     await this.prisma.$transaction(async (tx) => {
       await replaceCashMovements(tx, "expense", id, [])
     })

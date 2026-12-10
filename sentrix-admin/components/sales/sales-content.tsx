@@ -51,7 +51,7 @@ interface SalesContentProps {
 }
 
 export function SalesContent({
-  
+
   branches,
   paginatedSales,
   isLoading,
@@ -89,7 +89,7 @@ export function SalesContent({
 
   return (
     <div className="space-y-4 md:space-y-6">
-      {/* Fase 14.86: estadísticas resumidas también en móvil (compacto) */}
+
       <div className={viewport.isMobile ? "block" : "block"}>
         <SalesStats
           stats={stats}
@@ -98,7 +98,7 @@ export function SalesContent({
         />
       </div>
 
-      {/* Filtros - Siempre visibles */}
+
       <SalesFilters
         search={search}
         onSearchChange={onSearchChange}
@@ -119,7 +119,7 @@ export function SalesContent({
         branches={branches}
       />
 
-      {/* Tabla para desktop */}
+
       {viewport.isDesktop && (
         <SalesTable
           sales={paginatedSales}
@@ -136,7 +136,7 @@ export function SalesContent({
         />
       )}
 
-      {/* Cards para móvil y tablet */}
+
       {(viewport.isMobile || viewport.isTablet) && (
         <SalesMobileView
           sales={paginatedSales}
@@ -153,7 +153,7 @@ export function SalesContent({
         />
       )}
 
-      {/* Paginación - Siempre visible al final */}
+
       <SalesPagination
         currentPage={currentPage}
         totalPages={totalPages}

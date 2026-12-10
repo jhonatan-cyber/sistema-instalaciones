@@ -38,7 +38,7 @@ import type {
 } from "../../application/ports/user-repository"
 
 function transformUser(user: unknown): UserResponse {
-  // ponytail: cast único — Prisma retorna Decimal en payrollSettings, el shape manual es number
+
   const u = user as {
   id: string
   ci: string
@@ -238,7 +238,7 @@ export class PrismaGetUserProfileConflictRepository
 
 export class PrismaCreateUserRepository implements CreateUserRepository {
   async create(input: UserInput): Promise<UserResponse> {
-    // Hash password using CI (as per original route behavior)
+
     const hashedPassword = await bcrypt.hash(input.password || input.ci, 10);
     const user = await prisma.user.create({
       data: {
@@ -271,13 +271,13 @@ export class PrismaUpdateUserRepository implements UpdateUserRepository {
       select: { ci: true, roleId: true, status: true },
     })
     const updateData: Record<string, unknown> = { ...input }
-    // Editing identity documents must never change authentication credentials.
+
     if (input.password === "") delete updateData.password;
-    // If password is explicitly provided, hash it
+
     if (input.password) {
       updateData.password = await bcrypt.hash(input.password, 10)
     }
-    // Ensure null for empty strings
+
     if (updateData.roleId === "") delete updateData.roleId
     if (updateData.branchId === "") delete updateData.branchId
 
@@ -361,7 +361,7 @@ export class PrismaUpdateCurrentUserProfileRepository
 export class PrismaDeleteUserRepository implements DeleteUserRepository {
   async delete(id: string): Promise<void> {
     await prisma.$transaction(async (tx) => {
-      // Delete associated records
+
       await tx.payrollSettings.deleteMany({ where: { userId: id } })
       await tx.attendance.deleteMany({ where: { userId: id } })
       await tx.activityLog.deleteMany({ where: { userId: id } })
@@ -395,7 +395,7 @@ export class PrismaDeleteUserRepository implements DeleteUserRepository {
       })
       await tx.withdrawal.deleteMany({ where: { userId: id } })
       await tx.payroll.deleteMany({ where: { userId: id } })
-      // Finally delete the user
+
       await tx.user.delete({ where: { id } })
     })
   }

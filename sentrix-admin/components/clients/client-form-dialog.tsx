@@ -133,7 +133,7 @@ export function ClientFormDialog({
           className="space-y-4"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Nombre */}
+
             <FormField
               control={form.control}
               name="firstName"
@@ -152,7 +152,7 @@ export function ClientFormDialog({
               )}
             />
 
-            {/* Apellido */}
+
             <FormField
               control={form.control}
               name="lastName"
@@ -171,7 +171,7 @@ export function ClientFormDialog({
               )}
             />
 
-            {/* CI */}
+
             <FormField
               control={form.control}
               name="ci"
@@ -191,7 +191,7 @@ export function ClientFormDialog({
               )}
             />
 
-            {/* Teléfono */}
+
             <FormField
               control={form.control}
               name="phone"
@@ -211,7 +211,7 @@ export function ClientFormDialog({
               )}
             />
 
-            {/* Dirección */}
+
             <FormField
               control={form.control}
               name="address"

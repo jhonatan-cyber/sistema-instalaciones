@@ -32,9 +32,9 @@ type PresentedSale<T extends SalePresenterInput> = Omit<T, "items"> & {
 export function presentSale<T extends SalePresenterInput>(
   sale: T,
 ): PresentedSale<T> {
-  // El detalle trae `branch` (objeto) desde Prisma; se expone `branchName`
-  // para que SaleDetailDialog muestre la sucursal sin depender del listado
-  // (mismo contrato que prisma-sales-query-repository).
+
+
+
   const branch = (sale as { branch?: { name?: string } | null }).branch;
   const seller = (
     sale as {
@@ -51,9 +51,9 @@ export function presentSale<T extends SalePresenterInput>(
     sellerName: sellerName || null,
     items: sale.items.map((item) => ({
       ...item,
-      // El nombre congelado se impone sobre el producto porque dialogos, PDFs y
-      // exports leen `item.product.name`; asi renombrar un producto no
-      // reescribe ventas ya realizadas.
+
+
+
       product: withFrozenProductName(
         resolveTransactionProduct(item.product, item.productCatalog),
         item.productName,

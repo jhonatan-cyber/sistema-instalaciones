@@ -39,7 +39,7 @@ export function CashRecordFormDialog({
     onOpenChange,
     record,
     onSuccess,
-    
+
     cashRecords = [],
 }: CashRecordFormDialogProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,11 +48,11 @@ export function CashRecordFormDialog({
     const { user } = useAuth();
 
     useEffect(() => {
-        // Actualizar la fecha inmediatamente y luego cada 1 segundo para asegurar precisión
+
         setCurrentDateTime(new Date());
         const timer = setInterval(() => {
             setCurrentDateTime(new Date());
-        }, 1000); // Actualizar cada segundo para mayor precisión
+        }, 1000);
 
         return () => clearInterval(timer);
     }, []);
@@ -71,39 +71,39 @@ export function CashRecordFormDialog({
         },
     });
 
-    // Obtener sucursales que no tienen caja abierta (usar status)
+
     const getAvailableBranches = () => {
         if (!branches || branches.length === 0) return [];
 
-        // Obtener IDs de sucursales con caja abierta (status === "open")
+
         const branchesWithOpenCash = cashRecords
             .filter(record => record.status === "open" && record.branchId)
             .map(record => record.branchId);
 
-        // Filtrar sucursales que no tienen caja abierta
+
         return branches.filter(branch => !branchesWithOpenCash.includes(branch.id));
     };
 
     const availableBranches = getAvailableBranches();
 
-    // Cargar sucursales
+
     useEffect(() => {
         async function fetchBranches() {
             try {
                 const data = await apiFetchJson<Branch[]>("/api/branches");
                 setBranches(Array.isArray(data) ? data : []);
             } catch  {
-              // Error handled silently - keep existing branches
+
             }
         }
         fetchBranches();
     }, []);
 
-    // Resetear formulario al abrir/cerrar o cambiar registro
+
     useEffect(() => {
         if (record) {
             form.reset({
-                date: record.date, // already "YYYY-MM-DD" from the repository — no conversion needed
+                date: record.date,
                 openingBalance: record.openingBalance,
                 cashIncome: 0,
                 cashExpenses: 0,
@@ -130,10 +130,10 @@ export function CashRecordFormDialog({
         try {
             setIsSubmitting(true);
 
-            // Validar que tengamos userId
+
             let currentUserId = user?.id || data.userId;
 
-            // Si no hay userId, intentar obtener del localStorage
+
             if (!currentUserId && typeof window !== "undefined") {
                 try {
                     const storedUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
@@ -142,8 +142,8 @@ export function CashRecordFormDialog({
                 }
             }
 
-            // Si el userId no existe en la BD, usar el primer usuario disponible
-            // Fix: Usar el ID real de Jhonatan si se detecta el ID antiguo o problemático
+
+
             const problematicIds = ["03f55ee8-2d59-425b-965f-e98598f3e285", "38857a1e-ea1e-4111-9a7e-10fe77eba085"];
             if (currentUserId && problematicIds.includes(currentUserId)) {
                 currentUserId = "eb1a4127-a188-40f1-85fd-1445ffa89bfb";
@@ -157,7 +157,7 @@ export function CashRecordFormDialog({
                 return;
             }
 
-            // Validar que openingBalance no sea undefined o null
+
             if (data.openingBalance === undefined || data.openingBalance === null || isNaN(data.openingBalance)) {
                 toast.error("Error de validación", {
                     description: "El saldo inicial es requerido",
@@ -167,7 +167,7 @@ export function CashRecordFormDialog({
             }
 
             const submitData = {
-                date: format(currentDateTime, "yyyy-MM-dd"), // Usar la fecha y hora actual mostrada en pantalla
+                date: format(currentDateTime, "yyyy-MM-dd"),
                 openingBalance: parseFloat(data.openingBalance.toString()),
                 cashIncome: 0,
                 cashExpenses: 0,
@@ -187,7 +187,7 @@ export function CashRecordFormDialog({
                 body: JSON.stringify(submitData),
             });
 
-            // No mostrar toast aquí, la página padre se encarga
+
             onSuccess();
             onOpenChange(false);
         } catch (error) {
@@ -247,7 +247,7 @@ export function CashRecordFormDialog({
                     className="space-y-4"
                 >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {/* Fecha y Hora (Solo Lectura) */}
+
                         <FormField
                             control={form.control}
                             name="date"
@@ -268,7 +268,7 @@ export function CashRecordFormDialog({
                             )}
                         />
 
-                        {/* Usuario Responsable (Solo Lectura) */}
+
                         <div className="space-y-2">
                             <FormLabel>Responsable</FormLabel>
                             <Input
@@ -280,9 +280,9 @@ export function CashRecordFormDialog({
                         </div>
                     </div>
 
-                    {/* Sucursal y Saldo Inicial en una línea */}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {/* Sucursal */}
+
                         <FormField
                             control={form.control}
                             name="branchId"
@@ -321,7 +321,7 @@ export function CashRecordFormDialog({
                             )}
                         />
 
-                        {/* Saldo Inicial */}
+
                         <FormField
                             control={form.control}
                             name="openingBalance"
@@ -348,7 +348,7 @@ export function CashRecordFormDialog({
                         />
                     </div>
 
-                    {/* Notas - Full width */}
+
                     <FormField
                         control={form.control}
                         name="notes"

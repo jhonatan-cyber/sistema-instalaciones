@@ -29,20 +29,20 @@ export interface DashboardViewProps {
   initialBranches: DashboardBranch[];
 }
 
-/**
- * Dashboard completo para administradores. El primer render llega con datos
- * desde el Server Component; este componente mantiene el polling de 60s, el
- * refresco manual con toast y los filtros de las tarjetas financieras.
- */
+
+
+
+
+
 export function DashboardView({
   initialStats,
   initialCharts,
   initialBranches,
 }: DashboardViewProps) {
-  // Filtros de las tarjetas financieras (estado local del formulario)
+
   const [expensesStartDate, setExpensesStartDate] = useState(() => {
     const date = new Date();
-    date.setDate(1); // Primer día del mes
+    date.setDate(1);
     return toLocalDateStr(date);
   });
   const [expensesEndDate, setExpensesEndDate] = useState(
@@ -82,8 +82,8 @@ export function DashboardView({
     salesEndDate,
   ]);
 
-  // React Query: caché compartida entre módulos, polling de 60s y datos frescos
-  // al crear ventas (invalidateDashboardQueries).
+
+
   const statsQuery = useDashboardStats(true, initialStats ?? undefined);
   const chartsQuery = useDashboardCharts(
     "7days",
@@ -108,18 +108,18 @@ export function DashboardView({
     branchesQuery.error?.message ||
     null;
 
-  // Refresco manual: re-fetcha stats, charts, financial y sucursales en
-  // paralelo mientras el spinner indica que hay una actualización en curso
-  // (refetch en segundo plano, sin volver a mostrar los skeletons).
+
+
+
   const isRefreshing =
     statsQuery.isFetching ||
     chartsQuery.isFetching ||
     financialQuery.isFetching ||
     branchesQuery.isFetching;
 
-  // Snapshot de los datos al hacer click: al terminar el refetch manual se
-  // compara con los datos frescos para decidir el toast de confirmación.
-  // Solo se llena desde el botón (nunca desde el polling de 60s).
+
+
+
   const manualRefreshRef = useRef<string | null>(null);
 
   const handleRefresh = () => {
@@ -134,8 +134,8 @@ export function DashboardView({
     void branchesQuery.refetch();
   };
 
-  // Indicador de última actualización: se refresca al terminar cualquier fetch
-  // (carga inicial, polling de 60s o refetch manual).
+
+
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -144,10 +144,10 @@ export function DashboardView({
     }
   }, [isRefreshing, isLoading, dashboardData, chartsData]);
 
-  // Toast de confirmación del refetch manual: cuando el botón Actualizar
-  // termina, compara el snapshot previo con los datos frescos y avisa si
-  // hubo cambios (o si ya estaban al día). El polling de 60s no dispara
-  // toasts porque el ref queda en null fuera del flujo del botón.
+
+
+
+
   useEffect(() => {
     if (isRefreshing || isLoading || !dashboardData || !chartsData) {
       return;
@@ -235,7 +235,7 @@ export function DashboardView({
           />
         </PageHeader>
       </FadeIn>
-      {/* Stats Cards */}
+
       <FadeIn delay={0.2}>
         <DashboardStats
           todaySalesTotal={dashboardData.todaySalesTotal}
@@ -248,7 +248,7 @@ export function DashboardView({
         />
       </FadeIn>
 
-      {/* Charts */}
+
       <FadeIn delay={0.3}>
         <DashboardCharts
           salesByDay={chartsData.salesByDay}
@@ -258,7 +258,7 @@ export function DashboardView({
         />
       </FadeIn>
 
-      {/* Financial Cards */}
+
       <FadeIn delay={0.4}>
         <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <FinancialCard
@@ -301,7 +301,7 @@ export function DashboardView({
         </div>
       </FadeIn>
 
-      {/* Recent Sales and Alerts - Solo en desktop */}
+
       <div className="hidden md:block">
         <FadeIn delay={0.5}>
           <DashboardAlerts

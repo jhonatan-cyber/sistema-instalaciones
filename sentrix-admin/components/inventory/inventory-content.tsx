@@ -108,7 +108,7 @@ export function InventoryContent({
   const [categoryItemsPerPage, setCategoryItemsPerPage] = useState(12);
   const [categoryPage, setCategoryPage] = useState(1);
 
-  // Filtrar categorías por búsqueda
+
   const filteredCategories = categories.filter(
     (category) =>
       category.name.toLowerCase().includes(categorySearch.toLowerCase()) ||
@@ -118,7 +118,7 @@ export function InventoryContent({
           .includes(categorySearch.toLowerCase())),
   );
 
-  // Paginar categorías
+
   const paginatedCategories = filteredCategories.slice(
     (categoryPage - 1) * categoryItemsPerPage,
     categoryPage * categoryItemsPerPage
@@ -130,7 +130,7 @@ export function InventoryContent({
     <>
       {view === "categories" ? (
         <>
-          {/* Filtros simples de categorías con botón IA integrado */}
+
           <SimpleFilters
             search={categorySearch}
             onSearchChange={(value: string) => {
@@ -145,12 +145,12 @@ export function InventoryContent({
             searchPlaceholder="Buscar categorías o productos..."
           />
 
-          {/* Grid de categorías */}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5">
             {isLoading ? (
               Array.from({ length: categoryItemsPerPage }).map((_, i) => (
                 <div key={i} className="rounded-xl border-2 bg-white dark:bg-slate-900 dark:border-slate-700 p-4 space-y-4">
-                  {/* Header: icono + título */}
+
                   <div className="flex items-start gap-3">
                     <Skeleton className="h-12 w-12 rounded-lg shrink-0" />
                     <div className="flex-1 space-y-2 pt-1">
@@ -159,9 +159,9 @@ export function InventoryContent({
                       <Skeleton className="h-3 w-2/3" />
                     </div>
                   </div>
-                  {/* Badge */}
+
                   <Skeleton className="h-5 w-16 rounded-full" />
-                  {/* Footer: contador */}
+
                   <div className="flex items-center justify-between pt-2 border-t dark:border-slate-700">
                     <Skeleton className="h-4 w-20" />
                     <Skeleton className="h-6 w-8" />
@@ -188,7 +188,7 @@ export function InventoryContent({
             )}
           </div>
 
-          {/* Paginación de categorías */}
+
           {categoryTotalPages > 1 && (
             <UsersPagination
               currentPage={categoryPage}
@@ -216,7 +216,7 @@ export function InventoryContent({
         </>
       ) : (
         <>
-          {/* Estadísticas - Solo en vista de productos */}
+
           <div>
             <ProductsStats
               total={stats.total}
@@ -228,7 +228,7 @@ export function InventoryContent({
             />
           </div>
 
-          {/* Filtros - Solo en vista de productos */}
+
           <ProductsFilters
             search={search}
             onSearchChange={onSearchChange}
@@ -255,7 +255,7 @@ export function InventoryContent({
             onLayoutChange={onLayoutChange}
           />
 
-          {/* Contenido de productos */}
+
           {layout === "table" ? (
             <>
               <div className="hidden md:block">
@@ -307,7 +307,7 @@ export function InventoryContent({
             />
           )}
 
-          {/* Paginación de productos */}
+
           {totalPages > 1 && (
             <UsersPagination
               currentPage={currentPage}

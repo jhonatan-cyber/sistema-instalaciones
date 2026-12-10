@@ -115,7 +115,7 @@ export async function PATCH(request: NextRequest) {
             await unlink(previousFilePath).catch(() => undefined)
           }
         } catch {
-          // Ignore malformed previous URL values.
+
         }
       }
 

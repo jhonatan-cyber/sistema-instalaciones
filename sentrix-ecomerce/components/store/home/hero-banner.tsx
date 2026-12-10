@@ -12,9 +12,9 @@ interface Slide {
 export function HeroBanner({ slides }: { slides: Slide[] }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
-  // Archivos que el backend lista pero ya no existen (404): se ocultan en
-  // vez de mostrar el icono de imagen rota. Verificado 2026-09: los 6
-  // /slides/*.webp del dashboard devuelven 404; re-subirlos los restaura.
+
+
+
   const [failedUrls, setFailedUrls] = useState<ReadonlySet<string>>(new Set())
 
   const visibleSlides = slides.filter((slide) => !failedUrls.has(slide.url))
@@ -42,7 +42,7 @@ export function HeroBanner({ slides }: { slides: Slide[] }) {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Slides */}
+
       {visibleSlides.map((slide, i) => (
         <div
           key={slide.url}
@@ -58,7 +58,7 @@ export function HeroBanner({ slides }: { slides: Slide[] }) {
             className="w-full"
             style={{ width: "100%", height: "auto" }}
             unoptimized
-            // LCP: primer slide ansioso + alta prioridad, resto diferidos.
+
             loading={i === 0 ? "eager" : "lazy"}
             fetchPriority={i === 0 ? "high" : "auto"}
             decoding="async"
@@ -69,7 +69,7 @@ export function HeroBanner({ slides }: { slides: Slide[] }) {
         </div>
       ))}
 
-      {/* Prev / Next arrows */}
+
       {visibleSlides.length > 1 && (
         <>
           <button
@@ -91,7 +91,7 @@ export function HeroBanner({ slides }: { slides: Slide[] }) {
         </>
       )}
 
-      {/* Dots */}
+
       {visibleSlides.length > 1 && (
         <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2">
           {visibleSlides.map((_, i) => (

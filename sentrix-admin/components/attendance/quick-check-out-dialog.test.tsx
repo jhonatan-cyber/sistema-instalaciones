@@ -23,7 +23,7 @@ const mockedToast = vi.mocked(toast) as unknown as {
 
 const user = { id: "u1", firstName: "Admin", lastName: "Test" } as any;
 
-// 09:00 La Paz = 13:00 UTC
+
 const attendance = {
   id: "att-1",
   userId: "u1",
@@ -148,7 +148,7 @@ describe("QuickCheckOutDialog", () => {
     );
     expect(patchCall![1]?.method).toBe("PATCH");
     const body = JSON.parse(patchCall![1]!.body as string);
-    // 18:00 La Paz = 22:00 UTC; 09:00 -> 18:00 = 9h - 1.5h almuerzo = 7.5h
+
     expect(body.checkOut).toBe("2026-08-05T22:00:00.000Z");
     expect(body.hoursWorked).toBe(7.5);
     expect(body.notes).toBe("Salida normal");

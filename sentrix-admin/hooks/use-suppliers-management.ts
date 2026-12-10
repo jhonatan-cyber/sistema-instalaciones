@@ -46,7 +46,7 @@ export function useSuppliersManagement() {
   const filteredSuppliers = useMemo(() => {
     let filtered = suppliers;
 
-    // Filter by search query
+
     if (search) {
       const term = search.toLowerCase();
       filtered = filtered.filter((supplier) =>
@@ -58,7 +58,7 @@ export function useSuppliersManagement() {
       );
     }
 
-    // Filter by status
+
     if (statusFilter !== "all") {
       filtered = filtered.filter((supplier) =>
         statusFilter === "active" ? supplier.active : !supplier.active
@@ -181,7 +181,7 @@ export function useSuppliersManagement() {
     : "No hay proveedores registrados";
 
   return {
-    // Data
+
     suppliers,
     isLoading,
     search,
@@ -197,15 +197,15 @@ export function useSuppliersManagement() {
     detailsOpen,
     nextActive,
     isToggling,
-    
-    // Computed
+
+
     filteredSuppliers,
     paginatedSuppliers,
     totalPages,
     stats,
     emptyMessage,
-    
-    // Setters
+
+
     setSearch,
     setStatusFilter,
     setItemsPerPage,
@@ -219,8 +219,8 @@ export function useSuppliersManagement() {
     setDetailsOpen,
     setNextActive,
     setIsToggling,
-    
-    // Handlers
+
+
     handleNew,
     handleEdit,
     handleDelete,

@@ -22,10 +22,10 @@ export function PurchaseDetailsDialog({
   onOpenChange,
   purchase,
 }: PurchaseDetailsDialogProps) {
-  const printRef = useRef<HTMLDivElement>(null);
+  const printRef = useRef<Element | Text | null | undefined>(null);
 
   const handlePrint = useReactToPrint({
-    // @ts-expect-error - react-to-print v3 uses contentRef but types might be mismatching
+
     contentRef: printRef,
   });
 
@@ -93,9 +93,9 @@ export function PurchaseDetailsDialog({
       ]}
     >
       <div className="space-y-6">
-        {/* Vista en pantalla - NO se imprime */}
+
         <div className="print:hidden space-y-6">
-          {/* InformaciÃ³n General */}
+
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <FileText className="h-5 w-5" />
@@ -148,14 +148,14 @@ export function PurchaseDetailsDialog({
             </div>
           </div>
 
-          {/* Productos */}
+
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <Package className="h-5 w-5" />
               Productos
             </h3>
 
-            {/* Vista de tabla para desktop */}
+
             <div className="hidden sm:block border rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[500px]">
@@ -222,7 +222,7 @@ export function PurchaseDetailsDialog({
               </div>
             </div>
 
-            {/* Vista de cards para mÃ³vil */}
+
             <div className="sm:hidden space-y-3">
               {purchase.items?.map((item, index) => (
                 <div
@@ -289,7 +289,7 @@ export function PurchaseDetailsDialog({
             </div>
           </div>
 
-          {/* Totales */}
+
           <div className="flex justify-end mt-6">
             <div className="w-full sm:w-96 space-y-2 border-t pt-4">
               <div className="flex justify-between text-xs sm:text-sm">
@@ -313,7 +313,7 @@ export function PurchaseDetailsDialog({
             </div>
           </div>
 
-          {/* Notas */}
+
           {purchase.notes && (
             <div>
               <h4 className="font-semibold mb-2 text-sm sm:text-base">
@@ -326,20 +326,22 @@ export function PurchaseDetailsDialog({
           )}
         </div>
 
-        {/* Vista de impresiÃ³n - Solo se muestra al imprimir */}
+
         <div
-          ref={printRef}
+          ref={(element) => {
+            printRef.current = element;
+          }}
           className="hidden print:block p-12 bg-white text-slate-950"
           style={pdfStyles}
         >
-          {/* Encabezado de impresiÃ³n */}
+
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-center text-slate-800 mb-8">
               Detalle Compra
             </h1>
 
             <div className="flex flex-row justify-between items-start gap-6 mb-6">
-              {/* Logo y datos de la empresa */}
+
               <div className="space-y-1 text-slate-700">
                 <h2 className="text-4xl font-bold text-slate-900">SOMME</h2>
                 <p className="text-sm">Cochabamba - Cercado</p>
@@ -350,7 +352,7 @@ export function PurchaseDetailsDialog({
                 <p className="text-sm">Fecha: {formatDate(new Date())}</p>
               </div>
 
-              {/* Logo */}
+
               <div className="flex justify-end">
                 <div className="w-32 h-32 flex items-center justify-center">
                   <Image
@@ -364,7 +366,7 @@ export function PurchaseDetailsDialog({
               </div>
             </div>
 
-            {/* InformaciÃ³n de contacto */}
+
             <div className="text-right mb-6 text-slate-700">
               <p className="text-sm font-semibold text-slate-900">
                 ING. Edgar Martinez Mamani
@@ -372,7 +374,7 @@ export function PurchaseDetailsDialog({
               <p className="text-sm">Contactos: +591 79960578</p>
             </div>
 
-            {/* InformaciÃ³n de la compra */}
+
             <div className="grid grid-cols-2 gap-6 mb-6 text-slate-700">
               <div className="space-y-2">
                 <div>
@@ -433,7 +435,7 @@ export function PurchaseDetailsDialog({
               </div>
             )}
 
-            {/* Tabla de productos */}
+
             <div className="mb-6 overflow-x-auto">
               <h3 className="text-lg font-semibold text-slate-800 mb-3 uppercase tracking-wide">
                 Detalle Productos
@@ -503,7 +505,7 @@ export function PurchaseDetailsDialog({
               </div>
             </div>
 
-            {/* Totales */}
+
             <div className="flex justify-end">
               <div className="w-1/2 space-y-2">
                 <div className="flex justify-between text-sm">

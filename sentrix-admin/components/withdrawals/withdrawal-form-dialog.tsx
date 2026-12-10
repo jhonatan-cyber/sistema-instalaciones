@@ -39,9 +39,9 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Package,
-  
+
   AlertCircle,
-  
+
   ChevronsUpDown,
   Plus,
   Trash2,
@@ -111,7 +111,7 @@ export function WithdrawalFormDialog({
     grouped: true,
     limit: 100,
     enabled: !!open,
-    // No filtramos por branchId aquí para permitir buscar cualquier producto del catálogo
+
   });
 
   const availableBranchProducts = useMemo(() => {
@@ -129,7 +129,7 @@ export function WithdrawalFormDialog({
     if (open) {
       fetchData();
       if (editingWithdrawal) {
-        // Load editing data
+
         form.reset({
           products: [{ productId: editingWithdrawal.productId || "", quantity: editingWithdrawal.quantity || 1 }],
           userId: editingWithdrawal.userId || "",
@@ -139,7 +139,7 @@ export function WithdrawalFormDialog({
           status: (editingWithdrawal.status as "pending" | "completed" | "cancelled") || "completed",
         });
       } else {
-        // Reset for new withdrawal
+
         form.reset({
           products: [{ productId: "", quantity: 1 }],
           userId: "",
@@ -154,7 +154,7 @@ export function WithdrawalFormDialog({
 
   useEffect(() => {
     if (selectedBranchId && !editingWithdrawal) {
-      // Reset all product selections when branch changes, but only if not editing
+
       const currentProducts = form.getValues("products");
       const hasSelections = currentProducts.some(p => p.productId);
       if (hasSelections) {
@@ -193,20 +193,20 @@ export function WithdrawalFormDialog({
     }
   }
 
-  // Encontrar la versión de sucursal de un producto agrupado
+
   const getSelectedProductInfo = (index: number) => {
     const productId = form.watch(`products.${index}.productId`);
     if (!productId) return null;
 
-    // Buscar en los resultados actuales
+
     for (const group of searchedGroupedProducts) {
       const found = group.branchProducts?.find((bp) => bp.id === productId);
       if (found) return found;
     }
-    
-    // Si no está en los resultados actuales (por ej. carga inicial de edición), 
-    // en una implementación real necesitaríamos un fetch por ID o mantener un caché de productos seleccionados.
-    // Por ahora, si no lo encuentra, devolvemos null pero el UI dirá "Cargando..." o similar.
+
+
+
+
     return null;
   };
 
@@ -312,11 +312,11 @@ export function WithdrawalFormDialog({
 
           <div className="space-y-4">
             <h3 className="text-sm font-medium text-foreground">Productos a Retirar</h3>
-            
+
             {fields.map((field, index) => {
               const selectedProduct = getSelectedProductInfo(index);
-              
-              
+
+
               return (
                 <div key={field.id} className="border rounded-lg p-4 space-y-4">
                   <div className="flex items-center justify-between">
@@ -382,8 +382,8 @@ export function WithdrawalFormDialog({
                               onWheel={(event) => event.stopPropagation()}
                             >
                               <Command shouldFilter={false}>
-                                <CommandInput 
-                                  placeholder="Nombre, código, marca de la ficha..." 
+                                <CommandInput
+                                  placeholder="Nombre, código, marca de la ficha..."
                                   value={productSearchInput}
                                   onValueChange={setProductSearchInput}
                                 />
@@ -471,7 +471,7 @@ export function WithdrawalFormDialog({
                                 ? "text-red-600"
                                 : "text-green-600"
                             )}>
-                              <AlertCircle className="h-3 w-3" /> 
+                              <AlertCircle className="h-3 w-3" />
                               {selectedProduct.stock < form.watch(`products.${index}.quantity`)
                                 ? `Stock insuficiente en sucursal. Disponible: ${selectedProduct.stock}`
                                 : `Stock disponible: ${selectedProduct.stock}`
@@ -486,7 +486,7 @@ export function WithdrawalFormDialog({
                 </div>
               );
             })}
-            
+
             <div className="flex justify-center pt-2">
               <Button
                 type="button"

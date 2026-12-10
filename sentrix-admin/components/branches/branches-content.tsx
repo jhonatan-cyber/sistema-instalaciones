@@ -28,7 +28,7 @@ interface BranchesContentProps {
 }
 
 export function BranchesContent({
-  
+
   paginatedBranches,
   isLoading,
   emptyMessage,
@@ -46,7 +46,7 @@ export function BranchesContent({
 }: BranchesContentProps) {
   return (
     <>
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <BranchesStats
           total={stats.total}

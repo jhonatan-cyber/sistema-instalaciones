@@ -33,7 +33,7 @@ export {
 } from "./api-product-endpoints"
 export { rewriteImageUrl }
 
-// Importar la función createOrder del archivo separado
+
 export { createOrder } from "./api-create-order"
 
 export type { BrandLoadResult } from "./types"
@@ -127,17 +127,17 @@ export function getRelatedCategoryIds(
 
   const relatedIds = [categoryId]
 
-  // Add direct children
+
   if (category.children) {
     relatedIds.push(...category.children.map((child) => child.id))
   }
 
-  // Add categories with similar names (for cameras, etc.)
+
   const categoryName = category.name.toLowerCase()
   const similarCategories = categories.filter(
     (c) =>
       c.id !== categoryId &&
-      !c.parentId && // Only root categories
+      !c.parentId &&
       (c.name.toLowerCase().includes(categoryName) ||
         categoryName.includes(c.name.toLowerCase()) ||
         (c.name.toLowerCase().includes("camara") &&
@@ -148,7 +148,7 @@ export function getRelatedCategoryIds(
 
   relatedIds.push(...similarCategories.map((c) => c.id))
 
-  return [...new Set(relatedIds)] // Remove duplicates
+  return [...new Set(relatedIds)]
 }
 
 export async function getStoreSettings(): Promise<StoreSettingsLoadResult> {
@@ -275,8 +275,8 @@ export async function getBrands(): Promise<BrandLoadResult> {
   }
 }
 
-// Función para obtener un pedido por ID o por código público (usada en las
-// páginas de confirmación y seguimiento)
+
+
 export async function getOrderById(
   orderId: string,
 ): Promise<OrderLookupResult> {
@@ -287,9 +287,9 @@ export async function getOrderById(
 
   try {
     const response = await fetch(sourceUrl, {
-      // No-store deliberado: el estado de un pedido es dato dinámico por-cliente
-      // (cambia tras pago/confirmación) y la página de confirmación debe verlo
-      // siempre fresco; cachearlo con revalidate daría estados obsoletos.
+
+
+
       cache: ORDER_LOOKUP_CACHE,
       headers: {
         Accept: "application/json",
@@ -332,7 +332,7 @@ export async function getOrderById(
       status: response.status,
     }
   } catch (error) {
-    // Si el backend falla, intentar buscar en localStorage
+
     if (typeof window !== "undefined") {
       try {
         const toList = (value: unknown): unknown[] =>
@@ -358,7 +358,7 @@ export async function getOrderById(
           }
         }
       } catch {
-        // Ignorar error de localStorage
+
       }
     }
 

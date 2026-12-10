@@ -127,7 +127,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
   return (
     <div className="space-y-6">
 
-      {/* Filtros */}
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between flex-wrap gap-2">
@@ -184,7 +184,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         </CardContent>
       </Card>
 
-      {/* KPIs */}
+
       <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
         <KPICard title="Total Productos" value={inventoryData?.totalProducts || 0} icon={Package} format="number" />
         <KPICard title="Valor Inventario" value={inventoryData?.totalValue || 0} icon={DollarSign} format="currency" />
@@ -194,7 +194,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         <KPICard title="Sin Stock" value={inventoryData?.outOfStockCount || 0} icon={XCircle} format="number" />
       </div>
 
-      {/* Barra inversión vs ganancia potencial */}
+
       {inventoryData && inventoryData.totalValue > 0 && (
         <Card>
           <CardHeader className="pb-2">
@@ -223,7 +223,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         </Card>
       )}
 
-      {/* Gráficas */}
+
       <div className="grid gap-4 grid-cols-1">
         <Card>
           <CardHeader><CardTitle>Productos por Categoría</CardTitle><CardDescription>Cantidad de productos por categoría</CardDescription></CardHeader>
@@ -350,7 +350,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         )}
       </div>
 
-      {/* Rotación tabla */}
+
       {inventoryData?.rotation && inventoryData.rotation.length > 0 && (
         <Card>
           <CardHeader>
@@ -396,7 +396,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         </Card>
       )}
 
-      {/* Stock bajo */}
+
       {inventoryData?.lowStockProducts && inventoryData.lowStockProducts.length > 0 && (
         <Card>
           <CardHeader>
@@ -438,7 +438,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         </Card>
       )}
 
-      {/* Rentabilidad por producto */}
+
       {inventoryData?.profitability && inventoryData.profitability.length > 0 && (
         <Card>
           <CardHeader>
@@ -491,7 +491,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         </Card>
       )}
 
-      {/* Sin stock */}
+
       {inventoryData?.outOfStockProducts && inventoryData.outOfStockProducts.length > 0 && (
         <Card>
           <CardHeader>
@@ -530,7 +530,7 @@ export function InventoryReportTab({ branches }: InventoryReportTabProps) {
         </Card>
       )}
 
-      {/* Listado completo */}
+
       {inventoryData?.productList && inventoryData.productList.length > 0 && (
         <Card>
           <CardHeader>

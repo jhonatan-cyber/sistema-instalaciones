@@ -1,15 +1,15 @@
-/**
- * Transaction Presenters - Pure domain logic for resolving product data in transactions
- * Migrated from lib/products/transaction-presenters.ts
- */
 
-// ponytail: structural stand-in for Prisma.Decimal; domain must not import @prisma/client
+
+
+
+
+
 type DecimalLike = { valueOf(): unknown };
 
-/**
- * Transaction Presenters - Pure domain logic for resolving product data in transactions
- * Migrated from lib/products/transaction-presenters.ts
- */
+
+
+
+
 
 export interface ProductLike {
   id: string;
@@ -71,10 +71,10 @@ export function resolveTransactionProductName({
   product?: ProductLike | null;
   productCatalog?: ProductLike | null;
   productName?: string | null;
-  /**
-   * Nombre congelado en la linea de venta. Gana sobre el nombre vigente para
-   * que renombrar un producto no reescriba ventas ya realizadas.
-   */
+
+
+
+
   snapshotName?: string | null;
   productId?: string | null;
   fallback?: string;
@@ -91,13 +91,13 @@ export function resolveTransactionProductName({
   );
 }
 
-/**
- * Impone sobre el producto de la linea el nombre congelado en la operacion.
- *
- * Los dialogos, PDFs y exports leen `item.product.name`, asi que sobreescribir
- * ahi el nombre congelado hace que renombrar un producto no reescriba
- * transacciones ya realizadas, sin tocar cada consumidor.
- */
+
+
+
+
+
+
+
 export function withFrozenProductName<
   T extends { name: string; } | null | undefined,
 >(product: T, frozenName: string | null | undefined): T {

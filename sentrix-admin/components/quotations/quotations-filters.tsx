@@ -34,7 +34,7 @@ export function QuotationsFilters({
 }: QuotationsFiltersProps) {
   const filterContent = (
     <div className="space-y-4">
-      {/* Primera fila: Buscador */}
+
       <div className="w-full">
         <label htmlFor="search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
         <div className="relative mt-1">
@@ -58,7 +58,7 @@ export function QuotationsFilters({
         </div>
       </div>
 
-      {/* Segunda fila: Filtros en grid responsivo */}
+
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="status-filter" className="text-xs font-medium text-muted-foreground">Estado:</label>
@@ -133,13 +133,13 @@ export function QuotationsFilters({
 
   return (
     <>
-      {/* En móvil: sin Card */}
+
       <div className="md:hidden">
         <div className="p-4">
           {filterContent}
         </div>
       </div>
-      {/* En escritorio: con Card */}
+
       <div className="hidden md:block">
         <Card>
           <CardContent className="p-4">

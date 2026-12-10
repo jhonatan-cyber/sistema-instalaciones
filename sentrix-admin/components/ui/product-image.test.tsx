@@ -51,7 +51,7 @@ describe("ProductImage", () => {
   it("usa la imagen predeterminada cuando falla la imagen del producto", () => {
     render(<ProductImage src="https://example.com/x.jpg" alt="Producto" />);
     const img = screen.getByAltText("Producto") as HTMLImageElement;
-    fireEvent.load(img); // terminar el loading inicial
+    fireEvent.load(img);
     fireEvent.error(img);
     expect(screen.getByAltText("Producto")).toHaveAttribute("src", "/img/products/product-default.svg");
   });
@@ -70,12 +70,12 @@ describe("ProductImage", () => {
     let img = screen.getByAltText("Cámara") as HTMLImageElement;
     fireEvent.load(img);
     fireEvent.error(img);
-    // Se intenta con la ruta de uploads -> vuelve al estado de carga
+
     img = screen.getByAltText("Cámara") as HTMLImageElement;
     expect(img.src).toContain("/api/uploads/files/products/cam.jpg");
     expect(screen.getByText("Cargando...")).toBeInTheDocument();
 
-    // Fallo definitivo -> fallback
+
     fireEvent.error(img);
     expect(img.getAttribute("src")).toBe("/img/products/product-default.svg");
     fireEvent.error(img);

@@ -21,7 +21,7 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  
+
   Line,
   PieChart,
   Pie,
@@ -82,7 +82,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
     const timeoutId = setTimeout(() => {
       fetchFinancialData()
     }, 300)
-    
+
     return () => clearTimeout(timeoutId)
   }, [startDate, endDate, selectedBranch, comparisonEnabled])
 
@@ -131,7 +131,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
       const wb = new Workbook()
       wb.creator = "Sistema Somme"
 
-      // Hoja de resumen
+
       const summarySheet = wb.addWorksheet("Resumen")
       summarySheet.addRow(["Reporte Financiero"])
       summarySheet.addRow(["Período", `${startDate} al ${endDate}`])
@@ -145,14 +145,14 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
       summarySheet.addRow(["Margen de Ganancia", `${financialData.profitMargin.toFixed(2)}%`])
       summarySheet.addRow(["ROI", `${financialData.roi.toFixed(2)}%`])
 
-      // Hoja de flujo diario
+
       const dailySheet = wb.addWorksheet("Flujo Diario")
       dailySheet.addRow(["Fecha", "Ingresos", "Gastos", "Ganancia"])
       financialData.incomeByDay.forEach(d => {
         dailySheet.addRow([d.date, d.income, d.expenses, d.profit])
       })
 
-      // Descargar
+
       const buffer = await wb.xlsx.writeBuffer()
       const blob = new Blob([buffer], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -183,7 +183,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
 
   return (
     <div className="space-y-6">
-      {/* Filtros */}
+
       <ReportFilters
         viewKey="financial"
         startDate={startDate}
@@ -202,7 +202,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
         isLoading={isLoading}
       />
 
-      {/* KPIs Principales */}
+
       <div className="grid gap-4 md:grid-cols-4">
         <KPICard
           title="Ingresos Totales"
@@ -234,7 +234,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
         />
       </div>
 
-      {/* KPIs Secundarios */}
+
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -292,9 +292,9 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
         </Card>
       </div>
 
-      {/* Gráficos Mejorados */}
+
       <div className="grid gap-4 md:grid-cols-2">
-        {/* Ingresos vs Gastos con área */}
+
         <Card>
           <CardHeader>
             <CardTitle>Ingresos vs Gastos</CardTitle>
@@ -329,7 +329,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
           </CardContent>
         </Card>
 
-        {/* Flujo de caja */}
+
         <Card>
           <CardHeader>
             <CardTitle>Flujo de Caja</CardTitle>
@@ -362,7 +362,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
           </CardContent>
         </Card>
 
-        {/* Gastos por categoría */}
+
         <Card>
           <CardHeader>
             <CardTitle>Distribución de Gastos</CardTitle>
@@ -406,7 +406,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
           </CardContent>
         </Card>
 
-        {/* Ingresos por método de pago */}
+
         <Card>
           <CardHeader>
             <CardTitle>Ingresos por Método de Pago</CardTitle>
@@ -440,7 +440,7 @@ export function FinancialReportTab({ branches }: FinancialReportTabProps) {
         </Card>
       </div>
 
-      {/* Comparación por sucursal */}
+
       {selectedBranch === "all" && financialData?.profitByBranch && financialData.profitByBranch.length > 0 && (
         <Card>
           <CardHeader>

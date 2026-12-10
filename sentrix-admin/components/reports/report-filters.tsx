@@ -131,7 +131,7 @@ export function ReportFilters({
     } catch {
       setSavedViews([])
     }
-    // Restore once for this report namespace.
+
   }, [storageKey]);
 
   useEffect(() => {
@@ -235,7 +235,7 @@ export function ReportFilters({
     }
   }
 
-  // Helpers comparación
+
   const parseMonthYear = (dateStr?: string) => {
     if (!dateStr)
       return {
@@ -283,7 +283,7 @@ export function ReportFilters({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Presets rápidos */}
+
         <div className="flex flex-wrap gap-2 items-center">
           {(
             [
@@ -322,7 +322,7 @@ export function ReportFilters({
           ))}
         </div>
 
-        {/* Selector de trimestre */}
+
         {quarterPickerOpen && (
           <div className="p-4 bg-muted/40 rounded-xl border space-y-3">
             <div className="flex items-center justify-between">
@@ -371,7 +371,7 @@ export function ReportFilters({
           </div>
         )}
 
-        {/* Selector de bimestre */}
+
         {bimesterPickerOpen && (
           <div className="p-4 bg-muted/40 rounded-xl border space-y-3">
             <div className="flex items-center justify-between">
@@ -420,7 +420,7 @@ export function ReportFilters({
           </div>
         )}
 
-        {/* Filtros principales */}
+
         <div className="grid gap-4 md:grid-cols-5">
           <div>
             <Label>Fecha Inicio</Label>
@@ -475,7 +475,7 @@ export function ReportFilters({
           )}
         </div>
 
-        {/* Selectores de meses a comparar */}
+
         {comparisonEnabled && (
           <div className="p-4 bg-muted/40 rounded-xl border space-y-3">
             <p className="text-sm font-semibold">

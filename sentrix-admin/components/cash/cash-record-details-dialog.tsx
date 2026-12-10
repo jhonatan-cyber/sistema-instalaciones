@@ -38,13 +38,13 @@ interface CashRecordDetailsDialogProps {
   onRecordUpdate?: (updatedRecord: CashRecord) => void;
 }
 
-// Función helper para parsear fechas sin desplazamiento de zona horaria
+
 const parseDate = (dateString: Date | string): Date => {
   if (dateString instanceof Date) return dateString;
 
-  // Si es string en formato YYYY-MM-DD o YYYY-MM-DDTHH:mm:ss
+
   if (typeof dateString === "string") {
-    // Extraer la parte de fecha
+
     const datePart = dateString.split("T")[0];
     if (datePart && datePart.match(/^\d{4}-\d{2}-\d{2}$/)) {
       const [year, month, day] = datePart.split("-").map(Number);
@@ -76,7 +76,7 @@ export function CashRecordDetailsDialog({
     }
   }, [record, open]);
 
-  // Calcular distribución por métodos de pago desde las ventas reales (fuente única)
+
   const completedSales = useMemo(
     () => salesData.filter((s) => s.status === "completada"),
     [salesData],
@@ -108,8 +108,8 @@ export function CashRecordDetailsDialog({
     cashSales,
     recordedCashOutgoings,
   );
-  // Una caja cerrada debe mostrar el efectivo contado al cierre. El cálculo
-  // sigue siendo útil mientras la caja permanece abierta.
+
+
   const cashOnHand =
     currentRecord?.status === "closed"
       ? Number(currentRecord.closingBalance || 0)
@@ -124,7 +124,7 @@ export function CashRecordDetailsDialog({
   );
 
   const uniqueClients = useMemo(() => {
-    // Solo contar clientes de ventas completadas
+
     return new Set(
       salesData
         .filter(sale => sale.status === "completada")
@@ -133,7 +133,7 @@ export function CashRecordDetailsDialog({
   }, [salesData]);
 
   const uniqueSellers = useMemo(() => {
-    // Solo contar vendedores de ventas completadas
+
     return new Set(
       salesData
         .filter(sale => sale.status === "completada")
@@ -141,17 +141,17 @@ export function CashRecordDetailsDialog({
     ).size;
   }, [salesData]);
 
-  // Monto completado = totalSales (ventas completadas)
+
   const montoCompletado = totalSales;
 
-  // Monto anulado (ventas canceladas)
+
   const montoAnulado = useMemo(() => {
-    // Calcular desde las ventas canceladas en salesData
+
     const cancelledSalesTotal = salesData
       .filter(sale => sale.status === "cancelada")
       .reduce((sum, sale) => sum + sale.total, 0);
-    
-    // También incluir refunds de metadata si existen
+
+
     const refunds =
       (
         currentRecord?.metadata as
@@ -163,28 +163,28 @@ export function CashRecordDetailsDialog({
       (sum, refund) => sum + (refund.amount || 0),
       0,
     );
-    
+
     return cancelledSalesTotal + refundsTotal;
   }, [salesData, currentRecord]);
 
-  // Total de gastos
+
   const totalExpenses = useMemo(() => {
     return expensesData.reduce((sum, expense) => sum + expense.amount, 0);
   }, [expensesData]);
 
-  // Total de compras
+
   const totalPurchases = useMemo(() => {
     return purchasesData.reduce((sum, purchase) => sum + purchase.total, 0);
   }, [purchasesData]);
 
-  // El saldo se calcula desde los movimientos detallados del día,
-  // no desde los campos legacy cashExpenses/closingBalance.
+
+
   const totalEgresos = useMemo(() => {
     return totalExpenses + totalPurchases + montoAnulado;
   }, [totalExpenses, totalPurchases, montoAnulado]);
 
-  // El saldo neto representa dónde está todo el dinero al final de la caja.
-  // Por eso debe coincidir con la suma de efectivo, QR, tarjeta y transferencia.
+
+
   const saldoNetoFinal = totalAvailableByMethod;
 
   async function downloadReport() {
@@ -245,7 +245,7 @@ export function CashRecordDetailsDialog({
       ]}
     >
       <div className="modal-body-scroll overflow-y-auto flex-1 px-6 py-4">
-        {/* Información Principal */}
+
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-6">
           <div className="space-y-1">
             <div className="flex items-center text-muted-foreground text-[10px] sm:text-xs uppercase font-semibold">
@@ -297,7 +297,7 @@ export function CashRecordDetailsDialog({
 
         <Separator />
 
-        {/* Ingresos */}
+
         <div className="mb-6">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-green-600" /> Ingresos
@@ -341,7 +341,7 @@ export function CashRecordDetailsDialog({
 
         <Separator />
 
-        {/* Egresos */}
+
         <div className="mb-6">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <TrendingDown className="h-4 w-4 text-red-600" /> Egresos
@@ -360,7 +360,7 @@ export function CashRecordDetailsDialog({
                     </span>
                   </div>
 
-                  {/* Gastos */}
+
                   {expensesData.length > 0 && (
                     <div className="border-t border-red-200 dark:border-red-900 pt-3 mt-3">
                       <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
@@ -390,7 +390,7 @@ export function CashRecordDetailsDialog({
                     </div>
                   )}
 
-                  {/* Compras */}
+
                   {purchasesData.length > 0 && (
                     <div className="border-t border-red-200 dark:border-red-900 pt-3 mt-3">
                       <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
@@ -434,7 +434,7 @@ export function CashRecordDetailsDialog({
                     </div>
                   )}
 
-                  {/* Devoluciones */}
+
                   {currentRecord.metadata?.refunds &&
                   currentRecord.metadata.refunds.length > 0 && (
                     <div className="border-t border-red-200 dark:border-red-900 pt-3 mt-3">
@@ -481,13 +481,13 @@ export function CashRecordDetailsDialog({
           </div>
         </div>
 
-        {/* Resumen de Montos */}
+
         <div className="mb-6">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Wallet className="h-4 w-4" /> Resumen de Montos
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* Monto Total */}
+
             <div className="p-4 bg-blue-50/50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900">
               <div className="flex items-center text-blue-600 dark:text-blue-400 text-xs uppercase font-semibold mb-2">
                 <Calculator className="mr-1 h-3 w-3 shrink-0" />
@@ -498,7 +498,7 @@ export function CashRecordDetailsDialog({
               </p>
             </div>
 
-            {/* Gastos */}
+
             <div className="p-4 bg-orange-50/50 dark:bg-orange-950/30 rounded-lg border border-orange-200 dark:border-orange-900">
               <div className="flex items-center text-orange-600 dark:text-orange-400 text-xs uppercase font-semibold mb-2">
                 <Receipt className="mr-1 h-3 w-3 shrink-0" />
@@ -509,7 +509,7 @@ export function CashRecordDetailsDialog({
               </p>
             </div>
 
-            {/* Compras */}
+
             <div className="p-4 bg-yellow-50/50 dark:bg-yellow-950/30 rounded-lg border border-yellow-200 dark:border-yellow-900">
               <div className="flex items-center text-yellow-600 dark:text-yellow-400 text-xs uppercase font-semibold mb-2">
                 <Building2 className="mr-1 h-3 w-3 shrink-0" />
@@ -520,7 +520,7 @@ export function CashRecordDetailsDialog({
               </p>
             </div>
 
-            {/* Monto Anulado */}
+
             <div className="p-4 bg-red-50/50 dark:bg-red-950/30 rounded-lg border border-red-200 dark:border-red-900">
               <div className="flex items-center text-red-600 dark:text-red-400 text-xs uppercase font-semibold mb-2">
                 <TrendingDown className="mr-1 h-3 w-3 shrink-0" />
@@ -531,7 +531,7 @@ export function CashRecordDetailsDialog({
               </p>
             </div>
 
-            {/* Monto Final */}
+
             <div className="p-4 bg-green-50/50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-900 lg:col-span-4 sm:col-span-2">
               <div className="flex items-center text-green-600 dark:text-green-400 text-xs uppercase font-semibold mb-2">
                 <Wallet className="mr-1 h-3 w-3 shrink-0" />
@@ -549,7 +549,7 @@ export function CashRecordDetailsDialog({
 
         <Separator />
 
-        {/* Distribución por Métodos de Pago */}
+
         <div className="mb-6">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <CreditCard className="h-4 w-4" /> Distribución por Métodos de Pago
@@ -614,7 +614,7 @@ export function CashRecordDetailsDialog({
                     key={method}
                     className={`rounded-xl border ${config.border} ${config.bg} p-4 transition-all hover:shadow-md`}
                   >
-                    {/* Header */}
+
                     <div className="flex items-center justify-between mb-3">
                       <div className={`flex items-center gap-2 ${config.text}`}>
                         {config.icon}
@@ -625,12 +625,12 @@ export function CashRecordDetailsDialog({
                       </span>
                     </div>
 
-                    {/* Amount */}
+
                     <p className={`text-xl font-bold mb-2 ${config.text}`}>
                       {formatCurrency(amount as number)}
                     </p>
 
-                    {/* Breakdown */}
+
                     <div className="space-y-1.5 text-xs">
                       {hasOpeningBalance ? (
                         <>
@@ -655,7 +655,7 @@ export function CashRecordDetailsDialog({
                       )}
                     </div>
 
-                    {/* Count badge */}
+
                     {count > 0 && (
                       <div className="mt-3 pt-2 border-t border-current/10">
                         <span className="text-xs text-muted-foreground">
@@ -664,7 +664,7 @@ export function CashRecordDetailsDialog({
                       </div>
                     )}
 
-                    {/* Progress bar */}
+
                     {(amount as number) > 0 && (
                       <div className="mt-3 w-full bg-current/10 rounded-full h-1">
                         <div
@@ -687,7 +687,7 @@ export function CashRecordDetailsDialog({
 
         <Separator />
 
-        {/* Estadísticas de Ventas */}
+
         <div className="mb-6">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Receipt className="h-4 w-4" /> Estadísticas de Ventas
@@ -737,7 +737,7 @@ export function CashRecordDetailsDialog({
 
         <Separator />
 
-        {/* Lista de Ventas */}
+
         <div className="mb-6">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Receipt className="h-4 w-4" /> Detalle de Ventas (
@@ -829,7 +829,7 @@ export function CashRecordDetailsDialog({
 
         <Separator />
 
-        {/* Ubicación del Dinero */}
+
         <div className="mb-6">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Wallet className="h-4 w-4" /> ¿Dónde está el dinero?

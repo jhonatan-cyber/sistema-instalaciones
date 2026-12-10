@@ -47,7 +47,7 @@ describe("PermissionFormDialog", () => {
     await waitFor(() => expect(screen.getByText("Solicitar Permiso")).toBeInTheDocument());
     expect(screen.getByText("Admin Test")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Registrar" })).toBeInTheDocument();
-    // Aparece en el trigger y en el option nativo oculto de Radix
+
     expect(screen.getAllByText("Permiso").length).toBeGreaterThanOrEqual(1);
   });
 
@@ -91,7 +91,7 @@ describe("PermissionFormDialog", () => {
     await screen.findByText("Solicitar Permiso");
     await submitForm();
     await new Promise((r) => setTimeout(r, 50));
-    // userId no es un campo renderizado: la validación bloquea pero sin mensaje visible
+
     expect(
       mocked.mock.calls.filter((call) => call[0] === "/api/attendances")
     ).toHaveLength(0);

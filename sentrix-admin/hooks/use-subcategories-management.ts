@@ -6,7 +6,7 @@ import { apiFetchJson } from "@/lib/api-config";
 
 export function useSubcategoriesManagement() {
   const [subcategories, setSubcategories] = useState<SubcategoryResponse[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]); // padres para el selector
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -35,7 +35,7 @@ export function useSubcategoriesManagement() {
         apiFetchJson<{ data: Category[] }>("/api/categories?active=true&parentOnly=true"),
       ]);
       setSubcategories(Array.isArray(subRes.data) ? subRes.data : []);
-      // Solo categorías padre activas para el selector
+
       const cats = Array.isArray(catRes.data) ? catRes.data : [];
       setCategories(cats);
     } catch (error) {

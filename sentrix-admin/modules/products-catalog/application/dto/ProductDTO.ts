@@ -1,4 +1,4 @@
-// ProductDTO - Data Transfer Object for products (frontend-facing)
+
 
 export interface ProductDTO {
   id: string
@@ -78,7 +78,7 @@ export interface ProductListQuery {
   activeOnly?: boolean
 }
 
-// ProductHistoryDTO - For audit trail
+
 export interface ProductHistoryDTO {
   id: string
   occurredAt: string
@@ -92,7 +92,7 @@ export interface ProductHistoryDTO {
   referenceId?: string
 }
 
-// ProductStatsDTO - For statistics
+
 export interface ProductStatsDTO {
   total: number
   active: number
@@ -100,7 +100,7 @@ export interface ProductStatsDTO {
   inventoryValue: number
 }
 
-// ProductExportDTO - For export (CSV/Excel)
+
 export interface ProductExportDTO {
   id: string
   code: string

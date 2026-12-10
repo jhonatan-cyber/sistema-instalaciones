@@ -1,5 +1,5 @@
--- Convert restored pre-ledger CashRecord aggregates into idempotent baseline
--- movements. Records that already contain any ledger movement are untouched.
+
+
 INSERT INTO "cash_movements" (
   "id",
   "idempotency_key",

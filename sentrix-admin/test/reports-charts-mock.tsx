@@ -1,18 +1,18 @@
-/**
- * Mock compartido de recharts para los tests de components/reports.
- *
- * Los tabs importan los charts desde `@/components/charts/lazy-charts`
- * (variantes Lazy*) y desde `@/components/reports/lazy-charts` (nombres
- * planos). Este módulo exporta ambas variantes como stubs.
- *
- * Los stubs no son divs vacíos: `Tooltip` y `Pie` ejecutan sus render-props
- * (`content` / `label`) para que las funciones de tooltip/label de los tabs
- * (que son código real de los componentes) queden cubiertas por istanbul.
- */
+
+
+
+
+
+
+
+
+
+
+
 import React from "react";
 
-// Payload con todos los campos que leen las funciones `content` de los
-// tooltips de los tabs (ventas, inventario, analítica, financiero).
+
+
 const SAMPLE_PAYLOAD = {
   date: "2026-08-05",
   total: 12500,
@@ -53,9 +53,9 @@ function Chart({
   children?: React.ReactNode;
   onClick?: unknown;
 }) {
-  // Cuando un <Bar> recibe onClick (p. ej. el miniBar de sucursales del
-  // reporte), el stub lo expone como botón para poder testear el handler
-  // con el payload de ejemplo (SAMPLE_PAYLOAD.branch = "Sucursal Centro").
+
+
+
   const handleClick = typeof onClick === "function" ? onClick : undefined;
   return (
     <div data-testid="chart-stub">
@@ -110,13 +110,13 @@ function PieStub({
 }
 
 function CellStub({ fill }: { fill?: string }) {
-  // Expone el fill para que los tests puedan verificar colores por estado
-  // (p. ej. el resaltado de la sucursal abierta en el miniBar del reporte).
+
+
   return <div data-testid="chart-cell" data-fill={fill} />;
 }
 
-// Nombre plano (usado por inventory/analytics/financial/web-sales vía
-// @/components/reports/lazy-charts)
+
+
 export const BarChart = Chart;
 export const LineChart = Chart;
 export const PieChart = Chart;
@@ -141,8 +141,8 @@ export const ResponsiveContainer = ({ children }: { children?: React.ReactNode }
   <div data-testid="responsive-container">{children}</div>
 );
 
-// Variantes Lazy* (usadas por sales-report-tab vía
-// @/components/charts/lazy-charts)
+
+
 export const LazyBarChart = Chart;
 export const LazyLineChart = Chart;
 export const LazyPieChart = Chart;

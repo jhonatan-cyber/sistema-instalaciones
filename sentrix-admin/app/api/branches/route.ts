@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
     const result = await listBranches({ search, type })
 
-    // Return the data array directly to match existing behavior
+
     return NextResponse.json(result.data)
   } catch (error) {
     logger.error("Failed to fetch branches:", error)
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }
 
-    // Handle Prisma unique constraint error
+
     if (error instanceof Error && error.message.includes("Unique")) {
       return NextResponse.json({ error: "Ya existe una sucursal con ese nombre" }, { status: 409 })
     }

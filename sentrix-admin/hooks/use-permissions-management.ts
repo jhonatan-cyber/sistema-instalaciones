@@ -72,11 +72,11 @@ export function usePermissionsManagement() {
     }
   }, [selectedRole]);
 
-  // Inicializar módulos expandidos por defecto
+
   useEffect(() => {
     const initialExpanded: Record<string, boolean> = {};
     MODULES.forEach((module) => {
-      initialExpanded[module.id] = true; // Todos expandidos por defecto
+      initialExpanded[module.id] = true;
     });
     setExpandedModules(initialExpanded);
   }, []);
@@ -92,7 +92,7 @@ export function usePermissionsManagement() {
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Error de conexión");
-      setRoles([]); // Ensure roles is always an array
+      setRoles([]);
     } finally {
       setIsLoading(false);
     }
@@ -103,13 +103,13 @@ export function usePermissionsManagement() {
       const data = await apiFetchJson<{ moduleActions?: Record<string, string[]> }>("/api/permissions");
       setModuleActions(data.moduleActions || {});
     } catch {
-      // Error fetching module actions - silent fail
+
     }
   };
 
   const fetchRolePermissions = async (roleName: string) => {
     try {
-      // Codificar el nombre del rol para la URL
+
       const encodedRoleName = encodeURIComponent(roleName);
       const data = await apiFetchJson<{ permissions?: string[] }>(`/api/permissions/${encodedRoleName}`);
       setPermissions(data.permissions || []);
@@ -139,12 +139,12 @@ export function usePermissionsManagement() {
     const allSelected = modulePermissions.every((p) => permissions.includes(p));
 
     if (allSelected) {
-      // Deseleccionar todos
+
       setPermissions((prev) =>
         prev.filter((p) => !p.startsWith(`${moduleId}:`)),
       );
     } else {
-      // Seleccionar todos
+
       setPermissions((prev) => {
         const filtered = prev.filter((p) => !p.startsWith(`${moduleId}:`));
         return [...filtered, ...modulePermissions];
@@ -183,7 +183,7 @@ export function usePermissionsManagement() {
 
     setIsSaving(true);
     try {
-      // Codificar el nombre del rol para la URL
+
       const encodedRoleName = encodeURIComponent(selectedRole);
       await apiFetchJson(`/api/permissions/${encodedRoleName}`, {
         method: "PUT",
@@ -210,7 +210,7 @@ export function usePermissionsManagement() {
   }, 0);
 
   return {
-    // Data
+
     roles,
     selectedRole,
     setSelectedRole,
@@ -221,15 +221,15 @@ export function usePermissionsManagement() {
     expandedModules,
     selectedRoleData,
     totalPossiblePermissions,
-    
-    // Actions
+
+
     handleTogglePermission,
     handleToggleModule,
     handleSelectAll,
     toggleModuleExpansion,
     handleSave,
-    
-    // Constants
+
+
     MODULES,
     ACTIONS,
   };

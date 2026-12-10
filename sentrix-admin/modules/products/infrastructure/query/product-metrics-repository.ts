@@ -10,8 +10,8 @@ import type {
 
 export class ProductMetricsRepository implements ProductStatsRepository {
   async getStats(filters: Parameters<ProductStatsRepository["getStats"]>[0] = {}): Promise<ProductStatsResponse> {
-    // Las estadísticas deben partir exactamente de la misma consulta y la
-    // misma agrupación por catálogo/sucursal que usa el listado de Inventario.
+
+
     const where = await buildAdminProductWhere({
       ...filters,
       search: filters.search ?? undefined,

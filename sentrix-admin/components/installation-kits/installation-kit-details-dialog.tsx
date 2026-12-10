@@ -28,11 +28,11 @@ export function InstallationKitDetailsDialog({
   onOpenChange,
   kitDetails,
 }: InstallationKitDetailsDialogProps) {
-  const printRef = useRef<HTMLDivElement>(null);
+  const printRef = useRef<Element | Text | null | undefined>(null);
   const [isExporting, setIsExporting] = useState(false);
 
   const handlePrint = useReactToPrint({
-    // @ts-expect-error - react-to-print v3 contentRef type mismatch
+
     contentRef: printRef,
   });
 
@@ -54,7 +54,7 @@ export function InstallationKitDetailsDialog({
 
   if (!kitDetails) return null;
 
-  // Normalizar componentes para manejar estructura vieja y nueva
+
   const normalizedComponents = kitDetails.components.map((c: InstallationKitComponent | string) => {
     if (typeof c === "string") return { name: c, quantity: 1 };
     return c;
@@ -95,7 +95,7 @@ export function InstallationKitDetailsDialog({
       ]}
     >
       <div className="space-y-6">
-        {/* Header */}
+
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-4 border-b">
           <div>
             <h1 className="text-2xl font-bold">{kitDetails.name}</h1>
@@ -110,9 +110,9 @@ export function InstallationKitDetailsDialog({
           </div>
         </div>
 
-        {/* Grid: Componentes | Info */}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Componentes */}
+
           <div>
             <h3 className="text-sm font-semibold mb-3">Componentes ({normalizedComponents.length})</h3>
             <div className="border rounded-lg divide-y">
@@ -135,9 +135,9 @@ export function InstallationKitDetailsDialog({
             </div>
           </div>
 
-          {/* Detalles */}
+
           <div className="space-y-4">
-            {/* Garantía */}
+
             <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
               <Shield className="h-5 w-5 text-primary shrink-0" />
               <div>
@@ -146,7 +146,7 @@ export function InstallationKitDetailsDialog({
               </div>
             </div>
 
-            {/* Instalación */}
+
             <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
               <Wrench className="h-5 w-5 text-primary shrink-0" />
               <div>
@@ -159,7 +159,7 @@ export function InstallationKitDetailsDialog({
               </div>
             </div>
 
-            {/* Beneficios */}
+
             {kitDetails.features && kitDetails.features.length > 0 && (
               <div>
                 <p className="text-xs text-muted-foreground mb-2">Beneficios</p>
@@ -177,14 +177,16 @@ export function InstallationKitDetailsDialog({
         </div>
       </div>
 
-      {/* Componente oculto para impresión */}
+
       <div className="hidden">
         <div
-          ref={printRef}
+          ref={(element) => {
+            printRef.current = element;
+          }}
           className="p-16 bg-white text-slate-900 font-sans"
           style={{ width: "210mm", minHeight: "297mm" }}
         >
-          {/* Header */}
+
           <div className="flex justify-between items-start border-b-2 border-slate-900 pb-4 mb-4">
             <div>
               <h1 className="text-4xl font-light tracking-[0.2em] mb-1">
@@ -202,14 +204,14 @@ export function InstallationKitDetailsDialog({
             </div>
           </div>
 
-          {/* Title Section */}
+
           <div className="mb-4">
             <h1 className="text-2xl font-bold text-slate-900 uppercase tracking-tight leading-tight">
               {kitDetails.name}
             </h1>
           </div>
 
-          {/* Price Header Layout */}
+
           <div className="flex justify-between items-end mb-4 pb-4 border-b border-slate-200">
             <div>
               <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
@@ -222,7 +224,7 @@ export function InstallationKitDetailsDialog({
             </div>
           </div>
 
-          {/* Components Table */}
+
           <div className="mb-4">
             <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 border-b pb-2">
               Especificaciones de Hardware
@@ -253,13 +255,13 @@ export function InstallationKitDetailsDialog({
             </table>
           </div>
 
-          {/* Additional Benefits, Warranty & Installation */}
+
           <div className="mb-4">
             <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 border-b pb-2">
               Beneficios y Detalles del Servicio
             </h3>
             <div className="grid grid-cols-2 gap-y-4 gap-x-12">
-              {/* Garantía e Instalación primero */}
+
               <div className="flex items-center gap-3">
                 <div className="w-1.5 h-1.5 rounded-full bg-slate-900"></div>
                 <span className="text-xs font-bold text-slate-800 tracking-tight">
@@ -280,7 +282,7 @@ export function InstallationKitDetailsDialog({
                   </span>
                 </span>
               </div>
-              {/* Otros beneficios */}
+
               {kitDetails.features?.map((feat: string, idx: number) => (
                 <div key={idx} className="flex items-center gap-3">
                   <div className="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
@@ -292,7 +294,7 @@ export function InstallationKitDetailsDialog({
             </div>
           </div>
 
-          {/* Footer / Contact */}
+
           <div className="mt-auto pt-4 border-t-2 border-slate-100 grid grid-cols-2 gap-8 items-end">
             <div>
               <p className="text-[9px] font-black text-slate-300 uppercase tracking-[0.3em] mb-4">

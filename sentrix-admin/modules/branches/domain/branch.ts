@@ -1,4 +1,4 @@
-// Domain types and validation for Branch module
+
 
 export type BranchInput = {
   id?: string

@@ -5,7 +5,7 @@ Create API endpoints with `route.ts` files.
 ## Basic Usage
 
 ```tsx
-// app/api/users/route.ts
+
 export async function GET() {
   const users = await getUsers()
   return Response.json(users)
@@ -59,11 +59,11 @@ Route handlers run in a **Server Component-like environment**:
 - No: Cannot use browser APIs
 
 ```tsx
-// Bad: This won't work - no React DOM in route handlers
+
 import { renderToString } from 'react-dom/server'
 
 export async function GET() {
-  const html = renderToString(<Component />)  // Error!
+  const html = renderToString(<Component />)
   return new Response(html)
 }
 ```
@@ -71,7 +71,7 @@ export async function GET() {
 ## Dynamic Route Handlers
 
 ```tsx
-// app/api/users/[id]/route.ts
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -91,14 +91,14 @@ export async function GET(
 
 ```tsx
 export async function GET(request: Request) {
-  // URL and search params
+
   const { searchParams } = new URL(request.url)
   const query = searchParams.get('q')
 
-  // Headers
+
   const authHeader = request.headers.get('authorization')
 
-  // Cookies (Next.js helper)
+
   const cookieStore = await cookies()
   const token = cookieStore.get('token')
 
@@ -109,23 +109,23 @@ export async function GET(request: Request) {
 ## Response Helpers
 
 ```tsx
-// JSON response
+
 return Response.json({ data })
 
-// With status
+
 return Response.json({ error: 'Not found' }, { status: 404 })
 
-// With headers
+
 return Response.json(data, {
   headers: {
     'Cache-Control': 'max-age=3600',
   },
 })
 
-// Redirect
+
 return Response.redirect(new URL('/login', request.url))
 
-// Stream
+
 return new Response(stream, {
   headers: { 'Content-Type': 'text/event-stream' },
 })

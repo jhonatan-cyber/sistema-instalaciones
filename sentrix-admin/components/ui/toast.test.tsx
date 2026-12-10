@@ -60,7 +60,7 @@ describe("Toast", () => {
         <ToastTitle>Error</ToastTitle>
       </Toast>
     );
-    // La raíz del toast (li) lleva la clase destructiva
+
     expect(screen.getByText("Error").closest("li")!.className).toContain(
       "destructive"
     );
@@ -97,6 +97,6 @@ describe("Toaster", () => {
   it("renderiza toasts sin descripción", () => {
     render(<Toaster />);
     expect(screen.getByText("Error")).toBeInTheDocument();
-    expect(screen.getAllByRole("button")).toHaveLength(2); // close de cada toast
+    expect(screen.getAllByRole("button")).toHaveLength(2);
   });
 });

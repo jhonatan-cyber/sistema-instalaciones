@@ -26,7 +26,7 @@ describe("/api/payrolls/export", () => {
   })
 })
 
-// This adapter test models an authorized caller; access denial is covered by security tests.
+
 vi.mock("@/lib/api-permissions", () => ({
   requirePermission: vi.fn().mockResolvedValue({ userId: "test-admin" }),
   isPermissionError: (value: unknown) => value instanceof Response,

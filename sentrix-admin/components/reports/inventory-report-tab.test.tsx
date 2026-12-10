@@ -90,33 +90,33 @@ describe("InventoryReportTab", () => {
     await waitFor(() =>
       expect(apiFetchJson).toHaveBeenCalledWith(expect.stringContaining("/api/reports/inventory?"))
     );
-    // Carga de categorías (inmediata) y de inventario (debounce)
+
     expect(apiFetchJson).toHaveBeenCalledWith("/api/categories");
 
     await waitFor(() => expect(screen.getByText("Listado Completo de Productos")).toBeInTheDocument());
 
-    // KPIs
+
     expect(screen.getByText("Total Productos")).toBeInTheDocument();
     expect(screen.getByText("120")).toBeInTheDocument();
-    // Bs 50.000 aparece en el KPI de Valor Inventario y en la barra de inversión
+
     expect(screen.getAllByText(/Bs\s*50\.000/).length).toBeGreaterThan(0);
     expect(screen.getByText("Stock Bajo")).toBeInTheDocument();
     expect(screen.getByText("Sin Stock")).toBeInTheDocument();
 
-    // Barra de inversión vs ganancia
+
     expect(screen.getByText("Inversión vs Ganancia Potencial")).toBeInTheDocument();
     expect(screen.getByText(/Ganancia potencial: Bs\s*25\.000/)).toBeInTheDocument();
 
-    // Gráficos
+
     expect(screen.getAllByTestId("chart-stub").length).toBeGreaterThan(0);
-    // Inventario por sucursal (2 sucursales)
+
     expect(screen.getByText("Inventario por Sucursal")).toBeInTheDocument();
 
-    // Tablas: rotación, stock bajo, agotados, listado
+
     expect(screen.getByText("Rotación de Productos — Últimos 90 días")).toBeInTheDocument();
     expect(screen.getByText("Stock Bajo (1)")).toBeInTheDocument();
     expect(screen.getByText("Productos Agotados (1)")).toBeInTheDocument();
-    // Badges de estado
+
     expect(screen.getByText("Agotado")).toBeInTheDocument();
     expect(screen.getAllByText("Stock bajo").length).toBeGreaterThan(0);
     expect(screen.getByText("OK")).toBeInTheDocument();
@@ -173,7 +173,7 @@ describe("InventoryReportTab", () => {
     render(<InventoryReportTab branches={branches} isLoading={false} />);
     await waitFor(() => expect(screen.getByText("Total Productos")).toBeInTheDocument());
 
-    // combobox[0] = sucursal, [1] = categoría
+
     await user.click(screen.getAllByRole("combobox")[1]);
     expect(
       screen.getAllByRole("option").some((o) => o.textContent?.trim() === "Electrónica")

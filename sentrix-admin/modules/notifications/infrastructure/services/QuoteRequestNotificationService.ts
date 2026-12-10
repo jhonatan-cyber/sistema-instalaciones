@@ -1,8 +1,8 @@
 import { logger } from "@/lib/server/logger";
-/**
- * QuoteRequestNotificationService - Email and notification logic for quote requests
- * Migrated from lib/notifications/quote-request-notifications.ts
- */
+
+
+
+
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@prisma/client"
 export interface NotificationData {

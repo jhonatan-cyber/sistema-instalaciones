@@ -51,8 +51,8 @@ export class PrismaCashRecordSalesQueryRepository implements CashRecordSalesQuer
       cashRecordId: sale.cashRecordId,
       items: sale.items.map((item) => ({
         productId: item.productId,
-        // El nombre congelado se impone sobre el producto porque la UI lee
-        // `item.product.name`.
+
+
         product: withFrozenProductName(
           resolveTransactionProduct(item.product, item.productCatalog),
           item.productName,

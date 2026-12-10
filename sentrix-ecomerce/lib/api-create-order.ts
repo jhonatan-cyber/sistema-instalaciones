@@ -47,10 +47,10 @@ async function persistAndSyncPending(
   }
 }
 
-// Crea pedidos en el endpoint real del dashboard. Si hay un fallo transitorio
-// (red, timeout o 5xx) se encola en IndexedDB y se intenta reenviar de inmediato
-// con la misma idempotency key; si sigue sin ir, el pedido queda pendiente y se
-// sincroniza al cargar la app, al recuperar conexión o al volver a la pestaña.
+
+
+
+
 export async function createOrder(
   orderData: OrderRequest,
   options: { outboxStorage?: OutboxStorage } = {},

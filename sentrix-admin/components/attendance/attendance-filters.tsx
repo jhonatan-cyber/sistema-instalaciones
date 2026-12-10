@@ -37,7 +37,7 @@ export function AttendanceFilters({
 }: AttendanceFiltersProps) {
   return (
     <div className="flex flex-col gap-4">
-      {/* Búsqueda principal */}
+
       <div className="relative w-full">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -58,9 +58,9 @@ export function AttendanceFilters({
         )}
       </div>
 
-      {/* Grid de Filtros */}
+
       <div className="grid grid-cols-2 lg:flex lg:flex-row gap-3">
-        {/* Empleado: Ocupa todo el ancho en móvil si es admin */}
+
         {isAdmin && users.length > 0 && onUserFilterChange && (
           <div className="flex flex-col gap-1.5 col-span-2 lg:flex-1 lg:min-w-[180px]">
             <span className="text-[10px] font-bold text-muted-foreground/80 uppercase px-1">Empleado</span>
@@ -80,7 +80,7 @@ export function AttendanceFilters({
           </div>
         )}
 
-        {/* Estado: Fila de dos */}
+
         <div className="flex flex-col gap-1.5 col-span-1 lg:flex-1">
           <span className="text-[10px] font-bold text-muted-foreground/80 uppercase px-1">Estado</span>
           <Select value={statusFilter} onValueChange={onStatusFilterChange}>
@@ -98,7 +98,7 @@ export function AttendanceFilters({
           </Select>
         </div>
 
-        {/* Registros: Fila de dos */}
+
         <div className="flex flex-col gap-1.5 col-span-1 lg:flex-1 lg:min-w-[120px]">
           <span className="text-[10px] font-bold text-muted-foreground/80 uppercase px-1">Mostrar</span>
           <Select value={itemsPerPage.toString()} onValueChange={(value) => onItemsPerPageChange(Number(value))}>
@@ -114,7 +114,7 @@ export function AttendanceFilters({
           </Select>
         </div>
 
-        {/* Fecha: Todo el ancho en móvil */}
+
         <div className="flex flex-col gap-1.5 col-span-2 lg:flex-1 lg:min-w-[160px]">
           <span className="text-[10px] font-bold text-muted-foreground/80 uppercase px-1">Rango de Fecha</span>
           <Select value={dateFilter} onValueChange={onDateFilterChange}>

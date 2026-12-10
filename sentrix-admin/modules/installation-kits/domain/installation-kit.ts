@@ -1,6 +1,6 @@
-// ============================================
-// Domain Types & Errors
-// ============================================
+
+
+
 
 export type InstallationKitStatus = "active" | "inactive" | "discontinued"
 

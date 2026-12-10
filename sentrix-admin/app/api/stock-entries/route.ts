@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Handle domain errors
+
     if (err?.code && typeof err.code === "string") {
       const status = err.code === "PRODUCT_NOT_FOUND" ? 404 :
                     err.code === "INVALID_BRANCH" ? 400 :

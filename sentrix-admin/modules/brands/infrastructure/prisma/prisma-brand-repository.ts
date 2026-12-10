@@ -85,7 +85,7 @@ export class PrismaToggleBrandRepository implements ToggleBrandRepository {
       include: { _count: { select: { products: true } } },
     })
 
-    // Cascade: deactivate products when brand is deactivated
+
     if (!active) {
       await prisma.product.updateMany({
         where: { brandId: id },

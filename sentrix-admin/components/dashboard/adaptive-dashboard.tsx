@@ -16,9 +16,9 @@ export function AdaptiveDashboard() {
   const { dashboardData, isLoading, error, availableModules, refreshStats, isRefreshing } = useAdaptiveDashboard();
   const { alerts } = useDashboardAlerts(availableModules.length > 0);
 
-  // Indicador de última actualización: se refresca al terminar cualquier fetch
-  // (carga inicial, polling de 60s o refetch manual), igual que el dashboard
-  // completo.
+
+
+
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -50,14 +50,14 @@ export function AdaptiveDashboard() {
   if (isLoading) {
     return (
       <div className="space-y-4 md:space-y-6">
-        {/* Skeleton para estadísticas principales */}
+
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-24 sm:h-32" />
           ))}
         </div>
 
-        {/* Skeleton para widgets adicionales */}
+
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-24 sm:h-32" />
@@ -79,13 +79,13 @@ export function AdaptiveDashboard() {
     );
   }
 
-  // Priorizar módulos para mostrar en la primera fila
+
   const priorityModules = ['installations', 'vehiculos', 'attendance', 'sales', 'inventory', 'expenses'];
   const primaryModules = availableModules.filter(module =>
     priorityModules.includes(module)
   ).slice(0, 4);
 
-  // Módulos secundarios para la segunda fila
+
   const secondaryModules = availableModules.filter(module =>
     !priorityModules.includes(module)
   );
@@ -111,8 +111,8 @@ export function AdaptiveDashboard() {
 
   return (
     <div className="space-y-4 md:space-y-6 px-4 sm:px-0">
-      {/* Refresco manual: igual que el dashboard completo, fuerza un refetch
-          con spinner mientras isFetching */}
+
+
       <RefreshIndicator
         isRefreshing={isRefreshing}
         onRefresh={refreshStats}
@@ -120,7 +120,7 @@ export function AdaptiveDashboard() {
         className="justify-end"
       />
 
-      {/* Estadísticas principales */}
+
       {primaryModules.length > 0 && (
         <FadeIn delay={0.1}>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
@@ -136,14 +136,14 @@ export function AdaptiveDashboard() {
         </FadeIn>
       )}
 
-      {/* Centro de Tareas / Alertas */}
+
       {alerts.length > 0 && (
         <FadeIn delay={0.15}>
           <TaskCenter alerts={alerts} />
         </FadeIn>
       )}
 
-      {/* Widgets secundarios */}
+
       {secondaryModules.length > 0 && (
         <FadeIn delay={0.2}>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
@@ -159,7 +159,7 @@ export function AdaptiveDashboard() {
         </FadeIn>
       )}
 
-      {/* Información de módulos disponibles */}
+
       <FadeIn delay={0.3}>
         <div className="text-[10px] text-muted-foreground text-center px-4 pb-4 opacity-70">
           Mostrando datos de {availableModules.length} {availableModules.length !== 1 ? 'módulos' : 'módulo'}: {' '}

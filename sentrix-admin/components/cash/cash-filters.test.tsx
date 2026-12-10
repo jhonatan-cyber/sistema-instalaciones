@@ -26,8 +26,8 @@ function baseProps(overrides: Record<string, any> = {}) {
   }
 }
 
-// El input de búsqueda es controlado; este wrapper mantiene el estado real para
-// que el tipeo se acumule carácter a carácter.
+
+
 function ControlledSearch({ onChange }: { onChange: (value: string) => void }) {
   const [search, setSearch] = useState("")
   const props = baseProps({
@@ -78,7 +78,7 @@ describe("CashFilters", () => {
     const props = baseProps()
     render(<CashFilters {...props} />)
 
-    // "Todos" ya está seleccionado (monthFilter="all"), así que elegimos el mes anterior
+
     const prev = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
     const prevValue = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}`
     const prevLabel = format(prev, "MMMM yyyy", { locale: es })

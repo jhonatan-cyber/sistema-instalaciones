@@ -21,8 +21,8 @@ function TikTokIcon({ className }: { className?: string }) {
   )
 }
 
-// lucide-react v1 eliminó los iconos de marcas (Facebook/Instagram/Youtube).
-// Locales con el mismo estilo stroke de lucide para no cambiar el diseño.
+
+
 function StrokeBrandIcon({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <svg

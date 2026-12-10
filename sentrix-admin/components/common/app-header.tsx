@@ -52,7 +52,7 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
       : (
           user?.role as { name?: string } | null | undefined
         )?.name?.toLowerCase?.() ?? ""
-  // Verificar si es administrador
+
   const isAdmin = roleName === "admin" || roleName === "administrador"
   const isInstallerRole =
     roleName.includes("instalador") ||
@@ -61,23 +61,23 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
     roleName.includes("técnico")
 
   useEffect(() => {
-    // Check if app is already installed
+
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
     const isInWebAppiOS = (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    
+
     if (isStandalone || isInWebAppiOS) {
       setCanInstall(false);
       return;
     }
 
-    // Listen for the beforeinstallprompt event
+
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       setCanInstall(true);
     };
 
-    // Listen for app installed event
+
     const handleAppInstalled = () => {
       setCanInstall(false);
       setDeferredPrompt(null);
@@ -98,7 +98,7 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
     try {
       await deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
-      
+
       if (outcome === 'accepted') {
         logger.info('User accepted the install prompt');
         setCanInstall(false);
@@ -149,19 +149,19 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
   }
 
   return (
-    <header 
+    <header
       className={cn(
         "sticky top-2 z-50 mx-2 md:mx-4 rounded-2xl bg-card shadow-xl border border-border/50 transition-transform duration-300 ease-out md:translate-y-0",
         hidden && "-translate-y-[calc(100%+1rem)]"
       )}
-      style={{ 
+      style={{
         top: "calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 0.5rem)",
       }}
     >
       <div className="flex h-14 items-center justify-between px-4 md:px-6">
-        {/* Sección izquierda: Botón hamburguesa (móvil) + Título */}
+
         <div className="flex items-center gap-3 flex-1 min-w-0">
-            {/* Botón hamburguesa solo en móvil */}
+
             <button
               onClick={onMenuClick}
               className="md:hidden p-2 -ml-2 rounded-lg hover:bg-muted transition-colors"
@@ -170,7 +170,7 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
               <Menu size={24} className="text-foreground" />
             </button>
 
-            {/* Botón de colapsar/expandir sidebar en desktop (lado izquierdo) */}
+
             <button
               onClick={onToggleSidebarCollapse}
               className="hidden md:inline-flex p-2 rounded-lg hover:bg-muted transition-colors"
@@ -180,24 +180,24 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
             </button>
         </div>
 
-        {/* Sección derecha: Iconos y acciones */}
+
         <div className="flex items-center gap-2 md:gap-4 shrink-0">
-          {/* Indicador de conexión y cola de sincronización */}
+
           <div className="hidden md:flex items-center gap-2">
             <OnlineStatusPill />
             <SyncQueueBadge />
           </div>
 
-          {/* Indicador de estado de notificaciones - Solo en móvil */}
+
           <div className="md:hidden">
-            <NotificationStatusIndicator 
-              size="sm" 
+            <NotificationStatusIndicator
+              size="sm"
               onClick={showEnableNotificationsDialog}
             />
           </div>
 
-          
-          {/* Botón de instalación PWA */}
+
+
           {canInstall && (
             <Button
               variant="ghost"
@@ -222,12 +222,12 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
               {notificationStatus.isActive ? <Bell size={20} /> : <BellOff size={20} />}
             </Button>
           )}
-          
+
           <ModeToggle />
 
           {user && <NotificationsDropdown />}
 
-          {/* Dropdown de Perfil de Usuario - Versión móvil */}
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menú de usuario">
@@ -270,7 +270,7 @@ export function AppHeader({ onMenuClick, hidden,  onToggleSidebarCollapse, sideb
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Dropdown de Perfil de Usuario - Versión desktop */}
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <div className="hidden md:flex items-center gap-3 pl-4 border-l border-border cursor-pointer hover:bg-muted/50 transition-colors rounded-lg pr-2">

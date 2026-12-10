@@ -18,7 +18,7 @@ function markDismissed(): void {
   try {
     localStorage.setItem(DISMISSED_KEY, "true")
   } catch {
-    // Modo incógnito / localStorage no disponible
+
   }
 }
 
@@ -34,11 +34,11 @@ export function InstallPrompt() {
   const revealAfterScrollRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
-    // Si ya fue descartado antes, no escuchar el evento
+
     if (dismissedRef.current) return
 
     const handler = (e: Event) => {
-      // Doble guardia: si ya se descartó entre medio, ignorar
+
       if (dismissedRef.current || isDismissed()) return
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)

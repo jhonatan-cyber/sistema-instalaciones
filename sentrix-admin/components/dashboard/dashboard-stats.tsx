@@ -61,7 +61,7 @@ export function DashboardStats({
   return (
     <>
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 sm:gap-4">
-      {/* Ventas y Productos siempre visibles */}
+
       {stats.slice(0, 2).map((stat, index) => {
         const Icon = stat.icon;
         return (
@@ -90,7 +90,7 @@ export function DashboardStats({
           </Card>
         );
       })}
-      {/* Stock Bajo - En móvil ocupa todo el ancho (col-span-2), en desktop una columna normal */}
+
       {stats[2] && (
         <Card
           className={`hover:shadow-md transition-shadow border ${stats[2].borderColor} shadow-sm sm:shadow-none col-span-2 sm:col-span-1`}
@@ -119,7 +119,7 @@ export function DashboardStats({
       )}
     </div>
 
-    {/* Ventas de Hoy por Sucursal */}
+
     {salesByBranch.length > 0 && (
       <Card className="border-primary/30 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pt-4 px-4 sm:px-6">
@@ -157,7 +157,7 @@ export function DashboardStats({
               </div>
             );
           })}
-          {/* Total general */}
+
           <div className="flex items-center justify-between gap-3 pt-2">
             <p className="text-sm font-semibold text-muted-foreground">Total general</p>
             <div className="text-right">

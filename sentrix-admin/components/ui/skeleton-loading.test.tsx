@@ -5,7 +5,7 @@ import { CardSkeleton, FormSkeleton, TableSkeleton } from "./skeleton-loading";
 describe("TableSkeleton", () => {
   it("renderiza filas y columnas configuradas", () => {
     const { container } = render(<TableSkeleton rows={3} columns={2} />);
-    // Header skeletons + 3 filas × 2 celdas = 8
+
     expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(8);
   });
 

@@ -1,4 +1,4 @@
-// Repository interfaces for Supplier module
+
 
 import type { SupplierInput } from "../../domain/supplier"
 

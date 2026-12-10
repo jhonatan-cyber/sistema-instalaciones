@@ -3,7 +3,7 @@ import {
   assertValidUpdateSubcategoryInput,
   assertValidToggleSubcategoryInput,
   SubcategoryInput,
-  
+
 } from "../../domain/subcategory"
 import type {
   ListSubcategoryRepository,
@@ -26,9 +26,9 @@ import {
   SubcategoryParentNotFoundError,
 } from "../../domain/subcategory"
 
-// ============================================
-// LIST SUBCATEGORIES USE CASE
-// ============================================
+
+
+
 
 export class ListSubcategoriesUseCase {
   constructor(private readonly repository: ListSubcategoryRepository) {}
@@ -43,9 +43,9 @@ export class ListSubcategoriesUseCase {
   }
 }
 
-// ============================================
-// GET SUBCATEGORY USE CASE
-// ============================================
+
+
+
 
 export class GetSubcategoryUseCase {
   constructor(private readonly repository: GetSubcategoryRepository) {}
@@ -61,9 +61,9 @@ export class GetSubcategoryUseCase {
   }
 }
 
-// ============================================
-// CREATE SUBCATEGORY USE CASE
-// ============================================
+
+
+
 
 export class CreateSubcategoryUseCase {
   constructor(
@@ -74,7 +74,7 @@ export class CreateSubcategoryUseCase {
   async execute(input: unknown): Promise<SubcategoryResponse> {
     assertValidCreateSubcategoryInput(input)
 
-    // Validate parent exists
+
     const parent = await this.repository.findParentById(input.parentId)
     if (!parent) {
       throw new SubcategoryParentNotFoundError("Categoria padre no encontrada")
@@ -87,13 +87,13 @@ export class CreateSubcategoryUseCase {
     const sanitizedName = sanitizeCategoryName(input.name)
     const semanticKey = getCategorySemanticKey(sanitizedName)
 
-    // Check for semantic duplicates among siblings
+
     const similarSibling = await this.repository.findSimilarSibling(input.parentId, semanticKey)
     if (similarSibling) {
       throw new SubcategoryDuplicateError("Ya existe una subcategoria similar en esta categoria")
     }
 
-    // Use ensureCanonicalSubcategory for creation
+
     const prisma = (await import("@/lib/prisma")).prisma
     const { ensureCanonicalSubcategory } = await import(
       "@/modules/categories/infrastructure/services/CategoryCanonicalizationService"
@@ -105,7 +105,7 @@ export class CreateSubcategoryUseCase {
       input.description ?? null,
     )
 
-    // Hydrate the response
+
     const hydrated = await this.getRepository.getById(subcategory.id)
     if (!hydrated) {
       throw new SubcategoryNotFoundError()
@@ -115,15 +115,15 @@ export class CreateSubcategoryUseCase {
   }
 }
 
-// ============================================
-// UPDATE SUBCATEGORY USE CASE
-// ============================================
+
+
+
 
 export class UpdateSubcategoryUseCase {
   constructor(private readonly repository: UpdateSubcategoryRepository) {}
 
   async execute(id: string, input: unknown): Promise<SubcategoryResponse> {
-    // First check if subcategory exists
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new SubcategoryNotFoundError()
@@ -133,7 +133,7 @@ export class UpdateSubcategoryUseCase {
 
     const data = input as Partial<SubcategoryInput>
 
-    // If name is being updated, check for duplicates
+
     if (data.name) {
       const sanitizedName = sanitizeCategoryName(data.name)
       const semanticKey = getCategorySemanticKey(sanitizedName)
@@ -162,9 +162,9 @@ export class UpdateSubcategoryUseCase {
   }
 }
 
-// ============================================
-// DELETE SUBCATEGORY USE CASE
-// ============================================
+
+
+
 
 export class DeleteSubcategoryUseCase {
   constructor(private readonly repository: DeleteSubcategoryRepository) {}
@@ -180,9 +180,9 @@ export class DeleteSubcategoryUseCase {
   }
 }
 
-// ============================================
-// TOGGLE SUBCATEGORY USE CASE
-// ============================================
+
+
+
 
 export class ToggleSubcategoryUseCase {
   constructor(private readonly repository: ToggleSubcategoryRepository) {}

@@ -16,7 +16,7 @@ export default function ProfilePage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false)
 
-  // Función para manejar la actualización exitosa del perfil
+
   const handleProfileUpdate = (updatedUser?: Parameters<typeof updateUser>[0]) => {
     if (updatedUser && updateUser) {
       updateUser(updatedUser)
@@ -30,7 +30,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Header */}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Mi Perfil</h1>
@@ -42,7 +42,7 @@ export default function ProfilePage() {
         </Button>
       </div>
 
-      {/* Información Principal */}
+
       <Card>
         <CardHeader>
           <CardTitle>Información Personal</CardTitle>
@@ -56,7 +56,7 @@ export default function ProfilePage() {
                 {user.firstName?.charAt(0).toUpperCase()}{user.lastName?.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            
+
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
@@ -66,7 +66,7 @@ export default function ProfilePage() {
                     <p className="text-sm text-muted-foreground">Nombre completo</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-3">
                   <Mail className="h-4 w-4 text-muted-foreground" />
                   <div>
@@ -74,7 +74,7 @@ export default function ProfilePage() {
                     <p className="text-sm text-muted-foreground">Correo electrónico</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-3">
                   <Phone className="h-4 w-4 text-muted-foreground" />
                   <div>
@@ -83,7 +83,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
@@ -92,7 +92,7 @@ export default function ProfilePage() {
                     <p className="text-sm text-muted-foreground">Dirección</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-3">
                   <Calendar className="h-4 w-4 text-muted-foreground" />
                   <div>
@@ -100,7 +100,7 @@ export default function ProfilePage() {
                     <p className="text-sm text-muted-foreground">Cédula de Identidad</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-3">
                   <Shield className="h-4 w-4 text-muted-foreground" />
                   <div>
@@ -116,7 +116,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Tabs para configuraciones adicionales */}
+
       <Tabs defaultValue="account" className="space-y-4">
         <div className="flex justify-center">
           <TabsList className="grid w-full max-w-md grid-cols-3">
@@ -134,7 +134,7 @@ export default function ProfilePage() {
             </TabsTrigger>
           </TabsList>
         </div>
-        
+
         <TabsContent value="account" className="space-y-4">
           <Card>
             <CardHeader>
@@ -151,7 +151,7 @@ export default function ProfilePage() {
                   {user.status === "active" ? "Activo" : "Inactivo"}
                 </Badge>
               </div>
-              
+
               <div className="flex items-center justify-between p-4 border rounded-lg">
                 <div>
                   <p className="font-medium">Fecha de creación</p>
@@ -164,7 +164,7 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
         </TabsContent>
-        
+
         <TabsContent value="security" className="space-y-4">
           <Card>
             <CardHeader>
@@ -182,7 +182,7 @@ export default function ProfilePage() {
                   Cambiar Contraseña
                 </Button>
               </div>
-              
+
               <div className="flex items-center justify-between p-4 border rounded-lg">
                 <div>
                   <p className="font-medium">Autenticación de dos factores</p>
@@ -195,7 +195,7 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
         </TabsContent>
-        
+
         <TabsContent value="activity" className="space-y-4">
           <Card>
             <CardHeader>
@@ -212,16 +212,16 @@ export default function ProfilePage() {
         </TabsContent>
       </Tabs>
 
-      {/* Diálogos */}
-      <UserDialog 
-        open={isEditDialogOpen} 
+
+      <UserDialog
+        open={isEditDialogOpen}
         onOpenChange={setIsEditDialogOpen}
         user={user}
         onSuccess={handleProfileUpdate}
       />
-      
-      <PasswordChangeDialog 
-        open={isPasswordDialogOpen} 
+
+      <PasswordChangeDialog
+        open={isPasswordDialogOpen}
         onOpenChange={setIsPasswordDialogOpen}
       />
     </div>

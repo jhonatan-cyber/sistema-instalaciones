@@ -7,8 +7,8 @@ import {
   UserProfileUpdateInput,
   UserPrivacySettings,
   isUserDomainError,
-  
-  
+
+
   UserSettings,
   UserSettingsUpdate,
   UserValidationError,
@@ -69,7 +69,7 @@ export class CreateUserUseCase {
       throw new UserValidationError("INVALID_INPUT", "Datos inválidos")
     }
     const data = input as UserInput
-    // Check if user already exists
+
     const existing = await this.getByCiOrEmail.getByCiOrEmail(data.ci, data.email)
     if (existing) throw new UserAlreadyExistsError()
     return this.repository.create(data)
@@ -89,7 +89,7 @@ export class UpdateUserUseCase {
       if (isUserDomainError(error)) throw error
       throw new UserValidationError("UPDATE_ERROR", "Error al actualizar usuario")
     }
-    // Verify user exists
+
     const existing = await this.getById.getById(id)
     if (!existing) throw new UserNotFoundError()
     return this.repository.update(id, input as Partial<UserInput>)
@@ -321,7 +321,7 @@ export class DeleteUserWithAuthUseCase {
     const existing = await this.getRepository.getById(id)
     if (!existing) throw new UserNotFoundError()
 
-    // Password verification (if provided)
+
     if (password !== undefined) {
       const isValidPassword = await this.verifyPasswordRepository.verifyPassword(id, password)
       if (!isValidPassword) {
@@ -329,7 +329,7 @@ export class DeleteUserWithAuthUseCase {
       }
     }
 
-    // Admin count check
+
     const roleName = existing.role?.toLowerCase()
     if (roleName === "admin" || roleName === "administrador") {
       const adminCount = await this.countAdminsRepository.countActiveAdmins(id)

@@ -1,13 +1,13 @@
-/**
- * ExpenseDomainService - Pure domain logic for expense operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 import type { ExpenseInput } from "../expense"
 
-/**
- * Validate expense input and return errors
- */
+
+
+
 export function validateExpenseInput(
   input: Partial<ExpenseInput>,
 ): { valid: boolean; errors: string[] } {
@@ -41,9 +41,9 @@ export function validateExpenseInput(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Parse and normalize expense amount
- */
+
+
+
 export function normalizeExpenseAmount(amount: number | string | null | undefined): number {
   const parsed = Number(amount ?? "NaN")
 
@@ -54,9 +54,9 @@ export function normalizeExpenseAmount(amount: number | string | null | undefine
   return Math.max(0, parsed)
 }
 
-/**
- * Check if expense is a recurring category
- */
+
+
+
 export function isRecurringExpenseCategory(
   category: string,
   recurringCategories: string[],
@@ -66,9 +66,9 @@ export function isRecurringExpenseCategory(
   )
 }
 
-/**
- * Group expenses by category
- */
+
+
+
 export function groupExpensesByCategory<T extends { category: string; amount: number }>(
   expenses: T[],
 ): Map<string, { total: number; count: number; expenses: T[] }> {
@@ -94,18 +94,18 @@ export function groupExpensesByCategory<T extends { category: string; amount: nu
   return grouped
 }
 
-/**
- * Calculate total expenses
- */
+
+
+
 export function calculateTotalExpenses<T extends { amount: number }>(
   expenses: T[],
 ): number {
   return expenses.reduce((sum, expense) => sum + Number(expense.amount ?? 0), 0)
 }
 
-/**
- * Determine expense status based on amount and category
- */
+
+
+
 export function determineExpenseRisk(input: {
   amount: number
   category: string
@@ -125,9 +125,9 @@ export function determineExpenseRisk(input: {
   return "normal"
 }
 
-/**
- * Check if expense can be deleted based on its state
- */
+
+
+
 export function canDeleteExpense(input: {
   status?: string | null
   date?: Date | string | null

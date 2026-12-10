@@ -1,8 +1,8 @@
 import type {
   AttendanceResponse,
   AttendanceListParams,
-  
-  
+
+
 } from "../../application/ports/attendance-repository"
 import {
   ListAttendancesUseCase,
@@ -30,7 +30,7 @@ import type {
   AttendanceSummaryResponse,
 } from "../../application/ports/attendance-repository"
 
-// Repositories
+
 const listRepository = new PrismaListAttendanceRepository()
 const getRepository = new PrismaGetAttendanceRepository()
 const createRepository = new PrismaCreateAttendanceRepository()
@@ -41,7 +41,7 @@ const checkInRepository = new PrismaCheckInAttendanceRepository()
 const checkOutRepository = new PrismaCheckOutAttendanceRepository()
 const summaryRepository = new PrismaAttendanceSummaryRepository()
 
-// Use cases
+
 const listUseCase = new ListAttendancesUseCase(listRepository)
 const getUseCase = new GetAttendanceUseCase(getRepository)
 const createUseCase = new CreateAttendanceUseCase(createRepository, checkExistingRepository)
@@ -51,11 +51,11 @@ const checkInUseCase = new CheckInAttendanceUseCase(checkInRepository)
 const checkOutUseCase = new CheckOutAttendanceUseCase(checkOutRepository)
 const summaryUseCase = new GetAttendanceSummaryUseCase(summaryRepository)
 
-// Public API functions for route handlers
 
-/**
- * List attendances with filters
- */
+
+
+
+
 export async function listAttendancesWithPrisma(
   params: AttendanceListParams,
   currentUserId: string,
@@ -64,23 +64,23 @@ export async function listAttendancesWithPrisma(
   return listUseCase.execute(params, currentUserId, isAdmin)
 }
 
-/**
- * Get attendance by ID
- */
+
+
+
 export async function getAttendanceWithPrisma(id: string): Promise<AttendanceResponse | null> {
   return getUseCase.execute(id)
 }
 
-/**
- * Create a new attendance
- */
+
+
+
 export async function createAttendanceWithPrisma(input: unknown): Promise<AttendanceResponse> {
   return createUseCase.execute(input)
 }
 
-/**
- * Update attendance
- */
+
+
+
 export async function updateAttendanceWithPrisma(
   id: string,
   input: unknown
@@ -88,9 +88,9 @@ export async function updateAttendanceWithPrisma(
   return updateUseCase.execute(id, input)
 }
 
-/**
- * Delete attendance
- */
+
+
+
 export async function deleteAttendanceWithPrisma(id: string): Promise<void> {
   return deleteUseCase.execute(id)
 }

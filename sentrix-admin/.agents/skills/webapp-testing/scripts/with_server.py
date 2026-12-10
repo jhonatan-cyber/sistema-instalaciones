@@ -1,13 +1,11 @@
-#!/usr/bin/env python3
+
 """
 Start one or more servers, wait for them to be ready, run a command, then clean up.
 
 Usage:
-    # Single server
     python scripts/with_server.py --server "npm run dev" --port 5173 -- python automation.py
     python scripts/with_server.py --server "npm start" --port 3000 -- python test.py
 
-    # Multiple servers
     python scripts/with_server.py \
       --server "cd backend && python server.py" --port 3000 \
       --server "cd frontend && npm run dev" --port 5173 \
@@ -41,7 +39,7 @@ def main():
 
     args = parser.parse_args()
 
-    # Remove the '--' separator if present
+
     if args.command and args.command[0] == '--':
         args.command = args.command[1:]
 
@@ -49,7 +47,7 @@ def main():
         print("Error: No command specified to run")
         sys.exit(1)
 
-    # Parse server configurations
+
     if len(args.servers) != len(args.ports):
         print("Error: Number of --server and --port arguments must match")
         sys.exit(1)
@@ -61,11 +59,11 @@ def main():
     server_processes = []
 
     try:
-        # Start all servers
+
         for i, server in enumerate(servers):
             print(f"Starting server {i+1}/{len(servers)}: {server['cmd']}")
 
-            # Use shell=True to support commands with cd and &&
+
             process = subprocess.Popen(
                 server['cmd'],
                 shell=True,
@@ -74,7 +72,7 @@ def main():
             )
             server_processes.append(process)
 
-            # Wait for this server to be ready
+
             print(f"Waiting for server on port {server['port']}...")
             if not is_server_ready(server['port'], timeout=args.timeout):
                 raise RuntimeError(f"Server failed to start on port {server['port']} within {args.timeout}s")
@@ -83,13 +81,13 @@ def main():
 
         print(f"\nAll {len(servers)} server(s) ready")
 
-        # Run the command
+
         print(f"Running: {' '.join(args.command)}\n")
         result = subprocess.run(args.command)
         sys.exit(result.returncode)
 
     finally:
-        # Clean up all servers
+
         print(f"\nStopping {len(server_processes)} server(s)...")
         for i, process in enumerate(server_processes):
             try:

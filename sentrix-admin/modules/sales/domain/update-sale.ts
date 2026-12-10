@@ -125,7 +125,7 @@ export function buildSaleUpdateData(
 
   if (input.status !== undefined) {
     updateData.status = input.status;
-    // Fase 8: auditoría de anulación
+
     if (input.status === "cancelada" && existingSale.status !== "cancelada") {
       updateData.cancelledAt = now;
       if (input.cancelledByUserId) updateData.cancelledByUserId = input.cancelledByUserId;
@@ -202,7 +202,7 @@ export function buildCancelledSaleCashUpdate(input: {
   return { cashUpdate, refundMethod, allocation };
 }
 
-// Full Update Sale - para actualización completa de una venta
+
 export function normalizeSerialNumbers(
   raw: string | string[] | null | undefined,
 ): string[] {
@@ -363,8 +363,8 @@ export function buildFullSaleUpdateData(
     updateData.date = input.date ? new Date(input.date) : null;
   }
 
-  // NOTA: No se actualizan: status, sellerUserId, branchId
-  // branchId se usa para validación pero no se incluye en updateData
+
+
 
   const newItems = input.items.map((item) => ({
     productId: item.productId,

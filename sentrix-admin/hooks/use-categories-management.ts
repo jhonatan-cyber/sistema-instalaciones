@@ -32,7 +32,7 @@ export function useCategoriesManagement() {
         "/api/categories"
       );
       const all = Array.isArray(response.data) ? response.data : [];
-      // Solo categorías padre (sin parentId)
+
       setCategories(all.filter((c) => !c.parentId));
     } catch (error) {
       toast.error(
@@ -50,39 +50,39 @@ export function useCategoriesManagement() {
   const filteredCategories = useMemo(() => {
     let filtered = categories;
 
-    // Filter by search query
+
     if (search) {
       const term = search.toLowerCase();
       filtered = filtered.filter((category) =>
         category.name.toLowerCase().includes(term) ||
         category.description?.toLowerCase().includes(term) ||
-        // Also search in subcategories
+
         category.children?.some(sub => sub.name.toLowerCase().includes(term))
       );
     }
 
-    // Filter by status
+
     if (statusFilter !== "all") {
       filtered = filtered.filter((category) =>
         statusFilter === "active" ? category.active : !category.active
       );
     }
 
-    // Filter by subcategories
+
     if (subcategoriesFilter !== "all") {
       if (subcategoriesFilter === "flattened") {
-        // Return flattened list: categories + subcategories as separate items
+
         const flattened: Category[] = [];
         filtered.forEach(category => {
-          // Add the parent category
+
           flattened.push(category);
-          // Add children as separate items (if they exist and match filters)
+
           if (category.children && category.children.length > 0) {
             category.children.forEach(sub => {
-              // Check if subcategory matches status filter
-              const subMatchesStatus = statusFilter === "all" || 
+
+              const subMatchesStatus = statusFilter === "all" ||
                 (statusFilter === "active" ? sub.active : !sub.active);
-              
+
               if (subMatchesStatus) {
                 flattened.push({
                   ...sub,
@@ -147,13 +147,13 @@ export function useCategoriesManagement() {
   }, []);
 
   const handleAddSubcategory = useCallback((category: Category) => {
-    // Crear un objeto que simule una nueva categoría pero con el parentId de la categoría seleccionada
+
     setSelectedCategory({
-      id: '', // ID vacío para indicar que es nueva
+      id: '',
       name: '',
       description: null,
       active: true,
-      parentId: category.id // La categoría padre
+      parentId: category.id
     } as Category);
     setFormOpen(true);
   }, []);
@@ -238,7 +238,7 @@ export function useCategoriesManagement() {
   const handleFormSuccess = useCallback((savedCategory?: Category) => {
     if (savedCategory) {
       setCategories(prev => {
-        // Si es una subcategoría (tiene parentId), actualizar dentro del padre
+
         if (savedCategory.parentId) {
           return prev.map(parent => {
             if (parent.id !== savedCategory.parentId) return parent;
@@ -252,7 +252,7 @@ export function useCategoriesManagement() {
             };
           });
         }
-        // Si es categoría raíz
+
         const exists = prev.some(c => c.id === savedCategory.id);
         if (exists) {
           return prev.map(c => c.id === savedCategory.id ? savedCategory : c);
@@ -270,7 +270,7 @@ export function useCategoriesManagement() {
     : "No hay categorías registradas";
 
   return {
-    // Data
+
     categories,
     isLoading,
     search,
@@ -290,10 +290,10 @@ export function useCategoriesManagement() {
     stats,
     emptyMessage,
 
-    // Refresh
+
     refresh: () => setRefreshKey((prev) => prev + 1),
 
-    // Setters
+
     setSearch,
     setStatusFilter,
     setSubcategoriesFilter,
@@ -307,8 +307,8 @@ export function useCategoriesManagement() {
     setCategoryToToggle,
     setNextActive,
     setIsToggling,
-    
-    // Handlers
+
+
     handleNew,
     handleEdit,
     handleEditSubcategory,

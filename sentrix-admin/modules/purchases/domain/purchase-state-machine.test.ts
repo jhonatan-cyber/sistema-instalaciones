@@ -14,7 +14,7 @@ import {
 } from "./purchase-state-machine"
 import { PurchaseDomainError } from "./errors"
 
-// ─── normalizePurchaseStatus ─────────────────────────────────────────────────
+
 
 describe("normalizePurchaseStatus", () => {
   it("maps legacy statuses to new ones", () => {
@@ -39,7 +39,7 @@ describe("normalizePurchaseStatus", () => {
   })
 })
 
-// ─── canTransitionTo ─────────────────────────────────────────────────────────
+
 
 describe("canTransitionTo", () => {
   it("borrador → recibida | parcial | anulada", () => {
@@ -92,7 +92,7 @@ describe("canTransitionTo", () => {
   })
 })
 
-// ─── assertValidTransition ────────────────────────────────────────────────────
+
 
 describe("assertValidTransition", () => {
   it("does not throw for valid transitions", () => {
@@ -129,12 +129,12 @@ describe("assertValidTransition", () => {
   })
 })
 
-// ─── Guard functions ─────────────────────────────────────────────────────────
+
 
 describe("canEditPurchase", () => {
   it("only borrador can be edited", () => {
     expect(canEditPurchase("borrador")).toBe(true)
-    expect(canEditPurchase("pendiente")).toBe(true) // legacy
+    expect(canEditPurchase("pendiente")).toBe(true)
     expect(canEditPurchase("recibida")).toBe(false)
     expect(canEditPurchase("parcial")).toBe(false)
     expect(canEditPurchase("pagada")).toBe(false)
@@ -202,7 +202,7 @@ describe("hasStockEffect / hasCashEffect", () => {
   })
 })
 
-// ─── Label and variant ────────────────────────────────────────────────────────
+
 
 describe("getPurchaseStatusLabel", () => {
   it("returns correct labels", () => {

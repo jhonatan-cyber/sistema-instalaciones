@@ -57,7 +57,7 @@ export class PrismaCreateOrderRepository implements CreateOrderRepository {
       },
     });
 
-    // Build order lines using the same installer/technician price shown in the storefront.
+
     const lines = buildOrderLines(
       input,
       catalogProducts.map((product) => ({
@@ -69,7 +69,7 @@ export class PrismaCreateOrderRepository implements CreateOrderRepository {
       },
     );
 
-    // Calculate totals
+
     const calculation = calculateOrderTotal(lines, input.tax, input.discount);
     const hasVoucherImage = Boolean(input.voucherImage);
     const voucherMetadata = input.voucherImage
@@ -91,8 +91,8 @@ export class PrismaCreateOrderRepository implements CreateOrderRepository {
       const storeOrderCode = generateStoreOrderCode();
 
       try {
-        // Create order without mutating stock. Stock will be assigned later when the
-        // order is processed and the source inventory is chosen explicitly.
+
+
         const voucherImageUrl = input.voucherImage
           ? await saveOrderVoucherImage({
               fileName: input.voucherImage.fileName,

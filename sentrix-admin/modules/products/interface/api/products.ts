@@ -1,7 +1,7 @@
 import { getCustomerPriceMultiplier } from "@/lib/server/product-pricing";
 import { withProductPrices } from "@/lib/product-pricing";
-// Products Interface
-// Centralized exports for product API use cases.
+
+
 
 import {
   PrismaProductQueryRepository,

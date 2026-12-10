@@ -1,10 +1,10 @@
-/**
- * SessionDomainService - Pure domain logic for session operations
- * Migrated from lib/session-utils.ts
- * NO framework imports - pure business logic
- */
 
-// ========== CONFIGURACIÓN ==========
+
+
+
+
+
+
 
 const CONFIG = {
   SESSION_ID_PREFIX: "sess_",
@@ -22,7 +22,7 @@ const CONFIG = {
   ],
 } as const
 
-// ========== INTERFACES ==========
+
 
 export interface DeviceInfo {
   browser: string
@@ -33,7 +33,7 @@ export interface DeviceInfo {
   desktop: boolean
 }
 
-// ========== PRIVATE HELPERS ==========
+
 
 function createDefaultDeviceInfo(): DeviceInfo {
   return {
@@ -110,7 +110,7 @@ function validateIP(ip: string): boolean {
   return octets.every((octet) => octet >= 0 && octet <= 255)
 }
 
-// ========== SESSION ID GENERATION ==========
+
 
 export function generateSessionId(): string {
   const webCrypto = globalThis.crypto
@@ -132,7 +132,7 @@ export function generateSessionId(): string {
   throw new Error("No secure crypto API available for session ID generation")
 }
 
-// ========== DEVICE INFO ==========
+
 
 export function extractDeviceInfo(userAgent?: string): DeviceInfo {
   const ua = userAgent || ""
@@ -144,7 +144,7 @@ export function extractDeviceInfo(userAgent?: string): DeviceInfo {
   return { browser, version, os, device, mobile, desktop }
 }
 
-// ========== TIME FORMATTING ==========
+
 
 export function formatRelativeTime(date: Date): string {
   const now = new Date()
@@ -165,13 +165,13 @@ export function formatRelativeTime(date: Date): string {
   })
 }
 
-// ========== SESSION EXPIRATION ==========
+
 
 export function isSessionExpired(expiresAt: Date): boolean {
   return new Date() > expiresAt
 }
 
-// ========== LOCATION ==========
+
 
 export function getSimulatedLocation(ip: string): string {
   if (!ip || !validateIP(ip)) return CONFIG.BOLIVIAN_CITIES[0]

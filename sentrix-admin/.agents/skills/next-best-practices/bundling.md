@@ -20,14 +20,14 @@ Module not found: Can't resolve 'fs'
 If the package is only needed on client:
 
 ```tsx
-// Bad: Fails - package uses window
+
 import SomeChart from 'some-chart-library'
 
 export default function Page() {
   return <SomeChart />
 }
 
-// Good: Use dynamic import with ssr: false
+
 import dynamic from 'next/dynamic'
 
 const SomeChart = dynamic(() => import('some-chart-library'), {
@@ -44,7 +44,7 @@ export default function Page() {
 For packages that should run on server but have bundling issues:
 
 ```js
-// next.config.js
+
 module.exports = {
   serverExternalPackages: ['problematic-package'],
 }
@@ -60,7 +60,7 @@ Use this for:
 Wrap the entire usage in a client component:
 
 ```tsx
-// components/ChartWrapper.tsx
+
 'use client'
 
 import { Chart } from 'chart-library'
@@ -69,7 +69,7 @@ export function ChartWrapper(props) {
   return <Chart {...props} />
 }
 
-// app/page.tsx (server component)
+
 import { ChartWrapper } from '@/components/ChartWrapper'
 
 export default function Page() {
@@ -82,13 +82,13 @@ export default function Page() {
 Import CSS files instead of using `<link>` tags. Next.js handles bundling and optimization.
 
 ```tsx
-// Bad: Manual link tag
+
 <link rel="stylesheet" href="/styles.css" />
 
-// Good: Import CSS
+
 import './styles.css'
 
-// Good: CSS Modules
+
 import styles from './Button.module.css'
 ```
 
@@ -99,10 +99,10 @@ Next.js includes common polyfills automatically. Don't load redundant ones from 
 Already included: `Array.from`, `Object.assign`, `Promise`, `fetch`, `Map`, `Set`, `Symbol`, `URLSearchParams`, and 50+ others.
 
 ```tsx
-// Bad: Redundant polyfills
+
 <script src="https://polyfill.io/v3/polyfill.min.js?features=fetch,Promise,Array.from" />
 
-// Good: Next.js includes these automatically
+
 ```
 
 ## ESM/CommonJS Issues
@@ -118,7 +118,7 @@ Module not found: ESM packages need to be imported
 ### Solution: Transpile Package
 
 ```js
-// next.config.js
+
 module.exports = {
   transpilePackages: ['some-esm-package', 'another-package'],
 }
@@ -154,7 +154,7 @@ Save output for comparison:
 
 ```bash
 next experimental-analyze --output
-# Output saved to .next/diagnostics/analyze
+
 ```
 
 Reference: https://nextjs.org/docs/app/guides/package-bundling
@@ -164,15 +164,15 @@ Reference: https://nextjs.org/docs/app/guides/package-bundling
 Turbopack is the default bundler in Next.js 15+. If you have custom webpack config, migrate to Turbopack-compatible alternatives:
 
 ```js
-// next.config.js
+
 module.exports = {
-  // Good: Works with Turbopack
+
   serverExternalPackages: ['package'],
   transpilePackages: ['package'],
 
-  // Bad: Webpack-only - migrate away from this
+
   webpack: (config) => {
-    // custom webpack config
+
   },
 }
 ```

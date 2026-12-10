@@ -1,15 +1,15 @@
 import jsPDF from "jspdf";
 import { sanitizePdfText as s } from "@/lib/pdf-utils";
 
-// ponytail: shared PDF layout constants and helpers for A4 portrait reports
 
-export const PAGE_W = 210; // A4 portrait mm
+
+export const PAGE_W = 210;
 export const MARGIN = 14;
 export const CONTENT_W = PAGE_W - MARGIN * 2;
 
-/**
- * Draw a section title with underline and return the new Y position.
- */
+
+
+
 export function sectionTitle(doc: jsPDF, title: string, y: number): number {
   doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
@@ -22,9 +22,9 @@ export function sectionTitle(doc: jsPDF, title: string, y: number): number {
   return y + 7;
 }
 
-/**
- * If y + needed exceeds the page bottom, add a page and return 14; otherwise return y unchanged.
- */
+
+
+
 export function checkPage(doc: jsPDF, y: number, needed = 30): number {
   if (y + needed > 275) {
     doc.addPage();
@@ -33,18 +33,18 @@ export function checkPage(doc: jsPDF, y: number, needed = 30): number {
   return y;
 }
 
-/**
- * Get the finalY of the last autotable, or fallback.
- */
+
+
+
 export const tableEndY = (doc: jsPDF, fallback: number): number => {
   const table = (doc as jsPDF & { lastAutoTable?: { finalY?: number } | false })
     .lastAutoTable;
   return table ? (table.finalY ?? fallback) : fallback;
 };
 
-/**
- * Draw a KPI box with accent bar.
- */
+
+
+
 export function kpiBox(
   doc: jsPDF,
   label: string,
@@ -68,9 +68,9 @@ export function kpiBox(
   doc.text(value, x + 6, y + 14);
 }
 
-/**
- * Draw a mini bar chart.
- */
+
+
+
 export function miniBar(
   doc: jsPDF,
   data: { label: string; value: number }[],

@@ -7,7 +7,7 @@ Deploy Next.js outside of Vercel with confidence.
 For Docker or any containerized deployment, use standalone output:
 
 ```js
-// next.config.js
+
 module.exports = {
   output: 'standalone',
 };
@@ -93,7 +93,7 @@ services:
 For traditional server deployments:
 
 ```js
-// ecosystem.config.js
+
 module.exports = {
   apps: [{
     name: 'nextjs',
@@ -110,7 +110,7 @@ module.exports = {
 
 ```bash
 npm run build
-pm2 start ecosystem.config.js
+pm2 start ecosystem.config.json
 ```
 
 ## ISR and Cache Handlers
@@ -128,17 +128,17 @@ ISR (Incremental Static Regeneration) uses filesystem caching by default. This *
 Next.js 14+ supports custom cache handlers for shared storage:
 
 ```js
-// next.config.js
+
 module.exports = {
   cacheHandler: require.resolve('./cache-handler.js'),
-  cacheMaxMemorySize: 0, // Disable in-memory cache
+  cacheMaxMemorySize: 0,
 };
 ```
 
 #### Redis Cache Handler Example
 
 ```js
-// cache-handler.js
+
 const Redis = require('ioredis');
 
 const redis = new Redis(process.env.REDIS_URL);
@@ -166,7 +166,7 @@ module.exports = class CacheHandler {
       lastModified: Date.now(),
     };
 
-    // Set TTL based on revalidate option
+
     if (ctx?.revalidate) {
       await redis.setex(
         CACHE_PREFIX + key,
@@ -179,8 +179,8 @@ module.exports = class CacheHandler {
   }
 
   async revalidateTag(tags) {
-    // Implement tag-based invalidation
-    // This requires tracking which keys have which tags
+
+
   }
 };
 ```
@@ -188,7 +188,7 @@ module.exports = class CacheHandler {
 #### S3 Cache Handler Example
 
 ```js
-// cache-handler.js
+
 const { S3Client, GetObjectCommand, PutObjectCommand } = require('@aws-sdk/client-s3');
 
 const s3 = new S3Client({ region: process.env.AWS_REGION });
@@ -248,11 +248,11 @@ Works automatically, but consider:
 - Use `minimumCacheTTL` to reduce regeneration
 
 ```js
-// next.config.js
+
 module.exports = {
   images: {
-    minimumCacheTTL: 60 * 60 * 24, // 24 hours
-    deviceSizes: [640, 750, 1080, 1920], // Limit sizes
+    minimumCacheTTL: 60 * 60 * 24,
+    deviceSizes: [640, 750, 1080, 1920],
   },
 };
 ```
@@ -262,7 +262,7 @@ module.exports = {
 Offload to Cloudinary, Imgix, or similar:
 
 ```js
-// next.config.js
+
 module.exports = {
   images: {
     loader: 'custom',
@@ -272,7 +272,7 @@ module.exports = {
 ```
 
 ```js
-// lib/image-loader.js
+
 export default function cloudinaryLoader({ src, width, quality }) {
   const params = ['f_auto', 'c_limit', `w_${width}`, `q_${quality || 'auto'}`];
   return `https://res.cloudinary.com/demo/image/upload/${params.join(',')}${src}`;
@@ -284,11 +284,11 @@ export default function cloudinaryLoader({ src, width, quality }) {
 ### Build-time vs Runtime
 
 ```js
-// Available at build time only (baked into bundle)
-NEXT_PUBLIC_API_URL=https://api.example.com
 
-// Available at runtime (server-side only)
-DATABASE_URL=postgresql://...
+NEXT_PUBLIC_API_URL=https:
+
+
+DATABASE_URL=postgresql:
 API_SECRET=...
 ```
 
@@ -297,7 +297,7 @@ API_SECRET=...
 For truly dynamic config, don't use `NEXT_PUBLIC_*`. Instead:
 
 ```tsx
-// app/api/config/route.ts
+
 export async function GET() {
   return Response.json({
     apiUrl: process.env.API_URL,
@@ -312,7 +312,7 @@ export async function GET() {
 
 ```bash
 npx create-sst@latest
-# or
+
 npx @opennextjs/aws build
 ```
 
@@ -327,11 +327,11 @@ Supports:
 Always include a health check for load balancers:
 
 ```tsx
-// app/api/health/route.ts
+
 export async function GET() {
   try {
-    // Optional: check database connection
-    // await db.$queryRaw`SELECT 1`;
+
+
 
     return Response.json({ status: 'healthy' }, { status: 200 });
   } catch (error) {
@@ -357,15 +357,15 @@ export async function GET() {
 **Critical**: Test your cache handler on every Next.js upgrade:
 
 ```bash
-# Start multiple instances
+
 PORT=3001 node .next/standalone/server.js &
 PORT=3002 node .next/standalone/server.js &
 
-# Trigger ISR revalidation
+
 curl http://localhost:3001/api/revalidate?path=/posts
 
-# Verify both instances see the update
+
 curl http://localhost:3001/posts
 curl http://localhost:3002/posts
-# Should return identical content
+
 ```

@@ -1,9 +1,9 @@
-/**
- * Kardex Repository — Unified stock movement history from all sources.
- *
- * Queries StockEntry, StockTransfer items, Sale items, and Withdrawals,
- * normalizes them into KardexMovement objects, and returns them sorted by date.
- */
+
+
+
+
+
+
 
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type {
@@ -24,7 +24,7 @@ export class PrismaKardexRepository {
     const limit = Math.min(filters.limit || 50, 200);
     const offset = (page - 1) * limit;
 
-    // Build date range filter
+
     const dateFilter: Record<string, Date> = {};
     if (filters.startDate) {
       dateFilter.gte = new Date(filters.startDate);
@@ -233,7 +233,7 @@ export class PrismaKardexRepository {
         : {}),
     };
 
-    // Each source only returns enough rows to determine the requested global page.
+
     const [
       stockEntries,
       stockTransfers,
@@ -244,7 +244,7 @@ export class PrismaKardexRepository {
       saleCount,
       withdrawalCount,
     ] = await Promise.all([
-      // 1. StockEntry (purchases, adjustments, returns)
+
       includeStockEntries
         ? this.prisma.stockEntry.findMany({
             where: stockEntryWhere,
@@ -259,7 +259,7 @@ export class PrismaKardexRepository {
           })
         : Promise.resolve([]),
 
-      // 2. StockTransfer items (inter-branch transfers)
+
       includeTransfers
         ? this.prisma.stockTransferItem.findMany({
             where: transferWhere,
@@ -280,7 +280,7 @@ export class PrismaKardexRepository {
           })
         : Promise.resolve([]),
 
-      // 3. Sale items (stock decrements on completed sales)
+
       includeSales
         ? this.prisma.saleItem.findMany({
             where: saleWhere,
@@ -303,7 +303,7 @@ export class PrismaKardexRepository {
           })
         : Promise.resolve([]),
 
-      // 4. Withdrawals (product withdrawals)
+
       includeWithdrawals
         ? this.prisma.withdrawal.findMany({
             where: withdrawalWhere,
@@ -329,10 +329,10 @@ export class PrismaKardexRepository {
         : 0,
     ]);
 
-    // Normalize all sources into KardexMovement[]
+
     const allMovements: KardexMovement[] = [];
 
-    // StockEntry movements
+
     for (const entry of stockEntries) {
       const { type, source } = classifyMovement(entry.reason, entry.quantity);
       if (filters.type && type !== filters.type) continue;
@@ -361,7 +361,7 @@ export class PrismaKardexRepository {
       });
     }
 
-    // StockTransfer movements
+
     for (const item of stockTransfers) {
       const transfer = item.transfer;
       const isOutgoing = Boolean(filters.branchId && transfer.fromBranchId === filters.branchId);
@@ -402,7 +402,7 @@ export class PrismaKardexRepository {
       });
     }
 
-    // Sale item movements (stock exits)
+
     for (const item of saleItems) {
       if (filters.type && filters.type !== "salida") continue;
       if (filters.source && filters.source !== "venta") continue;
@@ -436,7 +436,7 @@ export class PrismaKardexRepository {
       });
     }
 
-    // Withdrawal movements (stock exits)
+
     for (const withdrawal of withdrawals) {
       if (filters.type && filters.type !== "salida") continue;
       if (filters.source && filters.source !== "retiro") continue;
@@ -470,7 +470,7 @@ export class PrismaKardexRepository {
     )
     allMovements.push(...includedAdditionalMovements)
 
-    // Sort by date descending
+
     allMovements.sort((a, b) => {
       const dateA = new Date(a.date).getTime();
       const dateB = new Date(b.date).getTime();
@@ -590,7 +590,7 @@ export class PrismaKardexRepository {
   async getProductSummaries(
     filters: Omit<KardexFilters, "type" | "source" | "page" | "limit">,
   ): Promise<KardexProductSummary[]> {
-    // Get current stock from ProductBranchInventory
+
     const where: Record<string, unknown> = {
       status: "active",
       productCatalog: { active: true },
@@ -610,7 +610,7 @@ export class PrismaKardexRepository {
       },
     });
 
-    // Aggregate by product+branch
+
     const summaryMap = new Map<string, KardexProductSummary>();
 
     for (const entry of entries) {
@@ -689,7 +689,7 @@ export class PrismaKardexRepository {
       }
     }
 
-    // Sort by deficit descending (most urgent first)
+
     alerts.sort((a, b) => b.deficit - a.deficit);
 
     return alerts;

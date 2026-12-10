@@ -1,13 +1,13 @@
-/** Tracks a client's outstanding balance. */
+
 
 export interface ClientCredit {
   creditLimit: number
   creditBalance: number
 }
 
-/**
- * Calculate the outstanding balance after a sale on credit.
- */
+
+
+
 export function applySaleToCredit(
   credit: ClientCredit,
   saleAmount: number
@@ -19,9 +19,9 @@ export function applySaleToCredit(
   return updatedBalance
 }
 
-/**
- * Calculate the outstanding balance after a payment.
- */
+
+
+
 export function applyPaymentToCredit(
   credit: ClientCredit,
   paymentAmount: number

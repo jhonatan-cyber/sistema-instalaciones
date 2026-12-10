@@ -39,7 +39,7 @@ interface CategoriesContentProps {
 }
 
 export function CategoriesContent({
-  
+
   paginatedCategories,
   isLoading,
   emptyMessage,
@@ -62,13 +62,13 @@ export function CategoriesContent({
   onAddSubcategory,
   onEditSubcategory,
   onDeleteSubcategory,
-  
-  
-  
+
+
+
 }: CategoriesContentProps) {
   return (
     <>
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <CategoriesStats
           total={stats.total}

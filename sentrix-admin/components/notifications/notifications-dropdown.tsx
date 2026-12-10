@@ -20,7 +20,7 @@ import {
   markAllNotificationsAsRead,
   deleteNotification,
   type Notification,
-  
+
 } from "@/modules/notifications/interface/api/client"
 import { useRealtimeNotifications } from "@/lib/use-realtime-notifications"
 import { useAuth } from "@/lib/auth-context"
@@ -76,7 +76,7 @@ export function NotificationsDropdown({ onNotificationRead }: NotificationsDropd
   const [isLoading, setIsLoading] = useState(true)
   const [isOpen, setIsOpen] = useState(false)
 
-  // Combine loaded notifications with real-time notifications
+
   useEffect(() => {
     if (realtimeNotifications.length === 0) return
 
@@ -109,14 +109,14 @@ export function NotificationsDropdown({ onNotificationRead }: NotificationsDropd
     })
   }, [realtimeNotifications, incrementBadge, router])
 
-  // Suscribirse a push notifications al montar el componente
+
   useEffect(() => {
     const initNotifications = async () => {
-      // Solo inicializar si hay usuario autenticado
+
       if (!user) return
 
       try {
-        // Solo verificar permisos, no suscribirse automáticamente
+
         if (Notification.permission === 'granted' && 'serviceWorker' in navigator) {
           await navigator.serviceWorker.ready
         }
@@ -129,7 +129,7 @@ export function NotificationsDropdown({ onNotificationRead }: NotificationsDropd
   }, [user])
 
   const loadNotifications = async () => {
-    // No cargar si no hay usuario autenticado
+
     if (!user) {
       setIsLoading(false)
       return
@@ -139,14 +139,14 @@ export function NotificationsDropdown({ onNotificationRead }: NotificationsDropd
       const data = await fetchNotifications()
       setNotifications(data.notifications)
       setUnreadCount(data.unreadCount)
-      // Sincronizar badge con el conteo de notificaciones
+
       if (data.unreadCount > 0) {
         setBadge(data.unreadCount)
       } else {
         clearBadge()
       }
     } catch  {
-      // Silenciar el error, ya está manejado en fetchNotifications
+
       setNotifications([])
       setUnreadCount(0)
       clearBadge()
@@ -171,7 +171,7 @@ export function NotificationsDropdown({ onNotificationRead }: NotificationsDropd
         const updated = Math.max(0, prev - 1)
         return updated
       })
-      // Side effects FUERA del updater
+
       decrementBadge()
       onNotificationRead?.()
     }
@@ -186,7 +186,7 @@ export function NotificationsDropdown({ onNotificationRead }: NotificationsDropd
     await markAllNotificationsAsRead()
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
     setUnreadCount(0)
-    // Limpiar badge cuando se marcan todas como leídas
+
     clearBadge()
   }
 
@@ -196,13 +196,13 @@ export function NotificationsDropdown({ onNotificationRead }: NotificationsDropd
     const notification = notifications.find((n) => n.id === id)
     setNotifications((prev) => prev.filter((n) => n.id !== id))
     if (notification && !notification.read) {
-      // Side effects FUERA del updater
+
       setUnreadCount((prev) => Math.max(0, prev - 1))
       decrementBadge()
     }
   }
 
-  // No mostrar el componente si no hay usuario autenticado
+
   if (!user) {
     return null
   }

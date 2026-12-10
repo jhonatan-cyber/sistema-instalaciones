@@ -39,29 +39,29 @@ export function CommissionsContent({
   commissions,
   paginatedCommissions,
   loading,
-  
+
   searchTerm,
   typeFilter,
   statusFilter,
   itemsPerPage,
   currentPage,
   totalPages,
-  
+
   onSearchChange,
   onTypeFilterChange,
   onStatusFilterChange,
   onItemsPerPageChange,
   onPageChange,
-  
-  
-  
-  
-  
-  
+
+
+
+
+
+
 }: CommissionsContentProps) {
   return (
     <>
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <CommissionsStats
           commissions={commissions}
@@ -79,7 +79,7 @@ export function CommissionsContent({
         setItemsPerPage={onItemsPerPageChange}
       />
 
-      {/* Vista de escritorio */}
+
       <div className="hidden md:block">
         <CommissionsTable
           commissions={paginatedCommissions}
@@ -88,7 +88,7 @@ export function CommissionsContent({
         />
       </div>
 
-      {/* Vista móvil */}
+
       <div className="md:hidden">
         <CommissionsMobileView
           commissions={paginatedCommissions}

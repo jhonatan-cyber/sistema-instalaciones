@@ -65,8 +65,8 @@ export class PrismaSalesQueryRepository implements SalesQueryRepository {
       branchName: sale.branch?.name || null,
       items: sale.items.map((item) => ({
         productId: item.productId,
-        // El nombre congelado se impone sobre el producto porque la UI lee
-        // `item.product.name`.
+
+
         product: withFrozenProductName(
           resolveTransactionProduct(item.product, item.productCatalog),
           item.productName,
@@ -132,8 +132,8 @@ export class PrismaSalesQueryRepository implements SalesQueryRepository {
       if (method === "mixto") {
         whereClause.paymentMethod = "mixto";
       } else {
-        // Para métodos no mixtos, incluir ventas mixtas SOLO si realmente contienen ese método en payments JSON
-        // Usamos string_contains sobre el JSON serializado para verificar sin raw SQL
+
+
         whereClause.OR = [
           { paymentMethod: method },
           {
@@ -142,7 +142,7 @@ export class PrismaSalesQueryRepository implements SalesQueryRepository {
               string_contains: `"method":"${method}"`,
             } as unknown as Prisma.JsonFilter,
           },
-          // Fallback para mixto con mayúsculas o formato legacy
+
           {
             paymentMethod: "mixto",
             payments: {
@@ -160,7 +160,7 @@ export class PrismaSalesQueryRepository implements SalesQueryRepository {
 
     const normalizedSearch = filters.search?.trim();
     if (normalizedSearch) {
-      // Preservar filtros ya en OR (paymentMethod mixto) intersectando con AND
+
       const searchOr: Prisma.SaleWhereInput[] = [
         { id: { contains: normalizedSearch } },
         { clientName: { contains: normalizedSearch, mode: "insensitive" } },
@@ -189,7 +189,7 @@ export class PrismaSalesQueryRepository implements SalesQueryRepository {
   }
 
   async list(filters: ListSalesFilters) {
-    // Si se solicitan page/limit, delegar a la implementación paginada (Fase 9)
+
     if (filters.page != null || filters.limit != null) {
       return this.listPaginated(filters);
     }
@@ -237,8 +237,8 @@ export class PrismaSalesQueryRepository implements SalesQueryRepository {
       branchName: sale.branch?.name || null,
       items: sale.items.map((item) => ({
         productId: item.productId,
-        // El nombre congelado se impone sobre el producto porque la UI lee
-        // `item.product.name`.
+
+
         product: withFrozenProductName(
           resolveTransactionProduct(item.product, item.productCatalog),
           item.productName,
@@ -288,7 +288,7 @@ function resolveSaleDateRange(
   filters: ListSalesFilters,
 ): Prisma.DateTimeFilter | undefined {
   if (filters.date) {
-    // Filtro por día específico usando zona horaria Bolivia
+
     const { gte, lte } = boliviaDateRange(filters.date, filters.date);
     return { gte, lte };
   }
@@ -298,8 +298,8 @@ function resolveSaleDateRange(
     return undefined;
   }
 
-  
-  
+
+
 
   switch (dateFilter) {
     case "today":

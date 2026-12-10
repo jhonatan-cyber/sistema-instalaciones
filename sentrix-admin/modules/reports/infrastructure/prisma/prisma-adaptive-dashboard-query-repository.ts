@@ -26,7 +26,7 @@ export class PrismaAdaptiveDashboardQueryRepository
     const lastDayOfMonth = new Date(Date.UTC(y, m, 0)).getUTCDate()
     const monthEnd = endOfDayBolivia(`${y}-${String(m).padStart(2, '0')}-${String(lastDayOfMonth).padStart(2, '0')}`)
 
-    // Previous month boundaries for comparison
+
     const prevMonth = m === 1 ? 12 : m - 1
     const prevYear = m === 1 ? y - 1 : y
     const prevMonthStart = startOfDayBolivia(`${prevYear}-${String(prevMonth).padStart(2, '0')}-01`)
@@ -374,12 +374,12 @@ export class PrismaAdaptiveDashboardQueryRepository
               cashWhere.userId = input.userId
             }
 
-            // Contar cajas abiertas
+
             const openBoxes = await this.prisma.cashRecord.count({
               where: { ...cashWhere, status: "open" },
             })
 
-            // Obtener IDs de cajas abiertas de hoy
+
             const todayOpenRecords = await this.prisma.cashRecord.findMany({
               where: {
                 ...cashWhere,
@@ -390,7 +390,7 @@ export class PrismaAdaptiveDashboardQueryRepository
             })
             const todayOpenIds = todayOpenRecords.map((r) => r.id)
 
-            // Usar CashMovement como fuente de verdad para ingresos y egresos
+
             const movementWhere: {
               cashRecordId?: { in: string[] }
               status: string
@@ -402,7 +402,7 @@ export class PrismaAdaptiveDashboardQueryRepository
             if (todayOpenIds.length > 0) {
               movementWhere.cashRecordId = { in: todayOpenIds }
             } else {
-              // Sin cajas abiertas hoy, force empty result
+
               movementWhere.cashRecordId = { in: [] }
             }
 

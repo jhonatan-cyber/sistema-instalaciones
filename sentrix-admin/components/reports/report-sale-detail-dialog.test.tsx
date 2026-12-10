@@ -56,8 +56,8 @@ const splitSale: ReportSaleRow = {
   profit: 23,
 };
 
-// El diálogo renderiza la vista en pantalla y la vista de impresión, así que
-// muchos textos aparecen más de una vez: usamos getAllByText.
+
+
 function expectText(text: string | RegExp) {
   expect(screen.getAllByText(text).length).toBeGreaterThan(0);
 }
@@ -114,7 +114,7 @@ describe("ReportSaleDetailDialog", () => {
   it("muestra el desglose de pagos divididos en el método de pago", () => {
     renderDialog();
     expectText("Mixto");
-    // El desglose está en un span dentro del método de pago
+
     expectText(/Efectivo Bs 25/);
     expectText(/QR Bs 15/);
   });
@@ -174,7 +174,7 @@ describe("ReportSaleDetailDialog", () => {
       onNavigate,
     });
 
-    // Primera venta de la sucursal: Anterior deshabilitado, Siguiente habilitado
+
     expect(screen.getByRole("button", { name: "← Anterior" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Siguiente →" })).toBeEnabled();
     expectText(/1 de 2/);

@@ -47,7 +47,7 @@ export function InventoryDialogs({
   detailDialogOpen,
   onDetailDialogOpenChange,
   detailProduct,
-  
+
   deleteDialogOpen,
   onDeleteDialogOpenChange,
   onDeleteConfirm,
@@ -174,8 +174,8 @@ export function InventoryDialogs({
                       {(() => {
                         const eligibleBranches = branches.filter(branch => {
                           const bp = productToToggle?.branchProducts?.find(p => p.branchId === branch.id);
-                          // Si no hay registro en la sucursal, es elegible (se creará con el estado deseado)
-                          // Si hay registro, solo es elegible si el estado actual es diferente al deseado
+
+
                           return !bp || bp.active !== nextActive;
                         });
 

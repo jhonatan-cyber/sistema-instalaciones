@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 export function ReportSkeleton() {
   return (
     <div className="space-y-6">
-      {/* Filtros Skeleton */}
+
       <Card>
         <CardHeader>
           <Skeleton className="h-6 w-48" />
@@ -22,7 +22,7 @@ export function ReportSkeleton() {
         </CardContent>
       </Card>
 
-      {/* KPIs Skeleton */}
+
       <div className="grid gap-4 md:grid-cols-4">
         {[...Array(4)].map((_, i) => (
           <Card key={i}>
@@ -38,7 +38,7 @@ export function ReportSkeleton() {
         ))}
       </div>
 
-      {/* Gráficos Skeleton */}
+
       <div className="grid gap-4 md:grid-cols-2">
         {[...Array(2)].map((_, i) => (
           <Card key={i}>

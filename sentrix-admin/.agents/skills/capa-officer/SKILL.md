@@ -360,16 +360,16 @@ Monthly CAPA status report includes:
 ### CAPA Tracker
 
 ```bash
-# Generate CAPA status report
+
 python scripts/capa_tracker.py --capas capas.json
 
-# Interactive mode for manual entry
+
 python scripts/capa_tracker.py --interactive
 
-# JSON output for integration
+
 python scripts/capa_tracker.py --capas capas.json --output json
 
-# Generate sample data file
+
 python scripts/capa_tracker.py --sample > sample_capas.json
 ```
 

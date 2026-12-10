@@ -4,7 +4,7 @@ CAPA effectiveness assessment procedures, verification methods, and closure crit
 
 ---
 
-## Table of Contents
+
 
 - [Verification Planning](#verification-planning)
 - [Verification Methods](#verification-methods)

@@ -1,13 +1,13 @@
-/**
- * SalesDomainService - Pure domain logic for sales operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 import type { CreateSaleItemInput } from "../create-sale"
 
-/**
- * Validates sale items and returns any validation errors
- */
+
+
+
 export function validateSaleItems(
   items: CreateSaleItemInput[] | null | undefined,
 ): { valid: boolean; errors: string[] } {
@@ -36,9 +36,9 @@ export function validateSaleItems(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Calculate sale subtotal from items
- */
+
+
+
 export function calculateSaleSubtotal(
   items: Array<{ quantity?: number | string | null; price?: number | string | null }>,
 ): number {
@@ -49,9 +49,9 @@ export function calculateSaleSubtotal(
   }, 0)
 }
 
-/**
- * Calculate sale total including tax and discount
- */
+
+
+
 export function calculateSaleTotal(input: {
   subtotal: number
   tax?: number | null
@@ -63,9 +63,9 @@ export function calculateSaleTotal(input: {
   return subtotal + tax - discount
 }
 
-/**
- * Determine initial installation status based on sale parameters
- */
+
+
+
 export function resolveInitialInstallationStatus(input: {
   installerId?: string | null
   installationCost?: number | null
@@ -81,9 +81,9 @@ export function resolveInitialInstallationStatus(input: {
   return "sin_instalacion"
 }
 
-/**
- * Check if a sale requires installation
- */
+
+
+
 export function saleRequiresInstallation(input: {
   installerId?: string | null
   installationCost?: number | null
@@ -94,9 +94,9 @@ export function saleRequiresInstallation(input: {
   )
 }
 
-/**
- * Calculate refund impact on sale metadata
- */
+
+
+
 export function calculateRefundImpact(
   currentTotal: number,
   refundAmount: number,
@@ -109,9 +109,9 @@ export function calculateRefundImpact(
   }
 }
 
-/**
- * Check if sale can be refunded based on payment method and time
- */
+
+
+
 export function canRefundSale(input: {
   paymentMethod?: string | null
   saleDate?: Date | string | null
@@ -119,12 +119,12 @@ export function canRefundSale(input: {
 }): { canRefund: boolean; reason?: string } {
   const normalizedMethod = (input.paymentMethod ?? "").toLowerCase().trim()
 
-  // Cash refunds are always allowed
+
   if (normalizedMethod === "efectivo") {
     return { canRefund: true }
   }
 
-  // Non-cash refunds depend on configuration
+
   if (!input.allowNonCashRefunds) {
     return {
       canRefund: false,

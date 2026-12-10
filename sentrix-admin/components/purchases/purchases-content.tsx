@@ -39,10 +39,10 @@ interface PurchasesContentProps {
 }
 
 export function PurchasesContent({
-  
+
   paginatedPurchases,
   isLoading,
-  
+
   search,
   statusFilter,
   dateFilter,
@@ -67,7 +67,7 @@ export function PurchasesContent({
 }: PurchasesContentProps) {
   return (
     <>
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <PurchasesStats
           total={stats.total}

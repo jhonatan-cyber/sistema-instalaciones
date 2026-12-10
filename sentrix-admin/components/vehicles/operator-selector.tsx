@@ -5,7 +5,7 @@ import { Control } from "react-hook-form";
 import { VehicleInput } from "@/modules/vehicles/application/validations/vehicle";
 import { User as UserIcon, Search, CheckCircle2, XCircle, AlertTriangle, Users } from "lucide-react";
 import {
-  
+
   FormField,
   FormItem,
   FormLabel,
@@ -113,7 +113,7 @@ export function OperatorSelector({ control, users }: OperatorSelectorProps) {
               </p>
             </div>
 
-            {/* Search + Bulk Actions */}
+
             <div className="space-y-2 mb-3">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -180,7 +180,7 @@ export function OperatorSelector({ control, users }: OperatorSelectorProps) {
               </div>
             ) : (
               <div className="p-3 space-y-2">
-                  {/* Sección: Encargados actuales */}
+
                   {currentAssigned.length > 0 && (
                     <>
                       <SectionHeader
@@ -207,7 +207,7 @@ export function OperatorSelector({ control, users }: OperatorSelectorProps) {
                     </>
                   )}
 
-                  {/* Sección: Disponibles */}
+
                   {available.length > 0 && (
                     <>
                       {currentAssigned.length > 0 && <Separator className="my-2" />}
@@ -234,7 +234,7 @@ export function OperatorSelector({ control, users }: OperatorSelectorProps) {
                     </>
                   )}
 
-                  {/* Sección: Asignados a otros vehículos */}
+
                   {assignedToOthers.length > 0 && (
                     <>
                       {(currentAssigned.length > 0 || available.length > 0) && (
@@ -286,7 +286,7 @@ export function OperatorSelector({ control, users }: OperatorSelectorProps) {
   );
 }
 
-/* ── UserCard interno ── */
+
 
 interface UserCardProps {
   user: UserWithAssignment["user"];

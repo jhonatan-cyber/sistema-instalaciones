@@ -12,12 +12,12 @@ interface RefreshIndicatorProps {
   className?: string;
 }
 
-/**
- * Botón "Actualizar" + indicador de última actualización, compartido por el
- * dashboard completo y la vista adaptativa. Mientras `isRefreshing` el botón
- * queda deshabilitado con spinner y el texto "Actualizando..."; el indicador
- * "Última actualización: HH:MM" solo aparece si `lastUpdated` es un Date.
- */
+
+
+
+
+
+
 export function RefreshIndicator({
   isRefreshing,
   onRefresh,

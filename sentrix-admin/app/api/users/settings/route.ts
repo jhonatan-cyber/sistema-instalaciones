@@ -8,9 +8,9 @@ import {
   type UserSettingsUpdate,
 } from "@/modules/users/interface/api/users"
 
-// Schema para validación de configuraciones
+
 const settingsSchema = z.object({
-  // Apariencia
+
   appearance: z.object({
     theme: z.enum(["light", "dark", "system"]).optional(),
     fontSize: z.enum(["small", "medium", "large", "extra-large"]).optional(),
@@ -21,7 +21,7 @@ const settingsSchema = z.object({
     layoutDensity: z.enum(["compact", "comfortable", "spacious"]).optional(),
   }).optional(),
 
-  // Notificaciones
+
   notifications: z.object({
     desktopEnabled: z.boolean().optional(),
     desktopSound: z.boolean().optional(),
@@ -44,7 +44,7 @@ const settingsSchema = z.object({
     }).optional(),
   }).optional(),
 
-  // Idioma y Región
+
   languageRegion: z.object({
     language: z.string().optional(),
     dateFormat: z.string().optional(),
@@ -58,7 +58,7 @@ const settingsSchema = z.object({
     showFlags: z.boolean().optional(),
   }).optional(),
 
-  // Privacidad y Seguridad
+
   privacy: z.object({
     twoFactorEnabled: z.boolean().optional(),
     sessionTimeout: z.number().min(5).max(480).optional(),
@@ -77,7 +77,7 @@ const settingsSchema = z.object({
   }).optional(),
 })
 
-// GET - Obtener configuraciones del usuario
+
 export async function GET(request: NextRequest) {
   try {
     const session = await auth(request)
@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// PATCH - Actualizar configuraciones del usuario
+
 export async function PATCH(request: NextRequest) {
   try {
     const session = await auth(request)
@@ -114,7 +114,7 @@ export async function PATCH(request: NextRequest) {
 
     const body = await request.json()
 
-    // Validar datos de entrada
+
     const validatedData = settingsSchema.parse(body)
 
     const settings = await updateUserSettingsWithPrisma(userId, validatedData as UserSettingsUpdate)
@@ -142,7 +142,7 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
-// DELETE - Restablecer configuraciones a valores por defecto
+
 export async function DELETE(request: NextRequest) {
   try {
     const session = await auth(request)

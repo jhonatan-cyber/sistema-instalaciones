@@ -60,7 +60,7 @@ export async function PUT(
     const { id } = await params
     await requireResourceBranchAccess(permissionCheck, "sale", id);
     const body = await request.json()
-    // Ignorar sellerUserId manipulado desde el formulario (Fase 3)
+
     const {  ...sanitizedBody } = body as Record<string, unknown>
     const sale = await fullUpdateSaleWithPrisma(prisma, {
       ...sanitizedBody,
@@ -102,7 +102,7 @@ export async function PATCH(
     const { id } = await params
     await requireResourceBranchAccess(permissionCheck, "sale", id);
     const body = await request.json()
-    // Fase 8: auditoría — registrar quién anuló y motivo
+
     const auditBody = {
       ...body,
       cancelledByUserId: permissionCheck.userId,

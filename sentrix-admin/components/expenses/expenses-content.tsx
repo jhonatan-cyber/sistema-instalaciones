@@ -37,10 +37,10 @@ interface ExpensesContentProps {
 }
 
 export function ExpensesContent({
-  
+
   paginatedExpenses,
   isLoading,
-  
+
   search,
   categoryFilter,
   dateFilter,
@@ -63,7 +63,7 @@ export function ExpensesContent({
 }: ExpensesContentProps) {
   return (
     <>
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <ExpensesStats
           totalExpenses={stats.total}
@@ -85,7 +85,7 @@ export function ExpensesContent({
         categories={categories}
       />
 
-      {/* Vista de escritorio */}
+
       <div className="hidden md:block">
         <ExpensesTable
           expenses={paginatedExpenses}
@@ -97,7 +97,7 @@ export function ExpensesContent({
         />
       </div>
 
-      {/* Vista móvil */}
+
       <div className="md:hidden">
         <ExpensesMobileView
           expenses={paginatedExpenses}

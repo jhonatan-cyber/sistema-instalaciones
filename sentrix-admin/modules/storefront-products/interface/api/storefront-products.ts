@@ -1,7 +1,7 @@
-/**
- * Storefront Products API Interface
- * Thin adapter layer exposing use cases to API routes
- */
+
+
+
+
 
 import type {
   ListStorefrontProductsResponse,
@@ -34,15 +34,15 @@ import {
 } from "../../domain/errors"
 import { PrismaSubcategoryQuery } from "../../infrastructure/prisma/prisma-subcategory-query"
 
-/* ============================================================================
- * Application-layer port implementations
- * ============================================================================ */
+
+
+
 
 const subcategoryQuery = new PrismaSubcategoryQuery()
 
-/* ============================================================================
- * Use Case Instances (singleton)
- * ============================================================================ */
+
+
+
 
 const listProductsRepository = new PrismaListStorefrontProductsRepository()
 const getProductRepository = new PrismaGetStorefrontProductRepository()
@@ -56,9 +56,9 @@ const listOnSaleUseCase = new ListOnSaleProductsUseCase(listOnSaleRepository)
 const listBrandsUseCase = new ListStorefrontBrandsUseCase(listBrandsRepository)
 const listCategoriesUseCase = new ListStorefrontCategoriesUseCase(listCategoriesRepository)
 
-/* ============================================================================
- * API Functions
- * ============================================================================ */
+
+
+
 
 export async function listStorefrontProducts(
   params: ListStorefrontProductsParams,
@@ -86,9 +86,9 @@ export async function listStorefrontCategories(): Promise<ListStorefrontCategori
   return listCategoriesUseCase.execute()
 }
 
-/* ============================================================================
- * Error Handling Helpers
- * ============================================================================ */
+
+
+
 
 export function handleStorefrontProductError(error: unknown): { error: string; status: number } {
   if (isStorefrontProductError(error)) {

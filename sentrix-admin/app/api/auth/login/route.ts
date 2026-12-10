@@ -146,7 +146,7 @@ async function registerFailureDistributed(key: string, limit: number, now: numbe
       blockedUntil,
     })
   } catch {
-    // Best effort only; in-memory limiter still active
+
   }
 }
 
@@ -154,7 +154,7 @@ async function resetBucketDistributed(key: string): Promise<void> {
   try {
     await deleteRateLimitRecord(key)
   } catch {
-    // Best effort only
+
   }
 }
 

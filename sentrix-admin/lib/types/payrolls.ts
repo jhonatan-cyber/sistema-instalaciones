@@ -7,34 +7,34 @@ export interface Payroll {
   periodStart: Date | string;
   periodEnd: Date | string;
 
-  // Salario base
+
   baseSalary: number;
 
-  // Cálculos por asistencia
+
   hoursWorked: number;
   hourlyRate: number;
   overtimeHours: number;
   overtimeRate: number;
 
-  // Comisiones
+
   salesCommissions: number;
   installCommissions: number;
 
-  // Bonos y deducciones
+
   bonuses: number;
   deductions: number;
 
-  // Totales
+
   grossPay: number;
   netPay: number;
 
-  // Metadata
+
   type: string;
   status: string;
   description?: string | null;
   notes?: string | null;
 
-  // Información de pago
+
   paymentDate?: Date | string | null;
   paymentMethod?: string | null;
   paymentBankName?: string | null;

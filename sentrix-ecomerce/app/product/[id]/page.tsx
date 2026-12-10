@@ -109,7 +109,7 @@ export default async function ProductDetailPage({
   let suggestedProducts = product.compatibleProducts?.slice(0, 6) ?? []
 
   if (!hasManagedCompatibility) {
-    // Keep the existing category/brand suggestions as a fallback until compatibility is curated.
+
     const { getProducts } = await import("@/lib/api")
     const [categoryLookup, brandLookup] = await Promise.all([
       product.categoryId
@@ -175,7 +175,7 @@ export default async function ProductDetailPage({
       <StoreHeader />
 
       <main className="container mx-auto overflow-x-hidden px-4 py-6 sm:py-10">
-        {/* Back nav */}
+
         <div className="mb-4 flex items-center justify-between gap-3">
           <Link
             href="/catalog"
@@ -192,10 +192,10 @@ export default async function ProductDetailPage({
           </Link>
         </div>
 
-        {/* Main grid â€” stacked on mobile, side by side on lg */}
+
         <div className="grid gap-6 overflow-x-hidden lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
 
-          {/* Gallery - sin contenedor card */}
+
           <div className="overflow-hidden">
             <ProductGallery
               name={product.name}
@@ -204,29 +204,29 @@ export default async function ProductDetailPage({
             />
           </div>
 
-          {/* Info column â€” gap on mobile */}
+
           <div data-tour="product-info" className="flex flex-col gap-4 pt-2 lg:pt-0">
 
-            {/* Main info card */}
+
             <div className="product-info-card w-full rounded-xl border border-border bg-card p-4 sm:p-6">
-              {/* Category + brand â€” solo categoría arriba */}
+
               <div className="flex items-center gap-2">
                 <span className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
                   {product.category || "Producto"}
                 </span>
               </div>
 
-              {/* Name */}
+
               <h1 className="mt-2 text-lg font-black leading-tight tracking-tight text-foreground sm:text-2xl md:text-3xl">
                 {product.name}
               </h1>
 
-              {/* Description */}
+
               {product.description && (
                 <ProductDescriptionText text={product.description} />
               )}
 
-              {/* Brand logo â€” debajo de la descripción, más grande */}
+
               {product.brandLogo ? (
                 <div className="mt-3 flex justify-end">
                   <div className="inline-flex items-center overflow-hidden rounded-lg border border-border/60 bg-white px-3 py-2">
@@ -276,7 +276,7 @@ export default async function ProductDetailPage({
                 </div>
               </div>
 
-              {/* Price */}
+
               <div className="mt-4 border-t border-border pt-4">
                 {product.onSale ? (
                   <>
@@ -317,7 +317,7 @@ export default async function ProductDetailPage({
                   </>
                 )}
 
-                {/* Stock indicator */}
+
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   {product.stock > 0 ? (
                     product.stock >= 10 ? (
@@ -340,12 +340,12 @@ export default async function ProductDetailPage({
                 </div>
               </div>
 
-              {/* Actions */}
+
               <ProductDetailActions product={product} />
               <ProductBranchStockTable product={product} />
             </div>
 
-            {/* Specs + support â€” side by side on sm, stacked on xs */}
+
             <div className="grid gap-4 sm:grid-cols-2">
               {hasSpecs && (
                 <div className="rounded-xl border border-border bg-card p-4">
@@ -419,7 +419,7 @@ export default async function ProductDetailPage({
           </div>
         </div>
 
-        {/* Suggested Products */}
+
         {suggestedProducts.length > 0 && (
           <div className="mt-6 sm:mt-16">
             <div className="mb-4 flex items-center justify-between sm:mb-6">
@@ -451,7 +451,7 @@ export default async function ProductDetailPage({
             </div>
           </div>
         )}
-        {/* Recently Viewed */}
+
         <div className="mt-6 sm:mt-16">
           <RecentlyViewed />
         </div>

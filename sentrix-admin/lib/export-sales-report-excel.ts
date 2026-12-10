@@ -71,7 +71,7 @@ export async function exportSalesReportExcel(data: SalesData, opts: ExportOption
   wb.creator = "Sistema Somme"
   wb.created = new Date()
 
-  // ── Hoja 1: Resumen ──────────────────────────────────────────────────────
+
   const summary = wb.addWorksheet("Resumen")
   summary.columns = [
     { header: "Métrica", key: "metric", width: 30 },
@@ -103,7 +103,7 @@ export async function exportSalesReportExcel(data: SalesData, opts: ExportOption
     summary.addRow({ metric: "Variación ventas", value: `${change >= 0 ? "+" : ""}${change.toFixed(1)}%` })
   }
 
-  // ── Hoja 2: Ventas Diarias ───────────────────────────────────────────────
+
   if (data.salesByDay.length > 0) {
     const daily = wb.addWorksheet("Ventas Diarias")
     daily.columns = [
@@ -116,7 +116,7 @@ export async function exportSalesReportExcel(data: SalesData, opts: ExportOption
     daily.addRow({ date: "TOTAL", orders: data.salesByDay.reduce((s, d) => s + d.orders, 0), total: data.salesByDay.reduce((s, d) => s + d.total, 0) })
   }
 
-  // ── Hoja 3: Top Productos ────────────────────────────────────────────────
+
   if (data.topProducts.length > 0) {
     const products = wb.addWorksheet("Top Productos")
     products.columns = [
@@ -140,7 +140,7 @@ export async function exportSalesReportExcel(data: SalesData, opts: ExportOption
     )
   }
 
-  // ── Hoja 4: Métodos de Pago ──────────────────────────────────────────────
+
   if (data.salesByPaymentMethod.length > 0) {
     const payments = wb.addWorksheet("Métodos de Pago")
     payments.columns = [
@@ -160,7 +160,7 @@ export async function exportSalesReportExcel(data: SalesData, opts: ExportOption
     )
   }
 
-  // ── Hoja 5: Ventas por Sucursal ──────────────────────────────────────────
+
   const branchData = data.salesByBranch.length > 0
     ? data.salesByBranch
     : [{ branch: opts.branchName, total: data.totalSales, count: data.totalOrders }]
@@ -184,7 +184,7 @@ export async function exportSalesReportExcel(data: SalesData, opts: ExportOption
     )
   }
 
-  // ── Hoja 6: Listado Completo ─────────────────────────────────────────────
+
   if (data.salesList.length > 0) {
     const list = wb.addWorksheet("Listado de Ventas")
     list.columns = [
@@ -225,7 +225,7 @@ export async function exportSalesReportExcel(data: SalesData, opts: ExportOption
     })
   }
 
-  // ── Descargar ────────────────────────────────────────────────────────────
+
   const buffer = await wb.xlsx.writeBuffer()
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

@@ -46,7 +46,7 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
     requests,
     includeItems = true,
     includeContactInfo = true,
-    
+
     filename = `solicitudes-cotizacion-${new Date().toISOString().split('T')[0]}`
   } = options
 
@@ -54,10 +54,10 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
   workbook.creator = 'Sistema Somme'
   workbook.created = new Date()
 
-  // Hoja principal de solicitudes
+
   const worksheet = workbook.addWorksheet('Solicitudes de Cotización')
 
-  // Configurar columnas principales
+
   const columns = [
     { header: 'Código', key: 'code', width: 15 },
     { header: 'Cliente', key: 'customerName', width: 25 },
@@ -81,7 +81,7 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
 
   worksheet.columns = columns
 
-  // Aplicar estilos a encabezados
+
   worksheet.getRow(1).font = { bold: true, size: 12 }
   worksheet.getRow(1).fill = {
     type: 'pattern',
@@ -90,7 +90,7 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
   }
   worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' }
 
-  // Agregar datos de solicitudes
+
   requests.forEach((request, index) => {
     const rowData: Record<string, string | number | boolean> = {
       code: request.code,
@@ -105,7 +105,7 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
       updatedAt: formatDateExcel(request.updatedAt),
       totalItems: request.items.length,
       totalAmount: request.items.reduce((sum, item) => sum + item.subtotal, 0),
-      processedBy: request.processedBy 
+      processedBy: request.processedBy
         ? `${request.processedBy.firstName} ${request.processedBy.lastName}`
         : 'Sin asignar',
       quotationId: request.quotationId || '',
@@ -117,10 +117,10 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
 
     worksheet.addRow(rowData)
 
-    // Aplicar formato a la fila
+
     const row = worksheet.getRow(index + 2)
-    
-    // Alternar colores de filas
+
+
     if (index % 2 === 0) {
       row.fill = {
         type: 'pattern',
@@ -129,12 +129,12 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
       }
     }
 
-    // Formato de moneda para monto total
+
     const amountCell = row.getCell('totalAmount')
     amountCell.numFmt = '"Bs. "#,##0.00'
     amountCell.alignment = { horizontal: 'right' }
 
-    // Formato de estado
+
     const statusCell = row.getCell('status')
     statusCell.fill = {
       type: 'pattern',
@@ -145,17 +145,17 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
     statusCell.alignment = { horizontal: 'center' }
   })
 
-  // Auto-ajustar columnas
+
   worksheet.columns.forEach((column) => {
     if (column.width) {
       column.width = Math.max(column.width, 10)
     }
   })
 
-  // Agregar hoja de items si se solicita
+
   if (includeItems && requests.length > 0) {
     const itemsWorksheet = workbook.addWorksheet('Items de Solicitudes')
-    
+
     const itemsColumns = [
       { header: 'Código Solicitud', key: 'requestCode', width: 15 },
       { header: 'Producto', key: 'productName', width: 30 },
@@ -167,8 +167,8 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
     ]
 
     itemsWorksheet.columns = itemsColumns
-    
-    // Estilos de encabezado
+
+
     itemsWorksheet.getRow(1).font = { bold: true, size: 12 }
     itemsWorksheet.getRow(1).fill = {
       type: 'pattern',
@@ -190,8 +190,8 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
         })
 
         const row = itemsWorksheet.getRow(itemRowIndex)
-        
-        // Formato de moneda
+
+
         const unitPriceCell = row.getCell('unitPrice')
         unitPriceCell.numFmt = '"Bs. "#,##0.00'
         unitPriceCell.alignment = { horizontal: 'right' }
@@ -205,11 +205,11 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
     })
   }
 
-  // Agregar hoja de resumen
+
   const summaryWorksheet = workbook.addWorksheet('Resumen')
-  
+
   const summaryData = generateSummary(requests)
-  
+
   summaryWorksheet.columns = [
     { header: 'Métrica', key: 'metric', width: 30 },
     { header: 'Valor', key: 'value', width: 20 },
@@ -225,7 +225,7 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
   Object.entries(summaryData).forEach(([key, value], index) => {
     summaryWorksheet.addRow({
       metric: key,
-      value: typeof value === 'number' && key.includes('Bs.') 
+      value: typeof value === 'number' && key.includes('Bs.')
         ? value.toLocaleString('es-BO', { style: 'currency', currency: 'BOB' })
         : value
     })
@@ -237,14 +237,14 @@ export async function exportQuoteRequestsToExcel(options: ExportOptions) {
     }
   })
 
-  // Generar el archivo
+
   const buffer = await workbook.xlsx.writeBuffer()
-  const blob = new Blob([buffer], { 
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   })
-  
+
   saveAs(blob, `${filename}.xlsx`)
-  
+
   return { success: true, filename: `${filename}.xlsx` }
 }
 
@@ -272,18 +272,18 @@ function getStatusLabel(status: string): string {
 
 function getStatusColor(status: string): string {
   switch (status) {
-    case 'new': return 'FF87CEEB' // Sky blue
-    case 'in_progress': return 'FFDDA0DD' // Plum
-    case 'reviewing': return 'FFDDA0DD' // Plum
-    case 'quoted': return 'FF90EE90' // Light green
-    case 'contacted': return 'FFDDA0DD' // Plum
-    case 'closed': return 'FF90EE90' // Light green
-    case 'rejected': return 'FFFFB6C1' // Light pink
-    default: return 'FFF0F0F0' // Light gray
+    case 'new': return 'FF87CEEB'
+    case 'in_progress': return 'FFDDA0DD'
+    case 'reviewing': return 'FFDDA0DD'
+    case 'quoted': return 'FF90EE90'
+    case 'contacted': return 'FFDDA0DD'
+    case 'closed': return 'FF90EE90'
+    case 'rejected': return 'FFFFB6C1'
+    default: return 'FFF0F0F0'
   }
 }
 
-// ponytail: local helper — different from shared formatDate (includes time, different locale)
+
 function formatDateExcel(dateString: string): string {
   return new Date(dateString).toLocaleString('es-BO', {
     year: 'numeric',
@@ -301,7 +301,7 @@ function generateSummary(requests: QuoteRequestRecord[]) {
     return acc
   }, {} as Record<string, number>)
 
-  const totalAmount = requests.reduce((sum, request) => 
+  const totalAmount = requests.reduce((sum, request) =>
     sum + request.items.reduce((itemSum, item) => itemSum + item.subtotal, 0), 0
   )
 

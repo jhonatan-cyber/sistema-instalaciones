@@ -23,10 +23,10 @@ import type {
   CreateInstallationRepository,
 } from "../../application/ports/installation-repository"
 
-/**
- * Notifica a los operadores de un vehículo cuando se les asigna una instalación.
- * Es fire-and-forget: si falla, no bloquea la creación de la instalación.
- */
+
+
+
+
 async function notifyVehicleOperators(
   installation: {
     id: string
@@ -74,27 +74,27 @@ async function notifyVehicleOperators(
     minute: "2-digit",
   })
 
-  // Construir línea de instaladores
+
   const nombresInstaladores =
     installers.length > 0
       ? installers.map((i) => `${i.installer.firstName} ${i.installer.lastName}`).join(", ")
       : "Sin instalador asignado"
 
-  // Construir línea de horario
+
   const horario =
     timeStart && timeEnd ? `${timeStart} - ${timeEnd}` : "Horario no especificado"
 
-  // Construir línea de tipo de servicio
+
   const tipoServicio =
     serviceType === "maintenance" ? "Mantenimiento" : "Instalación"
 
-  // Construir línea de turno
+
   const turno = shift ? ` | Turno: ${shift}` : ""
 
-  // Construir línea de dirección
+
   const direccion = clientAddress || "Sin dirección"
 
-  // Datos adicionales para la notificación
+
   const data = {
     installationId: id,
     vehicleId,
@@ -126,7 +126,7 @@ async function notifyVehicleOperators(
     data,
   }
 
-  // Enviar notificación a cada operador del vehículo
+
   const notificationResults = await Promise.allSettled(
     operadores.map((operador) =>
       createNotificationWithPrisma({
@@ -255,7 +255,7 @@ function transformInstallation(installation: {
   }
 }
 
-/** Convierte un string JSON o preserva un objeto existente al tipo Json esperado por Prisma. */
+
 function safeJson(value: string | null | undefined): Prisma.InputJsonValue {
   if (!value) return "{}"
   try {
@@ -386,7 +386,7 @@ export class PrismaUpdateInstallationRepository implements UpdateInstallationRep
     input: UpdateInstallationInput,
     userId: string,
   ): Promise<InstallationResponse> {
-    // Validate status transition against current state
+
     if (input.status !== undefined) {
       const current = await prisma.installation.findUnique({
         where: { id },
@@ -410,7 +410,7 @@ export class PrismaUpdateInstallationRepository implements UpdateInstallationRep
       input.status === "completada" ? (input.completedAt ? new Date(input.completedAt) : new Date()) : undefined
     const startedAt = input.status === "en-progreso" ? new Date() : undefined
 
-    // Merge usedProducts/warrantyPhotoYUrl into the existing detalles JSON payload
+
     let detallesJson: string | undefined
     if (input.usedProducts !== undefined || input.warrantyPhotoUrl !== undefined) {
       const current = await prisma.installation.findUnique({
@@ -475,7 +475,7 @@ export class PrismaUpdateInstallationRepository implements UpdateInstallationRep
         },
       })
 
-      // Update linked sale status
+
       if (updated.saleId && input.status !== undefined) {
         await tx.sale.update({
           where: { id: updated.saleId },
@@ -502,28 +502,28 @@ export class PrismaDeleteInstallationRepository implements DeleteInstallationRep
     if (!existing) return
 
     await prisma.$transaction(async (tx) => {
-      // 1. Eliminar asignaciones de instaladores
+
       await tx.installationInstaller.deleteMany({
         where: { installationId: id },
       })
 
-      // 2. Eliminar kits asignados a la instalación
+
       await tx.installationKitInstallation.deleteMany({
         where: { installationId: id },
       })
 
-      // 3. Desvincular movimientos de vehículo asociados (para no romper auditoría de stock)
+
       await tx.vehicleMovement.updateMany({
         where: { installationId: id },
         data: { installationId: null },
       })
 
-      // 4. Eliminar físicamente la instalación de la base de datos
+
       await tx.installation.delete({
         where: { id },
       })
 
-      // 5. Si la instalación estaba vinculada a una venta, resetear el estado de la venta
+
       if (existing.saleId) {
         await tx.sale.update({
           where: { id: existing.saleId },
@@ -559,7 +559,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
       return this.createWithExisting(existingById.id, input, userId)
     }
 
-    // Get sale if provided
+
     let sale = null
     if (input.saleId) {
       sale = await prisma.sale.findUnique({
@@ -567,7 +567,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
       })
     }
 
-    // Check for existing installation
+
     const existingInstallation = input.saleId
       ? await prisma.installation.findUnique({
           where: { saleId: input.saleId },
@@ -668,7 +668,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
         },
       })
 
-      // Update sale if linked
+
       if (created.saleId && sale) {
         await tx.sale.update({
           where: { id: created.saleId },
@@ -683,7 +683,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
       return created
     })
 
-    // ponytail: notifications outside tx — best-effort side effect
+
     await notifyVehicleOperators({
       id: installation.id,
       clientName: installation.clientName,
@@ -706,7 +706,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
       }>,
     })
 
-    // ponytail: reminder outside tx — best-effort side effect
+
     if (installation.vehicleId && installation.scheduledAt) {
       scheduleInstallationReminder(installation.id, installation.scheduledAt)
     }
@@ -745,7 +745,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
       extraChargesNote: input.extraChargesNote || null,
     }
 
-    // Handle vehicle connection
+
     if (input.vehicleId && input.vehicleId !== "none") {
       updateData.vehicle = { connect: { id: input.vehicleId } }
     } else {
@@ -793,7 +793,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
         },
       })
 
-      // Replace kits if provided on re-assignment
+
       if (input.kits?.length) {
         await tx.installationKitInstallation.deleteMany({ where: { installationId: id } })
         await tx.installationKitInstallation.createMany({
@@ -814,7 +814,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
       return updated
     })
 
-    // ponytail: notifications outside tx — best-effort side effect
+
     if (input.vehicleId && input.vehicleId !== "none") {
       await notifyVehicleOperators({
         id: installation.id,
@@ -838,7 +838,7 @@ export class PrismaCreateInstallationRepository implements CreateInstallationRep
         }>,
       })
 
-      // ponytail: reminder outside tx — best-effort side effect
+
       scheduleInstallationReminder(installation.id, installation.scheduledAt)
     }
 

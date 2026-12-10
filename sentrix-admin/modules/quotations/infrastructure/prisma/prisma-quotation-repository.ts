@@ -142,8 +142,8 @@ export class PrismaCreateQuotationRepository implements CreateQuotationRepositor
       ).map((p) => [p.id, p.catalogProductId ?? null]),
     );
 
-    // El nombre se congela en el servidor: renombrar el producto despues no
-    // debe reescribir la cotizacion.
+
+
     const frozenItemNames = await resolveQuotationItemNames(input.items);
 
     const quotation = await prisma.quotation.create({
@@ -219,7 +219,7 @@ export class PrismaUpdateQuotationRepository implements UpdateQuotationRepositor
       ).map((p) => [p.id, p.catalogProductId ?? null]),
     );
 
-    // Al editar, las lineas se recrean: vuelve a congelar el nombre vigente.
+
     const frozenItemNames = await resolveQuotationItemNames(input.items);
 
     const quotation = await prisma.quotation.update({

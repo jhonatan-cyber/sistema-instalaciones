@@ -82,7 +82,7 @@ export function useCheckoutOptions(
         setCheckoutQrImageUrl(configuredUrl)
       })
       .catch(() => {
-        // Keep null when there is no configured QR.
+
       })
 
     return () => {

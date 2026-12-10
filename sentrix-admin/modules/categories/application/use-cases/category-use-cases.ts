@@ -2,8 +2,8 @@ import {
   assertValidCreateCategoryInput,
   assertValidUpdateCategoryInput,
   assertValidToggleCategoryInput,
-  
-  
+
+
 } from "../../domain/category"
 import type {
   ListCategoryRepository,
@@ -21,9 +21,9 @@ import {
 } from "@/modules/categories/domain/services/CategoryDomainService"
 import { CategoryNotFoundError, CategoryHasProductsError } from "../../domain/category"
 
-// ============================================
-// LIST CATEGORIES USE CASE
-// ============================================
+
+
+
 
 export class ListCategoriesUseCase {
   constructor(private readonly repository: ListCategoryRepository) {}
@@ -38,9 +38,9 @@ export class ListCategoriesUseCase {
   }
 }
 
-// ============================================
-// GET CATEGORY USE CASE
-// ============================================
+
+
+
 
 export class GetCategoryUseCase {
   constructor(private readonly repository: GetCategoryRepository) {}
@@ -56,9 +56,9 @@ export class GetCategoryUseCase {
   }
 }
 
-// ============================================
-// CREATE CATEGORY USE CASE
-// ============================================
+
+
+
 
 export class CreateCategoryUseCase {
   constructor(private readonly repository: CreateCategoryRepository) {}
@@ -69,7 +69,7 @@ export class CreateCategoryUseCase {
     const sanitizedName = sanitizeCategoryName(input.name ?? "")
     const semanticKey = getCategorySemanticKey(sanitizedName)
 
-    // Check for duplicates
+
     if (input.parentId) {
       const similarSibling = await this.repository.findSimilarSibling(input.parentId, semanticKey)
 
@@ -101,15 +101,15 @@ export class CreateCategoryUseCase {
   }
 }
 
-// ============================================
-// UPDATE CATEGORY USE CASE
-// ============================================
+
+
+
 
 export class UpdateCategoryUseCase {
   constructor(private readonly repository: UpdateCategoryRepository) {}
 
   async execute(id: string, input: unknown): Promise<CategoryResponse> {
-    // First check if category exists
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new CategoryNotFoundError()
@@ -120,7 +120,7 @@ export class UpdateCategoryUseCase {
     const sanitizedName = sanitizeCategoryName(input.name ?? "")
     const semanticKey = getCategorySemanticKey(sanitizedName)
 
-    // Check for duplicates
+
     const similarSibling = await this.repository.findSimilarSibling(id, input.parentId ?? null, semanticKey)
 
     if (similarSibling) {
@@ -139,9 +139,9 @@ export class UpdateCategoryUseCase {
   }
 }
 
-// ============================================
-// DELETE CATEGORY USE CASE
-// ============================================
+
+
+
 
 export class DeleteCategoryUseCase {
   constructor(private readonly repository: DeleteCategoryRepository) {}
@@ -157,9 +157,9 @@ export class DeleteCategoryUseCase {
   }
 }
 
-// ============================================
-// TOGGLE CATEGORY USE CASE
-// ============================================
+
+
+
 
 export class ToggleCategoryUseCase {
   constructor(private readonly repository: ToggleCategoryRepository) {}

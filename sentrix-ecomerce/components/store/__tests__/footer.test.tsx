@@ -42,8 +42,8 @@ describe("StoreFooter", () => {
       expect(fetchMock).toHaveBeenCalled()
     })
     expect(fetchMock.mock.calls[0]![0]).toBe("/api/store/settings")
-    // El fetch sale por el transporte compartido (fetchStoreRemote): no-store
-    // default + headers ngrok/Accept, no un fetch hand-rolleado con cache inline.
+
+
     expect(fetchMock.mock.calls[0]![1]).toEqual(
       expect.objectContaining({
         cache: "no-store",

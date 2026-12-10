@@ -51,7 +51,7 @@ export function DashboardCharts({
     () => new Set(),
   );
 
-  // Formatear datos de ventas por día
+
   const formattedSalesByDay = salesByDay.map((item) => ({
     ...item,
     date: new Date(item.date).toLocaleDateString("es-CO", {
@@ -60,13 +60,13 @@ export function DashboardCharts({
     }),
   }));
 
-  // Formatear métodos de pago con labels legibles
+
   const formattedPaymentMethods = paymentMethods.map((item) => ({
     ...item,
     name: formatPaymentLabel(item.method),
   }));
 
-  // Total por método para la leyenda (monto y porcentaje)
+
   const totalPaymentAmount = formattedPaymentMethods.reduce(
     (sum, item) => sum + (item.total || 0),
     0,
@@ -82,7 +82,7 @@ export function DashboardCharts({
 
   return (
     <div className="hidden md:grid gap-3 sm:gap-4 md:grid-cols-2">
-      {/* Ventas por Día */}
+
       <Card className="hover:shadow-md transition-shadow">
         <CardHeader className="px-3 sm:px-6 pt-3 sm:pt-6 pb-2">
           <CardTitle className="text-sm sm:text-base">
@@ -120,7 +120,7 @@ export function DashboardCharts({
         </CardContent>
       </Card>
 
-      {/* Top Productos */}
+
       <Card className="hover:shadow-md transition-shadow">
         <CardHeader className="px-3 sm:px-6 pt-3 sm:pt-6 pb-2">
           <CardTitle className="text-sm sm:text-base">
@@ -154,7 +154,7 @@ export function DashboardCharts({
         </CardContent>
       </Card>
 
-      {/* Ventas por Categoría */}
+
       <Card className="hover:shadow-md transition-shadow">
         <CardHeader className="px-3 sm:px-6 pt-3 sm:pt-6 pb-2">
           <CardTitle className="text-sm sm:text-base">
@@ -202,7 +202,7 @@ export function DashboardCharts({
         </CardContent>
       </Card>
 
-      {/* Métodos de Pago */}
+
       <Card className="hover:shadow-md transition-shadow">
         <CardHeader className="px-3 sm:px-6 pt-3 sm:pt-6 pb-2">
           <CardTitle className="text-sm sm:text-base">
@@ -280,8 +280,8 @@ export function DashboardCharts({
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
-              {/* Leyenda de estados: la barra de un método oculto
-                                queda atenuada, sincronizada con su fila */}
+
+
               <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm bg-[#d1d5db]" />
@@ -290,7 +290,7 @@ export function DashboardCharts({
               </div>
             </div>
 
-            {/* Leyenda interactiva: click para ocultar/mostrar métodos en el BarChart */}
+
             <div className="space-y-1.5 lg:w-[44%]">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-muted-foreground">

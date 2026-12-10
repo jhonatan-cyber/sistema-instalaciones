@@ -98,7 +98,7 @@ export function ItemsSection() {
         {fields.map((field, index) => {
           const productId = form.watch(`items.${index}.productId`);
 
-          // Buscar la información del producto seleccionado
+
           let selectedBranchProduct: Product | null = null;
           const branchToFilter = selectedBranchId;
 
@@ -114,7 +114,7 @@ export function ItemsSection() {
 
           return (
             <div key={field.id} className="space-y-4 py-5 first:pt-0">
-              {/* Fila de Inputs */}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))_44px]">
                 <div className="space-y-2 sm:col-span-4">
                   <FormLabel className="text-sm font-medium">

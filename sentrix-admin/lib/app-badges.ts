@@ -1,41 +1,41 @@
 import { logger } from "@/lib/server/logger";
-/**
- * App Badges - Gestor de notificaciones en el icono de la app
- * 
- * Este módulo maneja los badges que aparecen en el icono de la app instalada (PWA)
- * Muestra el número de notificaciones sin leer directamente en el icono del escritorio/home
- * Compatible con: Chrome, Edge, Windows 11+, Samsung Internet, Android
- */
+
+
+
+
+
+
+
 
 const CONFIG = {
   BADGES_PREFIX: '🏷️',
   STORAGE_KEY: 'app-badge-count',
-  MAX_BADGE_NUMBER: 999, // Para no mostrar números muy grandes
+  MAX_BADGE_NUMBER: 999,
 } as const
 
 const badgesPrefix = `${CONFIG.BADGES_PREFIX} AppBadges`
 
-/**
- * Interfaz para el estado de los badges
- */
+
+
+
 export interface BadgeState {
   count: number
   isSupported: boolean
   isActive: boolean
 }
 
-/**
- * Sistema de gestión de badges de la app
- * Actualiza el icono de la app instalada con el número de notificaciones sin leer
- */
+
+
+
+
 class AppBadges {
   private static instance: AppBadges
   private badgeCount: number = 0
   private isSupported: boolean = false
 
-  /**
-   * Obtiene la instancia singleton de AppBadges
-   */
+
+
+
   static getInstance(): AppBadges {
     if (!AppBadges.instance) {
       AppBadges.instance = new AppBadges()
@@ -44,21 +44,21 @@ class AppBadges {
     return AppBadges.instance
   }
 
-  /**
-   * Inicializa el sistema de badges
-   */
+
+
+
   private initialize(): void {
     if (typeof window === 'undefined') return
 
-    // Verificar soporte de setAppBadge API
+
     this.isSupported = 'setAppBadge' in navigator && 'clearAppBadge' in navigator
 
     if (!this.isSupported) {
-    
+
       return
     }
 
-    // Restaurar el badge desde localStorage si existe
+
     const savedCount = localStorage.getItem(CONFIG.STORAGE_KEY)
     if (savedCount) {
       const count = parseInt(savedCount, 10)
@@ -68,20 +68,20 @@ class AppBadges {
       }
     }
 
-    // Limpiar badge cuando la ventana/tab se enfoca (el usuario vio las notificaciones)
+
     window.addEventListener('focus', () => this.onWindowFocus())
   }
 
-  /**
-   * Verifica si la API de badges está disponible
-   */
+
+
+
   static isSupported(): boolean {
     return typeof navigator !== 'undefined' && 'setAppBadge' in navigator
   }
 
-  /**
-   * Incrementa el contador de badges (nueva notificación)
-   */
+
+
+
   async incrementBadge(): Promise<void> {
     try {
       if (!this.isSupported) {
@@ -93,15 +93,15 @@ class AppBadges {
       await this.updateBadge()
       this.saveBadgeCount()
 
-     
+
     } catch (error) {
       logger.error(`${badgesPrefix} Error incrementando badge:`, error)
     }
   }
 
-  /**
-   * Establece el contador de badges a un valor específico
-   */
+
+
+
   async setBadgeCount(count: number): Promise<void> {
     try {
       if (!this.isSupported) {
@@ -118,15 +118,15 @@ class AppBadges {
       await this.updateBadge()
       this.saveBadgeCount()
 
-     
+
     } catch (error) {
       logger.error(`${badgesPrefix} Error estableciendo badge:`, error)
     }
   }
 
-  /**
-   * Decrementa el contador de badges
-   */
+
+
+
   async decrementBadge(): Promise<void> {
     try {
       if (!this.isSupported) {
@@ -138,15 +138,15 @@ class AppBadges {
       await this.updateBadge()
       this.saveBadgeCount()
 
-     
+
     } catch (error) {
       logger.error(`${badgesPrefix} Error decrementando badge:`, error)
     }
   }
 
-  /**
-   * Limpia el badge (lo oculta)
-   */
+
+
+
   async clearBadge(): Promise<void> {
     try {
       if (!this.isSupported) {
@@ -158,15 +158,15 @@ class AppBadges {
       await navigator.clearAppBadge()
       this.saveBadgeCount()
 
-    
+
     } catch (error) {
       logger.error(`${badgesPrefix} Error limpiando badge:`, error)
     }
   }
 
-  /**
-   * Obtiene el estado actual del badge
-   */
+
+
+
   getBadgeState(): BadgeState {
     return {
       count: this.badgeCount,
@@ -175,16 +175,16 @@ class AppBadges {
     }
   }
 
-  /**
-   * Obtiene el contador actual de badges
-   */
+
+
+
   getBadgeCount(): number {
     return this.badgeCount
   }
 
-  /**
-   * Actualiza el badge en la UI del sistema
-   */
+
+
+
   private async updateBadge(): Promise<void> {
     if (!this.isSupported) return
 
@@ -199,9 +199,9 @@ class AppBadges {
     }
   }
 
-  /**
-   * Guarda el contador de badges en localStorage
-   */
+
+
+
   private saveBadgeCount(): void {
     try {
       localStorage.setItem(CONFIG.STORAGE_KEY, this.badgeCount.toString())
@@ -210,32 +210,32 @@ class AppBadges {
     }
   }
 
-  /**
-   * Callback cuando la ventana recibe focus (usuario vio las notificaciones)
-   */
+
+
+
   private onWindowFocus(): void {
-    // Opcionalmente, limpiar el badge cuando el usuario enfoca la ventana
-    // Descomenta la línea siguiente si deseas este comportamiento
-    // this.clearBadge()
+
+
+
   }
 
-  /**
-   * Sincroniza el badge con el número de notificaciones sin leer
-   * Útil para cuando se marcan notificaciones como leídas
-   */
+
+
+
+
   async syncWithUnreadCount(unreadCount: number): Promise<void> {
     await this.setBadgeCount(unreadCount)
   }
 }
 
-/**
- * Hook/Export de la instancia
- */
+
+
+
 export const appBadges = AppBadges.getInstance()
 
-/**
- * Funciones de utilidad para usar directamente
- */
+
+
+
 export async function incrementAppBadge(): Promise<void> {
   return appBadges.incrementBadge()
 }
@@ -264,9 +264,9 @@ export function isBadgesSupported(): boolean {
   return AppBadges.isSupported()
 }
 
-/**
- * Hook de React para usar los badges
- */
+
+
+
 export function useAppBadges() {
   return {
     increment: incrementAppBadge,

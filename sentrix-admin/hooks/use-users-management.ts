@@ -53,7 +53,7 @@ export function useUsersManagement() {
   const filteredUsers = useMemo(() => {
     let filtered = users;
 
-    // Filter by search query
+
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter((user) =>
@@ -64,7 +64,7 @@ export function useUsersManagement() {
       );
     }
 
-    // Filter by status
+
     if (statusFilter !== "all") {
       filtered = filtered.filter((user) =>
         statusFilter === "active" ? user.status === "active" : user.status !== "active"
@@ -179,7 +179,7 @@ export function useUsersManagement() {
     : "No hay usuarios registrados";
 
   return {
-    // Data
+
     users,
     isLoading,
     searchQuery,
@@ -195,15 +195,15 @@ export function useUsersManagement() {
     userDetails,
     isLoadingDetails,
     payrollSettingsOpen,
-    
-    // Computed
+
+
     filteredUsers,
     paginatedUsers,
     totalPages,
     stats,
     emptyMessage,
-    
-    // Setters
+
+
     setSearchQuery,
     setStatusFilter,
     setItemsPerPage,
@@ -215,8 +215,8 @@ export function useUsersManagement() {
     setDetailsOpen,
     setUserDetails,
     setPayrollSettingsOpen,
-    
-    // Handlers
+
+
     handleNew,
     handleEdit,
     handleDelete,

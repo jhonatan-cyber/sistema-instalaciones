@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { exportFinancialReportPDF } from "./export-financial-report-pdf"
 
-// ── Mocks (same pattern as export-sales-report-pdf.test.ts) ─────────────────
+
 
 const docCalls: Array<{ method: string; args: unknown[] }> = []
 const autoTableCalls: Array<{ head: unknown; body: unknown; foot: unknown }> = []
@@ -46,7 +46,7 @@ vi.mock("jspdf-autotable", () => ({
   }),
 }))
 
-// ── Test data ───────────────────────────────────────────────────────────────
+
 
 const baseData = {
   totalIncome: 50000,
@@ -93,7 +93,7 @@ function textCalls() {
     .map((call) => String(call.args[0]).replace(/\u00A0/g, " "))
 }
 
-// ── Tests ───────────────────────────────────────────────────────────────────
+
 
 describe("exportFinancialReportPDF", () => {
   beforeEach(() => {
@@ -122,7 +122,7 @@ describe("exportFinancialReportPDF", () => {
     exportFinancialReportPDF(baseData, opts)
 
     const texts = textCalls()
-    // 50000/(50000+20000) = 71.4%, ratio = 50000/20000 = 2.50
+
     expect(texts.some((t) => t.includes("71.4%"))).toBe(true)
     expect(texts.some((t) => t.includes("2.50:1"))).toBe(true)
   })
@@ -139,7 +139,7 @@ describe("exportFinancialReportPDF", () => {
       row.map((cell) => String(cell).replace(/\u00A0/g, " ")),
     )
 
-    // Sueldos: 8000/20000 = 40%
+
     const sueldoRow = body.find((r) => String(r[0]).includes("Sueldos"))
     expect(sueldoRow).toBeDefined()
     expect(sueldoRow![2]).toBe("40.0%")
@@ -157,7 +157,7 @@ describe("exportFinancialReportPDF", () => {
       row.map((cell) => String(cell).replace(/\u00A0/g, " ")),
     )
 
-    // Efectivo: 30000/50000 = 60%
+
     const efectivoRow = body.find((r) => String(r[0]).includes("Efectivo"))
     expect(efectivoRow).toBeDefined()
     expect(efectivoRow![2]).toBe("60.0%")
@@ -181,11 +181,11 @@ describe("exportFinancialReportPDF", () => {
   it("adds a landscape page for daily cash flow", () => {
     exportFinancialReportPDF(baseData, opts)
 
-    // Should call addPage for landscape flow
+
     const addPageCalls = docCalls.filter((c) => c.method === "addPage")
     expect(addPageCalls.length).toBeGreaterThanOrEqual(1)
 
-    // The cash flow table should exist
+
     const flowTable = autoTableCalls.find(
       (t) => Array.isArray(t.body) && (t.body as string[][]).some((r) => r[0] === "2026-08-01"),
     )
@@ -217,7 +217,7 @@ describe("exportFinancialReportPDF", () => {
       row.map((cell) => String(cell).replace(/\u00A0/g, " ")),
     )
 
-    // (50000 - 40000) / 40000 = 25%
+
     const incomeRow = body.find((r) => String(r[0]).includes("Ingreso"))
     expect(incomeRow).toBeDefined()
     expect(incomeRow![3]).toContain("25.0%")
@@ -251,7 +251,7 @@ describe("exportFinancialReportPDF", () => {
 
     exportFinancialReportPDF(noExpenseData, opts)
 
-    // Should not throw; ratio is N/A when expenses = 0
+
     const texts = textCalls()
     expect(texts.some((t) => t.includes("N/A"))).toBe(true)
   })
@@ -279,7 +279,7 @@ describe("exportFinancialReportPDF", () => {
 
     exportFinancialReportPDF(noBranchData, opts)
 
-    // The table with "Sucursal" header should not exist
+
     const branchTable = autoTableCalls.find(
       (t) => Array.isArray(t.head) && (t.head[0] as string[])[0]?.includes("Sucursal"),
     )

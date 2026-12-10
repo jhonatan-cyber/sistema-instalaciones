@@ -10,14 +10,14 @@ interface TableSkeletonProps {
 export function TableSkeleton({ rows = 10, columns = 5 }: TableSkeletonProps) {
   return (
     <div className="space-y-3">
-      {/* Header skeleton */}
+
       <div className="flex gap-4 p-4 border-b">
         {[...Array(columns)].map((_, i) => (
           <Skeleton key={`header-${i}`} className="h-4 w-24" />
         ))}
       </div>
-      
-      {/* Row skeletons */}
+
+
       {[...Array(rows)].map((_, rowIndex) => (
         <div key={`row-${rowIndex}`} className="flex gap-4 p-4 border-b">
           {[...Array(columns)].map((_, colIndex) => (

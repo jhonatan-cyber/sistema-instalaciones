@@ -70,7 +70,7 @@ describe("CashRecordDetailsDialog", () => {
     mockDetails.purchases = []
     mockDetails.updateCashRecordDate = vi.fn().mockResolvedValue({ date: "2026-08-02" })
     mockDetails.downloadReport = vi.fn().mockResolvedValue(new Blob())
-    // jsdom no implementa createObjectURL
+
     URL.createObjectURL = vi.fn(() => "blob:fake")
     URL.revokeObjectURL = vi.fn()
   })
@@ -100,27 +100,27 @@ describe("CashRecordDetailsDialog", () => {
     expect(screen.getByText("CAJA-001")).toBeInTheDocument()
     expect(screen.getByText("Sucursal Centro")).toBeInTheDocument()
 
-    // Ventas completadas: solo s1=40 (s2=10 está cancelada). Totales calculados desde salesData.
-    expect(screen.getAllByText("Bs 40").length).toBeGreaterThanOrEqual(1) // Ventas completadas = 40
-    // Saldo neto: 100 + 40 - (20 gasto + 15 compra + 10 cancelada + 10 devolución) = 85
+
+    expect(screen.getAllByText("Bs 40").length).toBeGreaterThanOrEqual(1)
+
     expect(screen.getAllByText("Bs 110").length).toBeGreaterThanOrEqual(1)
 
-    // Ventas en la tabla
+
     expect(screen.getByText("Ana Gómez")).toBeInTheDocument()
     expect(screen.getByText("Luis Pérez")).toBeInTheDocument()
     expect(screen.getByText("Completada")).toBeInTheDocument()
     expect(screen.getByText("Cancelada")).toBeInTheDocument()
 
-    // Egresos: gasto y compra
+
     expect(screen.getByText("Luz")).toBeInTheDocument()
     expect(screen.getByText("Proveedor A")).toBeInTheDocument()
 
-    // Devolución
+
     expect(screen.getByText("Cliente Dev")).toBeInTheDocument()
   })
 
   it("muestra el estado vacío de egresos y ventas", async () => {
-    // cashExpenses = 0 y sin ingresos/gastos/compras para que se muestren los estados vacíos
+
     renderDialog(true, {
       ...record,
       cashExpenses: 0,

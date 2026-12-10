@@ -1,9 +1,9 @@
 import type { Product } from "@/lib/types"
 
-/**
- * Product search can return either a grouped catalog row or a flat branch row.
- * Normalize both shapes so the sales form always works with the assigned branch.
- */
+
+
+
+
 export function getProductForBranch(
   product: Product,
   branchId?: string | null,

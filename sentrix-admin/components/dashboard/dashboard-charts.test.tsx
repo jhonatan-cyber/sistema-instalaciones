@@ -41,7 +41,7 @@ vi.mock("@/components/reports/lazy-charts", () => ({
     if (typeof content !== "function") {
       return <div data-testid="chart-tooltip" />;
     }
-    // Solo el tooltip de métodos pasa content: se invoca con un payload real
+
     return (
       <div data-testid="chart-tooltip">
         {content({
@@ -92,27 +92,27 @@ describe("DashboardCharts", () => {
       />,
     );
 
-    // Ambos métodos en el BarChart y en la leyenda
+
     expect(screen.getAllByText("Efectivo").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("QR").length).toBeGreaterThanOrEqual(2);
 
-    // Ocultar QR desde la leyenda: la barra queda atenuada (gris) en el
-    // BarChart, sincronizada con la fila tachada, y aparece "Mostrar todos"
+
+
     await user.click(screen.getAllByRole("button", { name: /QR/ })[0]);
     expect(screen.getByText("Mostrar todos")).toBeInTheDocument();
     const cells = screen.getAllByTestId("chart-cell");
     expect(cells.some((el) => el.dataset.fill === "#d1d5db")).toBe(true);
-    // Efectivo conserva su color (#10b981)
+
     expect(cells.some((el) => el.dataset.fill === "#10b981")).toBe(true);
-    // El label QR sigue en el eje X del BarChart (barra atenuada) + leyenda
+
     expect(screen.getAllByText("QR").length).toBeGreaterThanOrEqual(2);
-    // El dot de la leyenda de QR también pasa a gris (coherente con la barra)
+
     const qrDot = screen
       .getAllByRole("button", { name: /QR/ })[0]
       .querySelector("[data-color]");
     expect(qrDot?.getAttribute("data-color")).toBe("#d1d5db");
 
-    // Re-mostrar con "Mostrar todos": la barra recupera su color
+
     await user.click(screen.getByRole("button", { name: "Mostrar todos" }));
     expect(screen.getAllByText("QR").length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText("Mostrar todos")).not.toBeInTheDocument();
@@ -144,18 +144,18 @@ describe("DashboardCharts", () => {
       />,
     );
 
-    // Sin ocultos: el tooltip no muestra la línea "Oculto"
+
     expect(screen.queryByText(/Oculto:/)).not.toBeInTheDocument();
-    // Muestra total y % del método del tooltip (8000/12500 = 64%;
-    // también aparece en la leyenda → getAllByText)
+
+
     expect(screen.getAllByText(/64.0%/).length).toBeGreaterThan(0);
 
-    // Ocultar QR (4500/12500 = 36% del total)
+
     await user.click(screen.getAllByRole("button", { name: /QR/ })[0]);
     expect(screen.getByText(/Oculto:/)).toBeInTheDocument();
     expect(screen.getByText(/36.0% del total/)).toBeInTheDocument();
 
-    // Re-mostrar todos → desaparece la línea Oculto
+
     await user.click(screen.getByRole("button", { name: "Mostrar todos" }));
     expect(screen.queryByText(/Oculto:/)).not.toBeInTheDocument();
   });
@@ -183,7 +183,7 @@ describe("DashboardCharts", () => {
 
   it("maps payment method labels and keeps unknown as-is", () => {
     render(<DashboardCharts {...baseData} />);
-    // El label aparece en el eje X del BarChart y en la leyenda personalizada
+
     expect(screen.getAllByText("Efectivo").length).toBeGreaterThan(0);
     expect(screen.getAllByText("QR").length).toBeGreaterThan(0);
     expect(screen.getAllByText("otro").length).toBeGreaterThan(0);
@@ -201,7 +201,7 @@ describe("DashboardCharts", () => {
         ]}
       />,
     );
-    // Total = 12500 → efectivo 64%, qr 36%
+
     expect(screen.getByText("Bs 8.000")).toBeInTheDocument();
     expect(screen.getByText("64.0%")).toBeInTheDocument();
     expect(screen.getByText("Bs 4.500")).toBeInTheDocument();

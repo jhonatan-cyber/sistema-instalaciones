@@ -147,12 +147,12 @@ export class PrismaUpdateSaleRepository implements PartialUpdateSaleRepository {
       data: cashUpdate,
     })
 
-    // La venta cancelada deja de aportar ingresos al ledger:
-    // - Si sus movimientos IN viven en esta misma caja abierta, se revierten
-    //   y la caja no llega nunca a consolidar ese ingreso.
-    // - Si la venta era de una caja ya cerrada, aquí no hay ingreso que
-    //   revertir: esta cancelación es un egreso NUEVO de hoy, así que se postea
-    //   como movimiento OUT en la caja abierta actual.
+
+
+
+
+
+
     const belongsToOpenRecord = existingSale.cashRecordId === openCashRecord.id
 
     if (belongsToOpenRecord) {

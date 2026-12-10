@@ -27,8 +27,8 @@ import {
   Trash2,
   Eye,
   ScrollText,
-  
-  
+
+
   MoreHorizontal,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/format-utils"
@@ -231,7 +231,7 @@ export function ProductsTable({
                                     : "border-slate-300/40 bg-slate-500/5 text-slate-500 dark:text-slate-400"
                               } text-[10px]`}
                             >
-                              {/* Lado Izquierdo: Estado/Activación */}
+
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <button
@@ -243,8 +243,8 @@ export function ProductsTable({
                                                                             }
                                                                         }}
                                                                         className={`flex items-center px-2.5 py-1 transition-colors ${
-                                                                            canToggleStatus 
-                                                                                ? "cursor-pointer hover:bg-black/5 active:bg-black/10" 
+                                                                            canToggleStatus
+                                                                                ? "cursor-pointer hover:bg-black/5 active:bg-black/10"
                                                                                 : "cursor-default"
                                                                         } ${!branchProduct.active ? "line-through decoration-red-400/50" : ""}`}
                                                                         disabled={!canToggleStatus}
@@ -282,7 +282,7 @@ export function ProductsTable({
                                 </TooltipContent>
                               </Tooltip>
 
-                              {/* Separador */}
+
                               <div
                                 className={`h-4 w-[1px] ${
                                   !branchProduct.active
@@ -291,7 +291,7 @@ export function ProductsTable({
                                 }`}
                               />
 
-                              {/* Lado Derecho: Stock/Ingreso */}
+
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <button
@@ -303,8 +303,8 @@ export function ProductsTable({
                                                                             }
                                                                         }}
                                                                         className={`flex items-center px-2 py-1 transition-all ${
-                                                                            onStockEntry 
-                                                                                ? "cursor-pointer hover:bg-black/5 active:bg-black/10" 
+                                                                            onStockEntry
+                                                                                ? "cursor-pointer hover:bg-black/5 active:bg-black/10"
                                                                                 : "cursor-default"
                                                                         }`}
                                                                         disabled={!onStockEntry}

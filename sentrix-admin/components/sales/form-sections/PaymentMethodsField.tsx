@@ -52,8 +52,8 @@ export function PaymentMethodsField({
       setCashTendered((current) => Math.max(current, round2(total)));
   }, [isCashOnly, total]);
 
-  // Si no hay ningún método asignado (p. ej. al abrir el formulario o al
-  // cambiar el total), dejar efectivo con el total por defecto.
+
+
   useEffect(() => {
     const active = payments.filter((payment) => Number(payment.amount) > 0);
 
@@ -125,7 +125,7 @@ export function PaymentMethodsField({
       }
       onChange([...active, { method, amount: available }]);
     } else if (!checked && isActive) {
-      // No permitir quedar sin métodos: si es el único activo, se mantiene
+
       if (active.length <= 1) {
         return;
       }

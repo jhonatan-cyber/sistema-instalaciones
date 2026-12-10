@@ -1,10 +1,10 @@
-/**
- * scripts/decrement-stock.ts
- * Resta 1 unidad de stock a los productos especificados de la sucursal Panamericana
- * y registra el movimiento en StockEntry.
- *
- * Uso: DATABASE_URL="..." npx tsx scripts/decrement-stock.ts
- */
+
+
+
+
+
+
+
 
 import { PrismaClient } from "@prisma/client";
 
@@ -22,7 +22,7 @@ const prisma = new PrismaClient({
 async function main() {
   console.log("🔌 Conectando a la base de datos remota...");
 
-  // 1. Buscar la sucursal "Panamericana"
+
   const branch = await prisma.branch.findFirst({
     where: {
       name: {
@@ -34,7 +34,7 @@ async function main() {
 
   if (!branch) {
     console.error("❌ No se encontró la sucursal 'Panamericana'");
-    // Listar sucursales disponibles
+
     const branches = await prisma.branch.findMany({
       select: {
         id: true,
@@ -49,14 +49,14 @@ async function main() {
 
   console.log(`✅ Sucursal encontrada: ${branch.name} (id: ${branch.id})`);
 
-  // 2. Buscar los productos por nombre en esa sucursal
+
   const productNames = ["Control Remoto 433,92 MHz", "Router Wr3n N300"];
   const products = await prisma.product.findMany({
     where: {
       branchId: branch.id,
       OR: productNames.map((name) => ({
         name: {
-          contains: name.split(" ")[0], // Buscar por primera palabra para mayor flexibilidad
+          contains: name.split(" ")[0],
           mode: "insensitive",
         },
       })),
@@ -66,7 +66,7 @@ async function main() {
     },
   });
 
-  // Filtrar solo los productos que coinciden con los nombres buscados
+
   const matchedProducts = products.filter((p) =>
     productNames.some((name) => p.name.toLowerCase().includes(name.toLowerCase().replace(",", "")))
   );
@@ -84,7 +84,7 @@ async function main() {
     console.log(`  - ${p.name} (id: ${p.id}, stock actual: ${p.stock})`);
   });
 
-  // 3. Obtener un usuario válido para registrar el movimiento
+
   const user = await prisma.user.findFirst({
     select: {
       id: true,
@@ -101,7 +101,7 @@ async function main() {
 
   console.log(`\n👤 Usuario para registrar movimiento: ${user.firstName} ${user.lastName} (id: ${user.id})`);
 
-  // 4. Restar 1 unidad de stock a cada producto y registrar StockEntry
+
   const delta = -1;
   const results: Array<{ productName: string; stockBefore: number; stockAfter: number; entryId: string }> = [];
 
@@ -117,12 +117,12 @@ async function main() {
 
     try {
       const result = await prisma.$transaction(async (tx) => {
-        // Actualizar stock del producto
+
         const updatedProduct = await tx.product.update({
           where: {
             id: product.id,
             stock: {
-              gte: -delta, // Asegurar que hay stock suficiente
+              gte: -delta,
             },
           },
           data: {
@@ -132,7 +132,7 @@ async function main() {
           },
         });
 
-        // Crear StockEntry para registrar el movimiento
+
         const entry = await tx.stockEntry.create({
           data: {
             productId: product.id,
@@ -149,7 +149,7 @@ async function main() {
           },
         });
 
-        // Sincronizar con ProductBranchInventory si existe
+
         if (product.catalogProductId) {
           const inventory = await tx.productBranchInventory.findFirst({
             where: {
@@ -190,7 +190,7 @@ async function main() {
     }
   }
 
-  // 5. Resumen
+
   console.log("\n" + "=".repeat(60));
   console.log("📊 RESUMEN DE OPERACIÓN");
   console.log("=".repeat(60));

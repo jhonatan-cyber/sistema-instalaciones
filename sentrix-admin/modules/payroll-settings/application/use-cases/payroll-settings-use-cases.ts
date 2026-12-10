@@ -8,10 +8,10 @@ import {
   PayrollSettingsValidationError,
   PayrollSettingsNotFoundError,
   PayrollSettingsAlreadyExistsError,
-  
-  
-  
-  
+
+
+
+
 } from "../../domain/payroll-settings"
 import type {
   GetPayrollSettingsRepository,
@@ -51,13 +51,13 @@ export class CreatePayrollSettingsUseCase {
     }
     const data = input as PayrollSettingsInput
 
-    // Verify user exists via getByUserId which should throw UserNotFoundError
+
     const existingSettings = await this.getByUserId.getByUserId(data.userId)
     if (existingSettings) {
       throw new PayrollSettingsAlreadyExistsError()
     }
 
-    // Apply defaults
+
     const finalInput = applyDefaultsToInput(data)
     return this.repository.create(finalInput)
   }
@@ -88,8 +88,8 @@ export class UpdatePayrollSettingsUseCase {
       )
     }
 
-    // Verify user exists by trying to get settings
-    // If not found, we'll create with defaults in the repository
+
+
     const data = input as PayrollSettingsUpdateInput
     return this.repository.update(userId, data)
   }

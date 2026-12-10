@@ -1,7 +1,7 @@
-/**
- * Get Storefront Product Use Case
- * Application layer use case for fetching a single storefront product
- */
+
+
+
+
 
 import type {
   GetStorefrontProductRepository,
@@ -13,9 +13,9 @@ import { StorefrontProductNotFoundError } from "../../domain/errors"
 import { getStorefrontBaseUrl } from "./storefront-base-url"
 import type { StorefrontCatalogProductSource } from "../../infrastructure/prisma/storefront-product-query-builders"
 
-/* ============================================================================
- * Get Storefront Product Use Case
- * ============================================================================ */
+
+
+
 
 export class GetStorefrontProductUseCase {
   constructor(private readonly repository: GetStorefrontProductRepository) {}

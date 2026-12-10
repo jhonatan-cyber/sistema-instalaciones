@@ -50,12 +50,12 @@ export function useAssignProduct({ vehicleId, assignment, onSuccess, onClose }: 
   });
   const sourceBranchId = useWatch({ control: form.control, name: "sourceBranchId" });
 
-  // Fetch available products from WAREHOUSE only
+
   async function fetchProducts() {
     try {
       setIsLoadingProducts(true);
 
-      // 1. Obtener el depósito central
+
       const branches = await apiFetchJson<Array<{ id: string; name: string; type: string | null; active: boolean }>>("/api/branches?type=warehouse");
       const warehouse = Array.isArray(branches) ? branches[0] : null;
 
@@ -65,13 +65,13 @@ export function useAssignProduct({ vehicleId, assignment, onSuccess, onClose }: 
         return;
       }
 
-      // 2. Traer SOLO los productos del depósito
+
       const response = await apiFetchJson<{ data: Product[] }>(
         `/api/products?branchId=${warehouse.id}&limit=1000`
       );
       const warehouseProducts = response.data || [];
-      // Permitir seleccionar también productos ya asignados:
-      // cuando exista en el vehículo, el backend suma stock.
+
+
       setProducts(warehouseProducts);
 
       const allBranches = await apiFetchJson<Array<{ id: string; name: string; type: string | null; active: boolean }>>("/api/branches");
@@ -96,7 +96,7 @@ export function useAssignProduct({ vehicleId, assignment, onSuccess, onClose }: 
     }
   }
 
-  // Reset form when assignment changes
+
   useEffect(() => {
     if (assignment) {
       form.reset({
@@ -145,7 +145,7 @@ export function useAssignProduct({ vehicleId, assignment, onSuccess, onClose }: 
     loadSourceStock();
   }, [assignment, sourceBranchId]);
 
-  // Submit handler
+
   async function onSubmit(data: AssignInput) {
     try {
       if (assignment && (sourceStock ?? 0) <= 0) {
@@ -158,7 +158,7 @@ export function useAssignProduct({ vehicleId, assignment, onSuccess, onClose }: 
       const url = "/api/products-vehicles";
       const savedProducts: VehicleProduct[] = [];
 
-      // Process each product
+
       for (const productData of data.products) {
         const saved = await apiFetchJson<VehicleProduct>(url, {
           method: "POST",
@@ -198,12 +198,12 @@ export function useAssignProduct({ vehicleId, assignment, onSuccess, onClose }: 
     }
   }
 
-  // Add new product
+
   function handleAddProduct() {
     append({ productId: "", stock: 0 });
   }
 
-  // Remove product
+
   function handleRemoveProduct(index: number) {
     if (fields.length > 1) {
       remove(index);
@@ -212,11 +212,11 @@ export function useAssignProduct({ vehicleId, assignment, onSuccess, onClose }: 
     }
   }
 
-  // Get available products for each select (excluding already selected ones)
+
   function getAvailableProducts(currentIndex: number) {
     const selectedProductIds = form.watch("products").map(p => p.productId).filter(Boolean);
     const currentProductId = form.watch(`products.${currentIndex}.productId`);
-    return products.filter(p => 
+    return products.filter(p =>
       !selectedProductIds.includes(p.id) || p.id === currentProductId
     );
   }

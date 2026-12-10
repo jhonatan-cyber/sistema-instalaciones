@@ -170,7 +170,7 @@ export function useBranchesManagement() {
     : "No hay sucursales registradas";
 
   return {
-    // Data
+
     branches,
     isLoading,
     search,
@@ -184,15 +184,15 @@ export function useBranchesManagement() {
     branchToToggle,
     nextActive,
     isToggling,
-    
-    // Computed
+
+
     filteredBranches,
     paginatedBranches,
     totalPages,
     stats,
     emptyMessage,
-    
-    // Actions
+
+
     setSearch,
     setItemsPerPage,
     setCurrentPage,
@@ -204,8 +204,8 @@ export function useBranchesManagement() {
     setBranchToToggle,
     setNextActive,
     setIsToggling,
-    
-    // Handlers
+
+
     handleNew,
     handleEdit,
     handleDelete,

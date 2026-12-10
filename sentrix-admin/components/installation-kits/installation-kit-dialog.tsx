@@ -29,8 +29,8 @@ import {
 } from "@/components/ui/popover";
 import {
   Command,
-  
-  
+
+
   CommandInput,
   CommandItem,
   CommandList,
@@ -39,15 +39,15 @@ import {
   Plus,
   X,
   Package,
-  
-  
-  
-  
-  
+
+
+
+
+
   Search,
   Check,
   ChevronsUpDown,
-  
+
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -75,12 +75,12 @@ export function InstallationKitDialog({
   kit,
   onSuccess,
 }: InstallationKitDialogProps) {
-  // Estado para productos y búsqueda
+
   const [productSearch, setProductSearch] = useState("");
   const debouncedSearch = useDebounce(productSearch, 500);
   const [popoverOpen, setPopoverOpen] = useState<Record<number, boolean>>({});
 
-  // Función de normalización
+
   const normalizeComponents = (
     comps: unknown[],
   ): { name: string; quantity: number; productId?: string }[] => {
@@ -104,7 +104,7 @@ export function InstallationKitDialog({
   >(normalizeComponents(kit?.components || []));
   const [features, setFeatures] = useState<string[]>(kit?.features || []);
 
-  // Fetch de productos (usando branchId: "all" para mayor claridad en el hook)
+
   const { data: productsData, isLoading: isLoadingProducts } = useProducts({
     search: debouncedSearch,
     limit: 50,
@@ -139,7 +139,7 @@ export function InstallationKitDialog({
   } = form;
   const watchedValues = watch();
 
-  // Calcular estadísticas
+
   const stats = {
     totalComponents: components.filter((c) => c.name.trim() !== "").length,
     totalFeatures: features.filter((f) => f.trim() !== "").length,
@@ -176,7 +176,7 @@ export function InstallationKitDialog({
     const newComponents = [...components];
     const currentItem = newComponents[index];
 
-    // Asegurar que el ítem base sea un objeto antes de actualizar
+
     const baseItem =
       typeof currentItem === "string"
         ? { name: currentItem, quantity: 1 }
@@ -184,7 +184,7 @@ export function InstallationKitDialog({
 
     newComponents[index] = { ...baseItem, ...updates };
 
-    // Si se actualizó el nombre manualmente, limpiar el productId si no viene en el update
+
     if (updates.name && updates.productId === undefined) {
       newComponents[index].productId = undefined;
     }
@@ -205,7 +205,7 @@ export function InstallationKitDialog({
     });
   };
 
-  
+
 
   const updateFeature = (index: number, value: string) => {
     const newFeatures = [...features];
@@ -229,7 +229,7 @@ export function InstallationKitDialog({
     try {
       const filteredData: InstallationKitInput = {
         ...data,
-        status: "active", // Forzar activo
+        status: "active",
         components: data.components.filter((c) => c.name.trim() !== ""),
         features: data.features?.filter((f) => f.trim() !== "") || [],
       };
@@ -319,7 +319,7 @@ if (kit?.id) {
       formId="installation-kit-form"
     >
       <div className="flex flex-col xl:flex-row gap-6">
-        {/* Formulario */}
+
         <div className="w-full xl:w-3/5 overflow-y-auto pb-10">
           <Form {...form}>
             <form
@@ -327,7 +327,7 @@ if (kit?.id) {
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-6"
             >
-              {/* Información Básica */}
+
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField
@@ -415,7 +415,7 @@ if (kit?.id) {
                 </div>
               </div>
 
-              {/* Componentes */}
+
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-sm font-semibold">Componentes del Kit</h3>
@@ -427,7 +427,7 @@ if (kit?.id) {
                       key={index}
                       className="flex gap-3 items-end bg-muted/30 p-3 rounded-lg border group relative"
                     >
-                      {/* Producto */}
+
                       <div className="flex-1 min-w-0">
                         <Popover
                           open={popoverOpen[index]}
@@ -517,7 +517,7 @@ if (kit?.id) {
                         </Popover>
                       </div>
 
-                      {/* Cantidad */}
+
                       <div className="w-20">
                         <Input
                           type="number"
@@ -532,7 +532,7 @@ if (kit?.id) {
                         />
                       </div>
 
-                      {/* Eliminar */}
+
                       <Button
                         type="button"
                         variant="ghost"
@@ -546,7 +546,7 @@ if (kit?.id) {
                     </div>
                   ))}
 
-                  {/* Botón agregar */}
+
                   <Button
                     type="button"
                     variant="outline"
@@ -559,7 +559,7 @@ if (kit?.id) {
                 </div>
               </div>
 
-              {/* Características adicionales */}
+
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold">Beneficios Extra</h3>
                 <div className="space-y-2">
@@ -587,10 +587,10 @@ if (kit?.id) {
           </Form>
         </div>
 
-        {/* Previsualización - 40% */}
+
         <div className="w-full xl:w-2/5 xl:pl-0 xl:border-l border-border">
           <div className="sticky top-0 space-y-4">
-            {/* Mini preview del kit */}
+
             <div className="bg-muted/30 rounded-xl p-4">
               <h4 className="text-sm font-semibold mb-3">Vista Previa</h4>
               <div className="space-y-2 text-sm">
@@ -633,7 +633,7 @@ if (kit?.id) {
               </div>
             )}
 
-            {/* Beneficios */}
+
             {features.filter(f => f.trim()).length > 0 && (
               <div className="bg-muted/30 rounded-xl p-4">
                 <h4 className="text-xs font-semibold mb-2">Beneficios</h4>
@@ -648,7 +648,7 @@ if (kit?.id) {
               </div>
             )}
 
-            {/* Instalación incluida */}
+
             {watchedValues.installationIncluded && (
               <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-xl p-3 text-xs text-green-800 dark:text-green-200">
                 + Instalación profesional incluida

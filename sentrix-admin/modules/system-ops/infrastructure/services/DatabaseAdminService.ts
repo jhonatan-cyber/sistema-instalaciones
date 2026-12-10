@@ -1,7 +1,7 @@
-/**
- * DatabaseAdminService - PostgreSQL backup and restore via pg_dump/pg_restore
- * Migrated from lib/database-admin.ts
- */
+
+
+
+
 import { spawn, spawnSync } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import fs from "node:fs"
@@ -281,7 +281,7 @@ export function assertRestoreConfirmation(confirmationText: string) {
 }
 
 export async function createDatabaseBackup(): Promise<BackupResult> {
-  // Crear la carpeta db/ si no existe
+
   const dbDir = path.join(process.cwd(), "db")
   await fs.promises.mkdir(dbDir, { recursive: true })
 
@@ -289,7 +289,7 @@ export async function createDatabaseBackup(): Promise<BackupResult> {
   const fileName = `somme-backup-${timestamp}.dump`
   const filePath = path.join(dbDir, fileName)
 
-  // Intentar usar pg_dump si está disponible
+
   const command = resolveCommand("pg_dump")
   const env = buildPostgresEnv()
 

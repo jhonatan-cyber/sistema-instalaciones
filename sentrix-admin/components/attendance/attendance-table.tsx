@@ -32,7 +32,7 @@ interface AttendanceTableProps {
   canViewDetails: boolean;
   canToggleStatus: boolean;
   canQuickCheckOut: boolean;
-  showTimeColumns?: boolean; // Nueva prop para mostrar/ocultar columnas de hora
+  showTimeColumns?: boolean;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -55,16 +55,16 @@ export function AttendanceTable({
   attendances,
   isLoading,
   emptyMessage = "No se encontraron registros de asistencia",
-  
-  
+
+
   onView,
   onQuickCheckOut,
-  
-  
+
+
   canViewDetails,
-  
+
   canQuickCheckOut,
-  showTimeColumns = true, // Por defecto mostrar las columnas de hora
+  showTimeColumns = true,
 }: AttendanceTableProps) {
   return (
     <div className="rounded-lg border bg-card shadow-sm hidden md:block">

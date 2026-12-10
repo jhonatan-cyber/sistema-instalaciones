@@ -44,7 +44,7 @@ export function QuotationSummarySection({
 }: QuotationSummarySectionProps) {
   return (
     <>
-{/* Resumen y Vigencia */}
+
 <div className="space-y-4">
   <div className="flex items-center gap-2 pb-2 border-b">
     <ClipboardList className="h-4 w-4 text-muted-foreground" />

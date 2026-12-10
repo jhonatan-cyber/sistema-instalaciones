@@ -3,21 +3,21 @@ import { logger } from "@/lib/server/logger";
 import { NextRequest, NextResponse } from "next/server"
 import {
   getPayrollSettingsWithPrisma,
-  
+
   updatePayrollSettingsWithPrisma,
 } from "@/modules/payroll-settings/interface/api/payroll-settings"
 import {
-  
-  
+
+
   isPayrollSettingsNotFoundError,
-  
+
   isUserNotFoundError,
-  
+
 } from "@/modules/payroll-settings/domain/payroll-settings"
-/**
- * GET /api/payroll-settings/[userId]
- * Obtener configuración de planilla de un usuario
- */
+
+
+
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ userId: string }> | { userId: string } },
@@ -46,10 +46,10 @@ export async function GET(
   }
 }
 
-/**
- * PATCH /api/payroll-settings/[userId]
- * Actualizar configuración de planilla de un usuario
- */
+
+
+
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ userId: string }> | { userId: string } },

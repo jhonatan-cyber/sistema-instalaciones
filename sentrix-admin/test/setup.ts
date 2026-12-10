@@ -2,12 +2,12 @@ import {  afterEach,  vi } from "vitest"
 import { cleanup } from "@testing-library/react"
 import "@testing-library/jest-dom"
 
-// Cleanup after each test
+
 afterEach(() => {
   cleanup()
 })
 
-// Mock Next.js router
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }))
 
-// Mock Next.js image: renderiza un <img> real para conservar onLoad/onError
+
 vi.mock("next/image", async () => {
   const React = await import("react")
   return {
@@ -40,7 +40,7 @@ vi.mock("next/image", async () => {
   }
 })
 
-// Mock window.matchMedia
+
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: (query: string) => ({
@@ -55,8 +55,8 @@ Object.defineProperty(window, "matchMedia", {
   }),
 })
 
-// Polyfills de jsdom que requieren los componentes Radix UI (Select, Popover,
-// Switch, Command) y cmdk en los tests de componentes.
+
+
 class ResizeObserverMock {
   observe() {}
   unobserve() {}

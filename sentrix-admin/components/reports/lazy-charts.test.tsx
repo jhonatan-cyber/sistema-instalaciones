@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import * as charts from "./lazy-charts";
 
-// Este archivo es un re-export puro de recharts; el test verifica que los
-// exports existan para que istanbul cubra las sentencias del módulo (los
-// tests de los tabs lo mockean, así que este es el único punto de cobertura).
+
+
+
 describe("lazy-charts", () => {
   it("re-exporta los componentes de recharts", () => {
     expect(charts.BarChart).toBeDefined();

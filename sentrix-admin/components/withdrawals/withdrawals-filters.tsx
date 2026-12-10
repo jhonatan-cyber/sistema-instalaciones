@@ -49,7 +49,7 @@ export function WithdrawalsFilters({
     <Card>
       <CardContent className="p-4">
         <div className="flex flex-col gap-4">
-          {/* Búsqueda principal */}
+
           <div className="relative w-full">
             <label htmlFor="search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
             <div className="relative mt-1">
@@ -73,9 +73,9 @@ export function WithdrawalsFilters({
             </div>
           </div>
 
-          {/* Filtros */}
+
           <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-2 xl:grid-cols-5">
-            {/* Fecha desde */}
+
             <div className="flex flex-col gap-1 w-full">
               <label className="text-xs font-medium text-muted-foreground">Desde:</label>
               <Popover>
@@ -108,7 +108,7 @@ export function WithdrawalsFilters({
               </Popover>
             </div>
 
-            {/* Fecha hasta */}
+
             <div className="flex flex-col gap-1 w-full">
               <label className="text-xs font-medium text-muted-foreground">Hasta:</label>
               <Popover>

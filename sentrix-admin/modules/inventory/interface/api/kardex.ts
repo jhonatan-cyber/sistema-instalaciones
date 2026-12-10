@@ -1,6 +1,6 @@
-/**
- * Kardex API — unified inventory movement history and low stock alerts.
- */
+
+
+
 
 import { PrismaKardexRepository } from "../../infrastructure/prisma/prisma-kardex-repository"
 import type { KardexMovement } from "../../domain/kardex"

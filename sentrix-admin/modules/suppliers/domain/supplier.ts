@@ -1,4 +1,4 @@
-// Domain types and validation for Supplier module
+
 
 export type SupplierInput = {
   name: string

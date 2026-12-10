@@ -8,25 +8,25 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { 
-  Shield, 
-   
-   
-  Eye, 
-   
+import {
+  Shield,
+
+
+  Eye,
+
   Smartphone,
-  
+
   Download,
   Trash2,
-  
-  
-  
-  
-  
+
+
+
+
+
   Clock,
-  
+
   Database,
-  
+
   Activity,
   Monitor,
   Tablet,
@@ -35,7 +35,7 @@ import {
 import { toast } from "sonner"
 import { useAuth } from "@/lib/auth-context"
 
-// Interfaz para sesiones activas
+
 interface ActiveSession {
   id: string
   sessionId: string
@@ -58,24 +58,24 @@ interface ActiveSession {
 }
 
 interface PrivacySecuritySettings {
-  // Seguridad de Cuenta
+
   twoFactorEnabled: boolean
   sessionTimeout: number
   requirePasswordChange: boolean
   passwordChangeDays: number
-  
-  // Privacidad
+
+
   profileVisibility: "public" | "private" | "team"
   showEmail: boolean
   showPhone: boolean
   dataSharing: boolean
-  
-  // Actividad y Sesiones
+
+
   loginNotifications: boolean
   suspiciousActivityAlert: boolean
   sessionManagement: boolean
-  
-  // Datos y Exportacion
+
+
   dataExport: boolean
   accountDeletion: boolean
   dataRetention: number
@@ -123,7 +123,7 @@ export function PrivacySecuritySettings() {
   const [, setIsSettingUp2FA] = useState(false)
   const [settings, setSettings] = useState<PrivacySecuritySettings>({ ...DEFAULT_PRIVACY_SETTINGS })
 
-  // Cargar sesiones activas desde el backend
+
   useEffect(() => {
     if (settings.sessionManagement && user) {
       loadActiveSessions()
@@ -132,13 +132,13 @@ export function PrivacySecuritySettings() {
 
   const loadActiveSessions = async () => {
     if (!user) return
-    
+
     setIsLoadingSessions(true)
     try {
       const response = await fetch('/api/sessions/active', {
         credentials: 'include',
       })
-      
+
       if (response.ok) {
         const data = await response.json()
         setActiveSessions(data.data || [])
@@ -154,7 +154,7 @@ export function PrivacySecuritySettings() {
 
   const handleRevokeSession = async (sessionToRevoke: ActiveSession) => {
     if (!user) return
-    
+
     try {
       const response = await fetch('/api/sessions/active', {
         method: 'DELETE',
@@ -166,7 +166,7 @@ export function PrivacySecuritySettings() {
           sessionId: sessionToRevoke.sessionId
         })
       })
-      
+
       if (response.ok) {
         setActiveSessions(prev => prev.filter(session => session.id !== sessionToRevoke.id))
         toast.success("Sesion revocada", {
@@ -185,11 +185,11 @@ export function PrivacySecuritySettings() {
 
   const handleRevokeAllSessions = async () => {
     if (!user) return
-    
+
     if (!confirm("¿Estas seguro de que deseas cerrar todas las demas sesiones? Esta accion no se puede deshacer.")) {
       return
     }
-    
+
     try {
       const response = await fetch('/api/sessions/active', {
         method: 'POST',
@@ -198,10 +198,10 @@ export function PrivacySecuritySettings() {
           'Content-Type': 'application/json',
         }
       })
-      
+
       if (response.ok) {
         const result = await response.json()
-        loadActiveSessions() // Recargar sesiones
+        loadActiveSessions()
         toast.success("Sesiones cerradas", {
           description: result.message || "Todas las demas sesiones han sido cerradas",
         })
@@ -218,13 +218,13 @@ export function PrivacySecuritySettings() {
 
   const handleEnable2FA = async () => {
     if (!user) return
-    
+
     setIsSettingUp2FA(true)
     try {
       const response = await fetch('/api/users/enable-2fa', {
         method: 'POST',
       })
-      
+
       if (response.ok) {
         const result = await response.json()
         setTwoFactorSecret(result.data.secret)
@@ -245,7 +245,7 @@ export function PrivacySecuritySettings() {
 
   const handleVerify2FA = async () => {
     if (!user || !verificationCode) return
-    
+
     try {
       const response = await fetch('/api/users/enable-2fa', {
         method: 'PUT',
@@ -256,7 +256,7 @@ export function PrivacySecuritySettings() {
           token: verificationCode
         })
       })
-      
+
       if (response.ok) {
         const result = await response.json()
         updateSetting('twoFactorEnabled', true)
@@ -280,10 +280,10 @@ export function PrivacySecuritySettings() {
 
   const handleDisable2FA = async () => {
     if (!user) return
-    
+
     const password = prompt("Para deshabilitar 2FA, ingresa tu contrasena:")
     if (!password) return
-    
+
     try {
       const response = await fetch('/api/users/enable-2fa', {
         method: 'DELETE',
@@ -294,7 +294,7 @@ export function PrivacySecuritySettings() {
           password: password
         })
       })
-      
+
       if (response.ok) {
         const result = await response.json()
         updateSetting('twoFactorEnabled', false)
@@ -313,13 +313,13 @@ export function PrivacySecuritySettings() {
   }
 
   useEffect(() => {
-    // Cargar configuraciones guardadas del backend
+
     const loadSettings = async () => {
       if (!user) return
-      
+
       try {
         const response = await fetch('/api/users/privacy-settings')
-        
+
         if (response.ok) {
           const result = await response.json()
           if (result.data) {
@@ -328,14 +328,14 @@ export function PrivacySecuritySettings() {
             localStorage.setItem("privacySecuritySettings", JSON.stringify(normalized))
           }
         } else {
-          // Si falla el backend, cargar desde localStorage
+
           const savedSettings = localStorage.getItem("privacySecuritySettings")
           if (savedSettings) {
             setSettings(normalizePrivacySettings(JSON.parse(savedSettings)))
           }
         }
       } catch  {
-        // Fallback a localStorage
+
         const savedSettings = localStorage.getItem("privacySecuritySettings")
         if (savedSettings) {
           setSettings(normalizePrivacySettings(JSON.parse(savedSettings)))
@@ -354,7 +354,7 @@ export function PrivacySecuritySettings() {
 
     setIsSaving(true)
     try {
-      // Guardar en backend
+
       const response = await fetch('/api/users/privacy-settings', {
         method: 'PATCH',
         headers: {
@@ -362,13 +362,13 @@ export function PrivacySecuritySettings() {
         },
         body: JSON.stringify(settings)
       })
-      
+
       if (response.ok) {
         const result = await response.json()
-        
-        // Tambien guardar en localStorage como backup
+
+
         localStorage.setItem("privacySecuritySettings", JSON.stringify(settings))
-        
+
         toast.success("Configuraciones de seguridad guardadas", {
           description: result.message || "Tus preferencias de privacidad y seguridad han sido actualizadas",
         })
@@ -388,15 +388,15 @@ export function PrivacySecuritySettings() {
   const handleExportData = async () => {
     setIsExporting(true)
     try {
-      // Obtener datos reales del usuario desde la API
+
       const response = await fetch('/api/users/export-data')
-      
+
       let userData = {}
-      
+
       if (response.ok) {
         userData = await response.json()
       } else {
-        // Si la API no existe, usar datos del auth context
+
         userData = {
           profile: {
             id: user?.id,
@@ -416,8 +416,8 @@ export function PrivacySecuritySettings() {
           version: "1.0"
         }
       }
-      
-      // Crear archivo de exportacion
+
+
       const blob = new Blob([JSON.stringify(userData, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -427,7 +427,7 @@ export function PrivacySecuritySettings() {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      
+
       toast.success("Datos exportados exitosamente", {
         description: "Tu informacion personal ha sido descargada",
       })
@@ -444,7 +444,7 @@ export function PrivacySecuritySettings() {
       return
     }
 
-    // Pedir contrasena y confirmacion
+
     const password = prompt("Para eliminar tu cuenta, ingresa tu contrasena:")
     if (!password) {
       return
@@ -455,7 +455,7 @@ export function PrivacySecuritySettings() {
       toast.error("Confirmacion incorrecta. La eliminacion ha sido cancelada.")
       return
     }
-    
+
     setIsDeleting(true)
     try {
       const response = await fetch('/api/users/delete-account', {
@@ -468,13 +468,13 @@ export function PrivacySecuritySettings() {
           confirmation: confirmation
         })
       })
-      
+
       if (response.ok) {
         toast.success("Cuenta eliminada", {
           description: "Tu cuenta ha sido eliminada permanentemente",
         })
-        
-        // Limpiar localStorage y redirigir
+
+
         localStorage.removeItem("currentUser")
         setTimeout(() => {
           window.location.href = "/login"
@@ -543,7 +543,7 @@ export function PrivacySecuritySettings() {
 
   return (
     <div className="space-y-6">
-      {/* Seguridad de Cuenta */}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -670,7 +670,7 @@ export function PrivacySecuritySettings() {
         </CardContent>
       </Card>
 
-      {/* Privacidad */}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -764,7 +764,7 @@ export function PrivacySecuritySettings() {
         </CardContent>
       </Card>
 
-      {/* Sesiones Activas */}
+
       {settings.sessionManagement && (
         <Card>
           <CardHeader>
@@ -789,8 +789,8 @@ export function PrivacySecuritySettings() {
                     {activeSessions.length} sesion(es) activa(s)
                   </p>
                   {activeSessions.length > 1 && (
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={handleRevokeAllSessions}
                     >
@@ -837,8 +837,8 @@ export function PrivacySecuritySettings() {
                         </Badge>
                       )}
                       {!session.current && (
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleRevokeSession(session)}
                           className="shrink-0"
@@ -861,7 +861,7 @@ export function PrivacySecuritySettings() {
         </Card>
       )}
 
-      {/* Gestion de Datos */}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -923,8 +923,8 @@ export function PrivacySecuritySettings() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2 pt-4">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={handleExportData}
               disabled={!settings.dataExport || isExporting}
               className="flex items-center gap-2"
@@ -943,8 +943,8 @@ export function PrivacySecuritySettings() {
             </Button>
 
             {settings.accountDeletion && (
-              <Button 
-                variant="destructive" 
+              <Button
+                variant="destructive"
                 onClick={handleDeleteAccount}
                 disabled={isDeleting}
                 className="flex items-center gap-2"
@@ -966,7 +966,7 @@ export function PrivacySecuritySettings() {
         </CardContent>
       </Card>
 
-      {/* Botones de Accion */}
+
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={handleResetSettings} className="rounded-full">
           Restablecer
@@ -986,7 +986,7 @@ export function PrivacySecuritySettings() {
         </Button>
       </div>
 
-      {/* Dialogo de Configuracion 2FA */}
+
       <Dialog open={show2FADialog} onOpenChange={setShow2FADialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -1011,7 +1011,7 @@ export function PrivacySecuritySettings() {
                 />
               </div>
             )}
-            
+
             <div className="space-y-2">
               <Label htmlFor="verificationCode">Codigo de Verificacion</Label>
               <Input
@@ -1036,14 +1036,14 @@ export function PrivacySecuritySettings() {
             )}
 
             <div className="flex gap-2 pt-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setShow2FADialog(false)}
                 className="flex-1"
               >
                 Cancelar
               </Button>
-              <Button 
+              <Button
                 onClick={handleVerify2FA}
                 disabled={!verificationCode || verificationCode.length !== 6}
                 className="flex-1"

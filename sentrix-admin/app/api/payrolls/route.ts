@@ -6,10 +6,10 @@ import {
   createPayrollWithPrisma,
 } from "@/modules/payrolls/interface/api/payrolls"
 
-/**
- * GET /api/payrolls
- * Listar planillas con filtros opcionales
- */
+
+
+
+
 export async function GET(request: NextRequest) {
   const access = await requirePermission(request, "payrolls", "view");
   if (isPermissionError(access)) return access;
@@ -35,10 +35,10 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * POST /api/payrolls
- * Crear una planilla manualmente
- */
+
+
+
+
 export async function POST(request: NextRequest) {
   const access = await requirePermission(request, "payrolls", "create");
   if (isPermissionError(access)) return access;

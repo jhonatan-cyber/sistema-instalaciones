@@ -14,7 +14,7 @@ interface ProductsHeaderProps {
   canCreate?: boolean;
   canImport?: boolean;
   canExport?: boolean;
-  // Export filters (passed from parent to scope the export)
+
   exportCategoryId?: string | null;
   exportSupplierId?: string | null;
   exportBranchId?: string | null;
@@ -68,7 +68,7 @@ export function ProductsHeader({
           </Button>
         )}
 
-        {/* Create Button */}
+
         {currentView === "products" && (
           <>
             <Button asChild variant="outline" className="rounded-full w-full sm:w-auto">

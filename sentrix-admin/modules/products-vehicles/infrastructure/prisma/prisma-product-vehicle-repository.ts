@@ -80,7 +80,7 @@ async function consolidateVehicleDuplicateProducts(
 function serializeProductVehicle(
   assignment: unknown,
 ): ProductVehicleResponse | null {
-  // ponytail: cast único por la assignability no reflexiva de GetPayload
+
   const a = assignment as VehicleProductWithIncludes;
   if (!a) return null;
 
@@ -111,7 +111,7 @@ function serializeProductVehicle(
             : null,
         }
       : undefined,
-    // ponytail: modelo `Vehiculo` usa marca/modelo/placa; port espera name/plate
+
     vehicle: a.vehicle
       ? {
           id: a.vehicle.id,
@@ -119,7 +119,7 @@ function serializeProductVehicle(
           plate: a.vehicle.placa ?? null,
         }
       : undefined,
-    // ponytail: User no tiene `name`; el runtime anterior con any emitía `name: undefined`
+
     creator: a.creator
       ? {
           id: a.creator.id,
@@ -313,7 +313,7 @@ export class PrismaUpdateProductVehicleRepository {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      // 1. Identify warehouse
+
       const warehouse = await tx.branch.findFirst({
         where: { type: "warehouse" },
       });
@@ -322,7 +322,7 @@ export class PrismaUpdateProductVehicleRepository {
         throw new Error("No se encontró el depósito central.");
       }
 
-      // 2. Find product in warehouse
+
       const warehouseProduct = await tx.product.findFirst({
         where: {
           catalogProductId: currentAssignment.product.catalogProductId,
@@ -334,20 +334,20 @@ export class PrismaUpdateProductVehicleRepository {
         throw new Error("El producto no existe en el depósito central.");
       }
 
-      // 3. Validate stock if adding to vehicle
+
       if (stockDifference > 0 && warehouseProduct.stock < stockDifference) {
         throw new Error(
           `Stock insuficiente en depósito. Disponible: ${warehouseProduct.stock}`,
         );
       }
 
-      // 4. Adjust warehouse
+
       await tx.product.update({
         where: { id: warehouseProduct.id },
         data: { stock: { decrement: stockDifference } },
       });
 
-      // 5. Update vehicle
+
       const updated = await tx.vehicleProduct.update({
         where: { id },
         data: { stock: newStock, updatedBy: updatedBy },
@@ -364,7 +364,7 @@ export class PrismaUpdateProductVehicleRepository {
         },
       });
 
-      // 6. Record movement
+
       await tx.vehicleMovement.create({
         data: {
           vehicleId: currentAssignment.vehicleId,
@@ -404,7 +404,7 @@ export class PrismaDeleteProductVehicleRepository {
         throw new Error("Asignación no encontrada");
       }
 
-      // 1. Return stock to warehouse if vehicle had anything
+
       if (currentAssignment.stock > 0) {
         const warehouse = await tx.branch.findFirst({
           where: { type: "warehouse" },
@@ -423,7 +423,7 @@ export class PrismaDeleteProductVehicleRepository {
               data: { stock: { increment: currentAssignment.stock } },
             });
 
-            // Record return movement
+
             await tx.vehicleMovement.create({
               data: {
                 vehicleId: currentAssignment.vehicleId,
@@ -444,7 +444,7 @@ export class PrismaDeleteProductVehicleRepository {
         }
       }
 
-      // 2. Delete assignment
+
       await tx.vehicleProduct.delete({ where: { id } });
     });
 

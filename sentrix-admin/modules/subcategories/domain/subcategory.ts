@@ -1,20 +1,20 @@
-// ============================================
-// DOMAIN TYPES
-// ============================================
+
+
+
 
 export type SubcategoryInput = {
   name: string
   description?: string | null
-  parentId: string // Required for subcategories
+  parentId: string
 }
 
 export type ToggleSubcategoryInput = {
   active: boolean
 }
 
-// ============================================
-// DOMAIN ERRORS
-// ============================================
+
+
+
 
 export class SubcategoryNotFoundError extends Error {
   constructor(message = "Subcategoria no encontrada") {
@@ -44,9 +44,9 @@ export class SubcategoryDuplicateError extends Error {
   }
 }
 
-// ============================================
-// DOMAIN VALIDATION
-// ============================================
+
+
+
 
 export function assertValidCreateSubcategoryInput(
   input: unknown,
@@ -92,9 +92,9 @@ export function assertValidToggleSubcategoryInput(
   }
 }
 
-// ============================================
-// TYPE GUARDS
-// ============================================
+
+
+
 
 export function isSubcategoryNotFoundError(error: unknown): error is SubcategoryNotFoundError {
   return error instanceof SubcategoryNotFoundError

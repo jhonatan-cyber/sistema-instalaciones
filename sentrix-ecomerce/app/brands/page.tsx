@@ -72,7 +72,7 @@ export default async function BrandsPage({
     ? brands.find((b: Brand) => b.id === normalizedBrandId) ?? null
     : null
 
-  // Count products per brand from all products (only when no brand selected)
+
   const brandsWithLogos = brands.filter((b: Brand) => b.logo)
   const brandsWithoutLogos = brands.filter((b: Brand) => !b.logo)
 
@@ -83,7 +83,7 @@ export default async function BrandsPage({
       <main className="pb-14">
         <section className="container mx-auto px-4 pt-8">
 
-          {/* Header */}
+
           <div className="mb-8">
             {selectedBrand ? (
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -130,10 +130,10 @@ export default async function BrandsPage({
             )}
           </div>
 
-          {/* Brand grid — shown when no brand selected */}
+
           {!selectedBrand && (
             <div className="space-y-8">
-              {/* Brands with logos */}
+
               {brandsWithLogos.length > 0 && (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                   {brandsWithLogos.map((brand: Brand) => (
@@ -156,7 +156,7 @@ export default async function BrandsPage({
                 </div>
               )}
 
-              {/* Brands without logos */}
+
               {brandsWithoutLogos.length > 0 && (
                 <div>
                   <p className="mb-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">
@@ -185,7 +185,7 @@ export default async function BrandsPage({
             </div>
           )}
 
-          {/* Products grid — shown when brand selected */}
+
           {selectedBrand && (
             <div className="mt-2">
               {products.length > 0 ? (

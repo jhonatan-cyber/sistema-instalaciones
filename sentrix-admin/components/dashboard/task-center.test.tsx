@@ -43,10 +43,10 @@ describe("TaskCenter", () => {
 
     const { container } = render(<TaskCenter alerts={alerts} />)
 
-    // Should render 3 task items as links
+
     const links = container.querySelectorAll('a[href]')
     expect(links.length).toBe(3)
-    // Count summary badges should show
+
     expect(screen.getByText(/urgente/)).toBeInTheDocument()
     expect(screen.getByText(/pendiente/)).toBeInTheDocument()
   })

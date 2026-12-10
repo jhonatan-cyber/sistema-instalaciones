@@ -96,7 +96,7 @@ export function usePurchasesManagement() {
   });
 
   return {
-    // Data
+
     purchases,
     isLoading,
     search,
@@ -113,8 +113,8 @@ export function usePurchasesManagement() {
     totalPages,
     stats,
     emptyMessage,
-    
-    // Setters
+
+
     setSearch,
     setStatusFilter,
     setDateFilter,
@@ -125,8 +125,8 @@ export function usePurchasesManagement() {
     setSelectedPurchase,
     setPurchaseToDelete,
     setDetailsOpen,
-    
-    // Handlers
+
+
     handleNew,
     handleEdit,
     handleView,

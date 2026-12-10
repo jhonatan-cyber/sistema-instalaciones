@@ -312,7 +312,7 @@ export function PayrollFormDialog({
         <div className="modal-body-scroll overflow-y-auto flex-1 px-6 py-4">
           <Form {...form}>
             <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              {/* Información General */}
+
               <div className="space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Información General
@@ -460,9 +460,9 @@ export function PayrollFormDialog({
 
               <div className="border-t pt-3" />
 
-              {/* Cálculos Salariales y Resumen */}
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {/* Columna 1: Salario y Horas */}
+
                 <div className="space-y-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Salario y Horas
@@ -568,7 +568,7 @@ export function PayrollFormDialog({
                   </div>
                 </div>
 
-                {/* Columna 2: Comisiones y Bonos */}
+
                 <div className="space-y-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Comisiones y Bonos
@@ -653,7 +653,7 @@ export function PayrollFormDialog({
                   />
                 </div>
 
-                {/* Columna 3: Resumen Financiero */}
+
                 <div className="space-y-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Resumen Financiero
@@ -687,7 +687,7 @@ export function PayrollFormDialog({
 
               <div className="border-t pt-3" />
 
-              {/* Notas */}
+
               <div className="space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Notas Adicionales

@@ -1,10 +1,10 @@
-/**
- * use-offline-submit
- *
- * Provides an `offlineSubmit` function that tries the network first,
- * queues offline if needed, and tracks status.
- * Auto-syncs when the browser reconnects.
- */
+
+
+
+
+
+
+
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -24,9 +24,9 @@ export interface SubmitResult {
 }
 
 interface UseOfflineSubmitOptions {
-  /** Sync type for the queue */
+
   syncType: SyncItem["type"]
-  /** Toast messages */
+
   messages?: {
     offlineQueued?: string
     syncSuccess?: string
@@ -48,7 +48,7 @@ export function useOfflineSubmit({
     new Map()
   )
 
-  // Live query for pending items of this type
+
   const pendingItems = useLiveQuery(
     () => db.syncQueue.where("type").equals(syncType).toArray(),
     [syncType]
@@ -58,14 +58,14 @@ export function useOfflineSubmit({
     setPendingCount(pendingItems?.length ?? 0)
   }, [pendingItems])
 
-  // Subscribe to network status
+
   useEffect(() => {
     const nm = getNetworkManager()
     const unsub = nm.onChange((s) => setNetworkStatus(s))
     return unsub
   }, [])
 
-  // Auto-sync when coming online
+
   useEffect(() => {
     if (networkStatus.isOnline && pendingCount > 0) {
       syncPending()
@@ -95,14 +95,14 @@ export function useOfflineSubmit({
     }
   }, [syncType, messages])
 
-  /**
-   * Execute a form submission — tries online, falls back to queue.
-   *
-   * @param endpoint - API endpoint, e.g. "/api/sales"
-   * @param data - Form data to submit
-   * @param options - fetch options (method, etc.)
-   * @returns SubmitResult with status tracking
-   */
+
+
+
+
+
+
+
+
   const offlineSubmit = useCallback(
     async <T = unknown>(
       endpoint: string,
@@ -135,7 +135,7 @@ export function useOfflineSubmit({
         } catch (error) {
           const errorMsg =
             error instanceof Error ? error.message : "Error desconocido"
-          // If it's a network error (not a server error), queue offline
+
           if (
             errorMsg.includes("Failed to fetch") ||
             errorMsg.includes("NetworkError") ||
@@ -145,9 +145,9 @@ export function useOfflineSubmit({
             logger.warn(
               `[OfflineSubmit] Network error, queuing: ${errorMsg}`
             )
-            // Fall through to offline queue
+
           } else {
-            // Server returned an error — don't queue, report it
+
             setCurrentStatus("error")
             setLastError(errorMsg)
             return { status: "error", error: errorMsg }
@@ -155,7 +155,7 @@ export function useOfflineSubmit({
         }
       }
 
-      // Queue offline
+
       const id = `${syncType}-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`
 
       const syncItem: SyncItem = {
@@ -186,22 +186,22 @@ export function useOfflineSubmit({
     [syncType, messages]
   )
 
-  /**
-   * Manually trigger sync of pending items
-   */
+
+
+
   const forceSync = useCallback(async () => {
     return syncPending()
   }, [syncPending])
 
-  /**
-   * Reset status to idle
-   */
+
+
+
   const resetStatus = useCallback(() => {
     setCurrentStatus("idle")
     setLastError(undefined)
   }, [])
 
-  // Cleanup timers on unmount
+
   useEffect(() => {
     return () => {
       for (const timer of retryTimers.current.values()) {
@@ -211,21 +211,21 @@ export function useOfflineSubmit({
   }, [])
 
   return {
-    /** Submit function that works online and offline */
+
     offlineSubmit,
-    /** Current status of the last operation */
+
     status: currentStatus,
-    /** Last error message */
+
     error: lastError,
-    /** Number of pending items in queue */
+
     pendingCount,
-    /** Whether network is online */
+
     isOnline: networkStatus.isOnline,
-    /** Connection type */
+
     connectionType: networkStatus.connectionType,
-    /** Manually force sync */
+
     forceSync,
-    /** Reset status */
+
     resetStatus,
   }
 }

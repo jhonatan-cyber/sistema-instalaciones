@@ -31,22 +31,22 @@ const roleSchema = z.object({
   permissions: z
     .array(z.string())
     .min(1, "Debe seleccionar al menos un permiso"),
-  // status se manejará internamente como siempre "active"
+
 });
 
 type RoleFormValues = z.infer<typeof roleSchema>;
 
 const AVAILABLE_PERMISSIONS = [
-  // Dashboard
+
   { id: "dashboard:view", label: "Ver Dashboard", module: "Dashboard" },
 
-  // Ventas
+
   { id: "sales:view", label: "Ver Ventas", module: "Ventas" },
   { id: "sales:create", label: "Crear Venta", module: "Ventas" },
   { id: "sales:edit", label: "Editar Venta", module: "Ventas" },
   { id: "sales:delete", label: "Eliminar Venta", module: "Ventas" },
 
-  // Instalaciones
+
   {
     id: "installations:view",
     label: "Ver Instalaciones",
@@ -73,30 +73,30 @@ const AVAILABLE_PERMISSIONS = [
     module: "Instalaciones",
   },
 
-  // Asistencia
+
   { id: "attendance:view", label: "Ver Asistencia", module: "Asistencia" },
   { id: "attendance:create", label: "Marcar Asistencia", module: "Asistencia" },
   { id: "attendance:edit", label: "Editar Asistencia", module: "Asistencia" },
 
-  // Usuarios
+
   { id: "users:view", label: "Ver Usuarios", module: "Usuarios" },
   { id: "users:create", label: "Crear Usuario", module: "Usuarios" },
   { id: "users:edit", label: "Editar Usuario", module: "Usuarios" },
   { id: "users:delete", label: "Eliminar Usuario", module: "Usuarios" },
 
-  // Roles
+
   { id: "roles:view", label: "Ver Roles", module: "Roles" },
   { id: "roles:create", label: "Crear Rol", module: "Roles" },
   { id: "roles:edit", label: "Editar Rol", module: "Roles" },
   { id: "roles:delete", label: "Eliminar Rol", module: "Roles" },
 
-  // Clientes
+
   { id: "clients:view", label: "Ver Clientes", module: "Clientes" },
   { id: "clients:create", label: "Crear Cliente", module: "Clientes" },
   { id: "clients:edit", label: "Editar Cliente", module: "Clientes" },
   { id: "clients:delete", label: "Eliminar Cliente", module: "Clientes" },
 
-  // Proveedores
+
   { id: "suppliers:view", label: "Ver Proveedores", module: "Proveedores" },
   { id: "suppliers:create", label: "Crear Proveedor", module: "Proveedores" },
   { id: "suppliers:edit", label: "Editar Proveedor", module: "Proveedores" },
@@ -106,23 +106,23 @@ const AVAILABLE_PERMISSIONS = [
     module: "Proveedores",
   },
 
-  // Productos
+
   { id: "products:view", label: "Ver Productos", module: "Productos" },
   { id: "products:create", label: "Crear Producto", module: "Productos" },
   { id: "products:edit", label: "Editar Producto", module: "Productos" },
   { id: "products:delete", label: "Eliminar Producto", module: "Productos" },
 
-  // Inventario
+
   { id: "inventory:view", label: "Ver Inventario", module: "Inventario" },
   { id: "inventory:edit", label: "Editar Inventario", module: "Inventario" },
 
-  // Compras
+
   { id: "purchases:view", label: "Ver Compras", module: "Compras" },
   { id: "purchases:create", label: "Crear Compra", module: "Compras" },
   { id: "purchases:edit", label: "Editar Compra", module: "Compras" },
   { id: "purchases:delete", label: "Eliminar Compra", module: "Compras" },
 
-  // Kits de Instalación
+
   {
     id: "installation_kits:view",
     label: "Ver Kits de Instalación",
@@ -181,26 +181,26 @@ export function RoleDialog({
       name: role?.name || "",
       description: role?.description || "",
       permissions: role?.permissions || [],
-      // status se manejará internamente
+
     },
   });
 
-  // Efecto para actualizar el formulario cuando los datos del rol cambian
+
   useEffect(() => {
     if (role) {
       form.reset({
         name: role.name || "",
         description: role.description || "",
         permissions: role.permissions || [],
-        // status se manejará internamente
+
       });
     } else {
-      // Si es un rol nuevo (no hay role), resetear con valores por defecto
+
       form.reset({
         name: "",
         description: "",
         permissions: [],
-        // status se manejará internamente
+
       });
     }
   }, [role, form]);
@@ -208,13 +208,13 @@ export function RoleDialog({
   const handleSubmit = async (values: RoleFormValues) => {
     try {
       if (isEdit && role?.id) {
-        // Actualizar rol existente
+
         updateRoleMutation.mutate(
           {
             id: role.id,
             data: {
             ...values,
-            status: "active", // Siempre activo
+            status: "active",
           },
           },
           {
@@ -226,11 +226,11 @@ export function RoleDialog({
           },
         );
       } else {
-        // Crear nuevo rol
+
         createRoleMutation.mutate(
           {
             ...values,
-            status: "active", // Siempre activo
+            status: "active",
           },
           {
             onSuccess: () => {

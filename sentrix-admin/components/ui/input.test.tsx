@@ -40,7 +40,7 @@ describe("Input", () => {
     await user.type(input, "hola mundo")
     const callsBeforeBlur = onChange.mock.calls.length
     await user.tab()
-    // Al perder el foco no se dispara ningún onChange extra con el valor capitalizado
+
     expect(onChange.mock.calls.length).toBe(callsBeforeBlur)
     expect(input).toHaveValue("hola mundo")
   })

@@ -1,11 +1,11 @@
 import { logger } from "@/lib/server/logger";
-/**
- * Client-side notification API helpers
- * Migrated from lib/notifications.ts
- *
- * Funciones del lado del cliente para interactuar con la API de notificaciones.
- * Los componentes "use client" importan estas funciones para leer/crear notificaciones.
- */
+
+
+
+
+
+
+
 import { apiFetchJson } from "@/lib/api-config"
 
 export interface Notification {
@@ -30,8 +30,8 @@ export async function fetchNotifications(): Promise<NotificationsResponse> {
     const response = await apiFetchJson<NotificationsResponse>("/api/notifications")
     return response
   } catch  {
-    // Silenciar el error y retornar valores por defecto
-    // Esto evita que se muestre en consola cuando el usuario no está autenticado
+
+
     return { notifications: [], unreadCount: 0 }
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-// `pricing.ts` usa el cliente global de Prisma solo para las consultas de
-// catalogos; aqui solo probamos la resolucion pura de costos.
+
+
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 import { resolveItemName, resolveItemUnitCost } from "./pricing";

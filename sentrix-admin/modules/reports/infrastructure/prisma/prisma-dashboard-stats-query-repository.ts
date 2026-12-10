@@ -123,7 +123,7 @@ export class PrismaDashboardStatsQueryRepository implements DashboardStatsQueryR
           ...(branchId ? { product: { is: { branchId } } } : {}),
         },
       }),
-      // Cash registers open more than 8 hours
+
       this.prisma.cashRecord.findMany({
         where: {
           status: "open",
@@ -138,7 +138,7 @@ export class PrismaDashboardStatsQueryRepository implements DashboardStatsQueryR
           user: { select: { firstName: true, lastName: true } },
         },
       }),
-      // Installations overdue (past scheduled date, not completed)
+
       this.prisma.installation.findMany({
         where: {
           scheduledAt: { lt: new Date() },
@@ -155,7 +155,7 @@ export class PrismaDashboardStatsQueryRepository implements DashboardStatsQueryR
         orderBy: { scheduledAt: "asc" },
         take: 10,
       }),
-      // Purchases in draft status pending reception
+
       this.prisma.purchase.aggregate({
         where: {
           status: { in: ["borrador", "parcial"] },
@@ -232,7 +232,7 @@ export class PrismaDashboardStatsQueryRepository implements DashboardStatsQueryR
         href: "/products-vehicles",
         metric: vehiclesWithStock,
       },
-      // Cash register alerts
+
       ...(openCashRecords.length > 0
         ? openCashRecords
             .filter((cr) => {
@@ -248,7 +248,7 @@ export class PrismaDashboardStatsQueryRepository implements DashboardStatsQueryR
               metric: Math.floor((Date.now() - new Date(cr.date).getTime()) / (1000 * 60 * 60)),
             }))
         : []),
-      // Overdue installations
+
       ...(overdueInstallations.length > 0
         ? [
             {
@@ -261,7 +261,7 @@ export class PrismaDashboardStatsQueryRepository implements DashboardStatsQueryR
             },
           ]
         : []),
-      // Pending purchases
+
       ...(pendingPurchases._count > 0
         ? [
             {

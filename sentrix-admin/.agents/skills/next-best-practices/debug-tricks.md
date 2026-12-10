@@ -44,7 +44,7 @@ Get current errors from dev server (build errors, runtime errors with source-map
 Discover all routes by scanning filesystem:
 ```json
 { "name": "get_routes", "arguments": {} }
-// Optional: { "name": "get_routes", "arguments": { "routerType": "app" } }
+
 ```
 Returns: `{ "appRouter": ["/", "/api/users/[id]", ...], "pagesRouter": [...] }`
 
@@ -89,13 +89,13 @@ curl -X POST http://localhost:<port>/_next/mcp \
 Use `--debug-build-paths` to rebuild only specific routes instead of the entire app:
 
 ```bash
-# Rebuild a specific route
+
 next build --debug-build-paths "/dashboard"
 
-# Rebuild routes matching a glob
+
 next build --debug-build-paths "/api/*"
 
-# Dynamic routes
+
 next build --debug-build-paths "/blog/[slug]"
 ```
 

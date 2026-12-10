@@ -62,7 +62,7 @@ export function QuotationClientSection({
 }: QuotationClientSectionProps) {
   return (
     <>
-{/* Información del Cliente */}
+
 <div className="space-y-4">
   <div className="flex items-center gap-2 pb-2 border-b">
     <UserRound className="h-4 w-4 text-muted-foreground" />
@@ -163,7 +163,7 @@ export function QuotationClientSection({
   />
 
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-    {/* Campo de sucursal - Solo para administradores */}
+
     {isAdmin ? (
       <FormField
         control={form.control}
@@ -197,7 +197,7 @@ export function QuotationClientSection({
         )}
       />
     ) : (
-      /* Información de sucursal para usuarios no administradores */
+
       currentUserBranchId &&
       currentUserBranchId !== "none" && (
         <div className="space-y-2">

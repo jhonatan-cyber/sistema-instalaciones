@@ -33,8 +33,8 @@ describe("CashStats", () => {
     expect(screen.getByText("10")).toBeInTheDocument()
     expect(screen.getByText("Canceladas")).toBeInTheDocument()
     expect(screen.getByText("1")).toBeInTheDocument()
-    expect(screen.getByText("Bs 1.000")).toBeInTheDocument() // Ingresos
-    expect(screen.getByText("Bs 200")).toBeInTheDocument() // Egresos
+    expect(screen.getByText("Bs 1.000")).toBeInTheDocument()
+    expect(screen.getByText("Bs 200")).toBeInTheDocument()
     expect(screen.getByText("Gastos")).toBeInTheDocument()
     expect(screen.getByText("4")).toBeInTheDocument()
     expect(screen.getByText("Balance")).toBeInTheDocument()

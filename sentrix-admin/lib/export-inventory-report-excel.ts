@@ -44,7 +44,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
   wb.creator = "Sistema Somme"
   wb.created = new Date()
 
-  // ── Hoja 1: Resumen ──────────────────────────────────────────────────────
+
   const summary = addSheet(wb, "Resumen", [
     { header: "Métrica", key: "metric", width: 30 },
     { header: "Valor", key: "value", width: 25 },
@@ -70,7 +70,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     summary.addRow({ metric: "Ratio inversión/ganancia", value: `${((data.totalValue / (data.totalValue + data.potentialProfit)) * 100).toFixed(0)}% / ${((data.potentialProfit / (data.totalValue + data.potentialProfit)) * 100).toFixed(0)}%` })
   }
 
-  // ── Hoja 2: Por Categoría ────────────────────────────────────────────────
+
   if (data.productsByCategory.length > 0) {
     const cat = addSheet(wb, "Por Categoría", [
       { header: "Categoría", key: "category", width: 25 },
@@ -92,7 +92,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     )
   }
 
-  // ── Hoja 3: Por Sucursal ─────────────────────────────────────────────────
+
   if (data.productsByBranch.length > 0) {
     const branch = addSheet(wb, "Por Sucursal", [
       { header: "Sucursal", key: "branch", width: 25 },
@@ -104,7 +104,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     )
   }
 
-  // ── Hoja 4: Rotación 90 días ─────────────────────────────────────────────
+
   if (data.rotation.length > 0) {
     const rot = addSheet(wb, "Rotación 90 días", [
       { header: "Producto", key: "name", width: 35 },
@@ -132,7 +132,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     )
   }
 
-  // ── Hoja 5: Stock Bajo ───────────────────────────────────────────────────
+
   if (data.lowStockProducts.length > 0) {
     const low = addSheet(wb, "Stock Bajo", [
       { header: "Producto", key: "name", width: 35 },
@@ -158,7 +158,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
         sale: p.salePrice,
       }),
     )
-    // Highlight low stock rows
+
     for (let i = 2; i <= data.lowStockProducts.length + 1; i++) {
       low.getRow(i).eachCell((cell: any) => {
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFBEB" } }
@@ -166,7 +166,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     }
   }
 
-  // ── Hoja 6: Productos Agotados ───────────────────────────────────────────
+
   if (data.outOfStockProducts.length > 0) {
     const oos = addSheet(wb, "Agotados", [
       { header: "Producto", key: "name", width: 35 },
@@ -188,7 +188,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
         sale: p.salePrice,
       }),
     )
-    // Highlight out-of-stock rows
+
     for (let i = 2; i <= data.outOfStockProducts.length + 1; i++) {
       oos.getRow(i).eachCell((cell: any) => {
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF2F2" } }
@@ -196,7 +196,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     }
   }
 
-  // ── Hoja 7: Rentabilidad ─────────────────────────────────────────────────
+
   if (data.profitability.length > 0) {
     const prof = addSheet(wb, "Rentabilidad", [
       { header: "Producto", key: "name", width: 35 },
@@ -226,7 +226,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     )
   }
 
-  // ── Hoja 8: Listado Completo ─────────────────────────────────────────────
+
   if (data.productList.length > 0) {
     const list = addSheet(wb, "Listado Completo", [
       { header: "Producto", key: "name", width: 35 },
@@ -258,7 +258,7 @@ export async function exportInventoryReportExcel(data: InventoryData, opts: Expo
     )
   }
 
-  // ── Descargar ────────────────────────────────────────────────────────────
+
   const buffer = await wb.xlsx.writeBuffer()
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

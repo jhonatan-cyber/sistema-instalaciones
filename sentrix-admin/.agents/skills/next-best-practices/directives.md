@@ -32,7 +32,7 @@ Marks a function as a Server Action. Can be passed to Client Components.
 'use server'
 
 export async function submitForm(formData: FormData) {
-  // Runs on server
+
 }
 ```
 
@@ -42,7 +42,7 @@ Or inline within a Server Component:
 export default function Page() {
   async function submit() {
     'use server'
-    // Runs on server
+
   }
   return <form action={submit}>...</form>
 }

@@ -37,7 +37,7 @@ class SommeDexie extends Dexie {
 
   constructor() {
     super(DB_NAME);
-    // Versión 3: Agregar caché de modelos principales para offline
+
     this.version(DB_VERSION).stores({
       syncQueue: "id, timestamp, type",
       analyticsVisits: "id, timestamp",
@@ -57,7 +57,7 @@ class SommeDexie extends Dexie {
   }
 }
 
-/**
- * Instancia singleton de la base de datos
- */
+
+
+
 export const db = new SommeDexie();

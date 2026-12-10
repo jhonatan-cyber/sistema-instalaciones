@@ -3,7 +3,7 @@ import { apiFetchJson } from "@/lib/api-config";
 import { InstallationKitInput } from "@/modules/installation-kits/application/validations/installation-kit";
 import { InstallationKit } from "@/lib/types";
 
-// Tipos para las respuestas de la API
+
 interface InstallationKitsResponse {
   kits: InstallationKit[];
   pagination: {
@@ -24,7 +24,7 @@ interface InstallationKitsFilters {
   limit?: number;
 }
 
-// Hook para obtener la lista de kits
+
 export function useInstallationKits(filters: InstallationKitsFilters = {}) {
   const queryParams = new URLSearchParams();
 
@@ -47,22 +47,22 @@ export function useInstallationKits(filters: InstallationKitsFilters = {}) {
       apiFetchJson<InstallationKitsResponse>(
         `/api/installation-kits?${queryParams}`,
       ),
-    staleTime: 5 * 60 * 1000, // 5 minutos
+    staleTime: 5 * 60 * 1000,
   });
 }
 
-// Hook para obtener un kit específico
+
 export function useInstallationKit(id: string) {
   return useQuery({
     queryKey: ["installation-kit", id],
     queryFn: () =>
       apiFetchJson<InstallationKit>(`/api/installation-kits/${id}`),
     enabled: !!id,
-    staleTime: 5 * 60 * 1000, // 5 minutos
+    staleTime: 5 * 60 * 1000,
   });
 }
 
-// Hook para crear un kit
+
 export function useCreateInstallationKit() {
   const queryClient = useQueryClient();
 
@@ -83,7 +83,7 @@ export function useCreateInstallationKit() {
   });
 }
 
-// Hook para actualizar un kit
+
 export function useUpdateInstallationKit() {
   const queryClient = useQueryClient();
 
@@ -111,7 +111,7 @@ export function useUpdateInstallationKit() {
   });
 }
 
-// Hook para eliminar un kit
+
 export function useDeleteInstallationKit() {
   const queryClient = useQueryClient();
 
@@ -128,7 +128,7 @@ export function useDeleteInstallationKit() {
   });
 }
 
-// Hook para cambiar estado de un kit
+
 export function useToggleInstallationKitStatus() {
   const queryClient = useQueryClient();
 
@@ -149,7 +149,7 @@ export function useToggleInstallationKitStatus() {
   });
 }
 
-// Hook para gestión completa de kits (similar a otros management hooks)
+
 export function useInstallationKitsManagement(
   filters?: InstallationKitsFilters,
 ) {

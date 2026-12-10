@@ -14,7 +14,7 @@ export default function OfflinePage() {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      // Redirigir automáticamente cuando vuelva la conexión
+
       setTimeout(() => {
         router.push('/dashboard');
       }, 1000);
@@ -24,7 +24,7 @@ export default function OfflinePage() {
       setIsOnline(false);
     };
 
-    // Verificar estado inicial
+
     setIsOnline(navigator.onLine);
 
     window.addEventListener('online', handleOnline);
@@ -104,7 +104,7 @@ export default function OfflinePage() {
         </CardContent>
       </Card>
 
-      {/* Centro de Control PWA */}
+
       <div className="w-full max-w-md">
         <h3 className="text-sm font-semibold mb-4 text-center text-muted-foreground uppercase tracking-widest">
           Centro de Control Offline

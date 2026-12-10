@@ -1,3 +1,3 @@
--- AlterTable
+
 ALTER TABLE "clients" ADD COLUMN "creditLimit" DECIMAL(12,2) NOT NULL DEFAULT 0;
 ALTER TABLE "clients" ADD COLUMN "creditBalance" DECIMAL(12,2) NOT NULL DEFAULT 0;

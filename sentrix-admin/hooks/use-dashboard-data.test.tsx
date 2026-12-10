@@ -66,7 +66,7 @@ describe("use-dashboard-data", () => {
       expect(apiFetchJson).toHaveBeenCalledWith("/api/dashboard/stats")
       expect(apiFetchJson).toHaveBeenCalledTimes(1)
 
-      // Polling: a los 60s re-fetcha en background sin intervención manual
+
       vi.mocked(apiFetchJson).mockClear()
       await vi.advanceTimersByTimeAsync(60_000)
       await vi.waitFor(() =>
@@ -127,7 +127,7 @@ describe("use-dashboard-data", () => {
       vi.mocked(apiFetchJson).mockClear()
 
       rerender({ params: "expensesStart=2026-08-01&expensesEnd=2026-08-15", enabled: true })
-      // Con el debounce pendiente el query está deshabilitado: no debe fetchar
+
       expect(apiFetchJson).not.toHaveBeenCalled()
 
       await vi.advanceTimersByTimeAsync(300)

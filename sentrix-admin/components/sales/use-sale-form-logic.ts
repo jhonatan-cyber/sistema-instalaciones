@@ -21,7 +21,7 @@ import type {
 
 import { getProductForBranch } from "./sale-product-utils";
 
-// ─── Schema ──────────────────────────────────────────────────────────────────
+
 
 export const SaleFormSchema = z.object({
   clientId: z.string().optional(),
@@ -81,7 +81,7 @@ export interface SaleItemForm {
   serialNumbers: string;
 }
 
-// ─── Default values ──────────────────────────────────────────────────────────
+
 
 const EMPTY_ITEM: SaleItemForm = {
   productId: "",
@@ -114,7 +114,7 @@ function getDefaultValues(overrides?: Partial<SaleFormData>): SaleFormData {
   };
 }
 
-// ─── Hook ────────────────────────────────────────────────────────────────────
+
 
 interface UseSaleFormLogicOptions {
   sale: Sale | null;
@@ -161,7 +161,7 @@ export function useSaleFormLogic({
     name: "items",
   });
 
-  // ─── Watched values ──────────────────────────────────────────────────────
+
 
   const selectedBranchId = form.watch("branchId");
   const watchItems = useWatch({ control: form.control, name: "items" }) || [];
@@ -169,7 +169,7 @@ export function useSaleFormLogic({
     useWatch({ control: form.control, name: "discount" }) || 0;
   const watchIva = useWatch({ control: form.control, name: "iva" }) ?? 0;
 
-  // ─── Calculation engine ─────────────────────────────────────────────────
+
 
   const subtotal = useMemo(() => {
     return watchItems.reduce((sum, item) => {
@@ -187,7 +187,7 @@ export function useSaleFormLogic({
     return Number((subtotal + tax - (watchDiscount || 0)).toFixed(2));
   }, [subtotal, tax, watchDiscount]);
 
-  // ─── Auto-sync item subtotals ──────────────────────────────────────────
+
 
   useEffect(() => {
     watchItems.forEach((item, index) => {
@@ -200,14 +200,14 @@ export function useSaleFormLogic({
     });
   }, [watchItems, form]);
 
-  // ─── Data fetching ─────────────────────────────────────────────────────
+
 
   const fetchClients = useCallback(async () => {
     try {
       const data = await apiFetchJson<Client[]>("/api/clients");
       setClients(Array.isArray(data) ? data : []);
     } catch {
-      // keep existing
+
     }
   }, []);
 
@@ -216,7 +216,7 @@ export function useSaleFormLogic({
       const data = await apiFetchJson<Branch[]>("/api/branches");
       setBranches(Array.isArray(data) ? data : []);
     } catch {
-      // keep existing
+
     }
   }, []);
 
@@ -238,17 +238,17 @@ export function useSaleFormLogic({
         .filter((id): id is string => typeof id === "string");
       setOpenCashBranchIds(ids);
     } catch {
-      // keep existing
+
     }
   }, [isAdmin, user?.branchId]);
 
-  // Track whether form has been initialized to avoid resetting after user edits
+
   const [formInitialized, setFormInitialized] = useState(false);
 
-  // ─── Form reset for sale / quotation / new ─────────────────────────────
+
 
   useEffect(() => {
-    // Skip if clients haven't loaded yet and this is a new sale (no sale/quotation)
+
     if (!sale && !quotation && clients.length === 0 && !formInitialized) return;
 
     if (quotation) {
@@ -350,9 +350,9 @@ export function useSaleFormLogic({
     setFormInitialized(true);
   }, [quotation, sale, form, clients, isAdmin, user, formInitialized]);
 
-  // ─── Default branch for non-admins ─────────────────────────────────────
-  // Depends on formInitialized because the form reset clears branchId;
-  // this effect must re-apply after the reset completes.
+
+
+
 
   useEffect(() => {
     if (!isAdmin && user?.branchId && user.branchId !== "none") {
@@ -360,7 +360,7 @@ export function useSaleFormLogic({
     }
   }, [user, isAdmin, form, formInitialized]);
 
-  // ─── Handlers ──────────────────────────────────────────────────────────
+
 
   const handleClientSelect = useCallback(
     (client: Client) => {
@@ -393,7 +393,7 @@ export function useSaleFormLogic({
       form.setValue(`items.${index}.price`, (product as Product).salePrice, {
         shouldDirty: true,
       });
-      // El precio por defecto (salePrice) es el precio de instalador
+
       form.setValue(
         `items.${index}.priceType`,
         "installer",
@@ -530,7 +530,7 @@ export function useSaleFormLogic({
     [form, openCashBranchIds, append],
   );
 
-  // ─── Stock validation ──────────────────────────────────────────────────
+
 
   const validateStock = useCallback(
     (
@@ -573,7 +573,7 @@ export function useSaleFormLogic({
           items.find((item) => item.productId === productId)?.productName ||
           "Producto";
 
-        // Try to find stock info from available products
+
         let availableStock = Infinity;
         if (products) {
           for (const ficha of products) {
@@ -598,9 +598,9 @@ export function useSaleFormLogic({
     [sale, watchItems, isAdmin, form, user],
   );
 
-  // ─── Submit ────────────────────────────────────────────────────────────
 
-  // Products ref for stock validation in submit
+
+
   const [validateProducts, setValidateProducts] = useState<Product[]>([]);
 
   const onSubmit = useCallback(
@@ -612,7 +612,7 @@ export function useSaleFormLogic({
           return;
         }
 
-        // Validate branch
+
         let finalBranchId: string | undefined = data.branchId || undefined;
         if (isAdmin) {
           if (!finalBranchId) {
@@ -629,7 +629,7 @@ export function useSaleFormLogic({
           }
         }
 
-        // Validate cash status
+
         try {
           const cashResponse = await apiFetchJson<{ isOpen: boolean }>(
             `/api/cash-records/open?checkOnly=true&branchId=${finalBranchId}`,
@@ -658,7 +658,7 @@ export function useSaleFormLogic({
 
         if (!validateStock(data.items, validateProducts)) return;
 
-        // Validate payments
+
         const activePayments = (data.payments || []).filter(
           (payment) => Number(payment.amount) > 0,
         );
@@ -714,7 +714,7 @@ export function useSaleFormLogic({
           );
           onSuccess();
         } catch (fetchError) {
-          // Network failure → queue offline
+
           const isNetworkError =
             fetchError instanceof Error &&
             (fetchError.message.includes("Failed to fetch") ||
@@ -785,7 +785,7 @@ export function useSaleFormLogic({
     ],
   );
 
-  // ─── Fase 12: avisar antes de salir si hay cambios sin guardar (77)
+
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (form.formState.isDirty && !isSubmitting) {
@@ -797,19 +797,19 @@ export function useSaleFormLogic({
     return () => window.removeEventListener("beforeunload", handler)
   }, [form.formState.isDirty, isSubmitting])
 
-  // ─── Fase 12: enfocar primer campo inválido al intentar enviar (78)
+
   useEffect(() => {
     const errors = form.formState.errors
     if (Object.keys(errors).length === 0) return
-    // Buscar primer campo con error y enfocarlo
+
     const firstErrorKey = Object.keys(errors)[0]
     const el = document.querySelector(`[name="${firstErrorKey}"]`) as HTMLElement | null
-    // Para arrays (items.0.productId) buscar por id o name que contenga
+
     const fallback = document.querySelector(`[id*="${firstErrorKey.split(".")[0]}"]`) as HTMLElement | null
     ;(el ?? fallback)?.focus()
   }, [form.formState.errors])
 
-  // ─── Barcode handler ──────────────────────────────────────────────────
+
 
   useEffect(() => {
     const handleBarcodeAddToCart = (
@@ -832,10 +832,10 @@ export function useSaleFormLogic({
   }, [addProductToCart]);
 
   return {
-    // Form
+
     form,
     fields,
-    // State
+
     isSubmitting,
     setIsSubmitting,
     clients,
@@ -851,15 +851,15 @@ export function useSaleFormLogic({
     isManualClient,
     setIsManualClient,
     isAdmin,
-    // Calculation engine
+
     subtotal,
     tax,
     total,
-    // Data fetching
+
     fetchClients,
     fetchBranches,
     fetchOpenCashBranches,
-    // Handlers
+
     handleClientSelect,
     handleProductSelect,
     handleAddItem,

@@ -31,11 +31,11 @@ export interface DashboardOperationalAlert {
   metric?: number;
 }
 
-/**
- * Lightweight user data stored in session/localStorage.
- * Mirrors the shape returned by the session endpoint and
- * validated by `ValidUser` in user-validation.ts.
- */
+
+
+
+
+
 export interface SessionUser {
   id: string;
   email: string;

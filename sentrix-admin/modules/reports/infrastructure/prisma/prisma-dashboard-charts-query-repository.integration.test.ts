@@ -5,17 +5,17 @@ import { Prisma, PrismaClient } from "@prisma/client"
 import { PrismaDashboardChartsQueryRepository } from "./prisma-dashboard-charts-query-repository"
 import { buildTestDatabaseUrl, truncateAllTables } from "@/test/integration-db"
 
-// ---------------------------------------------------------------------------
-// Test de integración REAL contra PostgreSQL para los charts del dashboard.
-//
-// Requisitos:
-//   - PostgreSQL local accesible desde DATABASE_URL (.env)
-//   - Ejecutar con: bun run test:integration
-//
-// El globalSetup (test/integration-global-setup.ts) recrea la base aislada
-// `somme_test` y aplica las migraciones antes de correr este archivo. Cada
-// test arranca con tablas vacías (truncateAllTables + seed en beforeEach).
-// ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
 
 loadEnv({ path: resolve(process.cwd(), ".env") })
 
@@ -108,7 +108,7 @@ describe("PrismaDashboardChartsQueryRepository (integración real con PostgreSQL
 
   it("cuenta transacciones y montos por método sin bucket mixto", async () => {
     const today = new Date()
-    // Venta con pago dividido: 40 total (25 efectivo + 15 QR)
+
     await prisma.sale.create({
       data: createSaleInput({
         date: today,
@@ -120,11 +120,11 @@ describe("PrismaDashboardChartsQueryRepository (integración real con PostgreSQL
         ] as unknown as Prisma.InputJsonValue,
       }),
     })
-    // Venta legacy de pago único: 60 en efectivo
+
     await prisma.sale.create({
       data: createSaleInput({ date: today, total: 60, paymentMethod: "efectivo" }),
     })
-    // Venta cancelada: NO debe contar
+
     await prisma.sale.create({
       data: createSaleInput({
         date: today,
@@ -137,8 +137,8 @@ describe("PrismaDashboardChartsQueryRepository (integración real con PostgreSQL
     const repository = new PrismaDashboardChartsQueryRepository(prisma)
     const charts = await repository.getCharts({ period: "7days" })
 
-    // efectivo: 25 (mixta) + 60 (única) = 85 en 2 transacciones
-    // qr: 15 en 1 transacción — sin bucket "mixto" ni "tarjeta" (cancelada)
+
+
     expect(charts.paymentMethods).toEqual([
       { method: "efectivo", count: 2, total: 85 },
       { method: "qr", count: 1, total: 15 },
@@ -158,7 +158,7 @@ describe("PrismaDashboardChartsQueryRepository (integración real con PostgreSQL
     const repository = new PrismaDashboardChartsQueryRepository(prisma)
     const charts = await repository.getCharts({ period: "year" })
 
-    // La venta de hoy cae dentro del rango de 1 año y se agrupa por día
+
     expect(charts.salesByDay.some((day) => day.total === 100)).toBe(true)
     expect(charts.paymentMethods).toEqual([
       { method: "efectivo", count: 1, total: 100 },

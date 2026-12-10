@@ -119,7 +119,7 @@ export function CashCloseDialog({
       ]}
     >
       <div className="space-y-6">
-        {/* Información de la Caja */}
+
         <div className="grid grid-cols-3 gap-2 sm:gap-4">
           <div className="space-y-1">
             <div className="flex items-center text-muted-foreground text-[10px] sm:text-xs uppercase font-semibold">
@@ -159,7 +159,7 @@ export function CashCloseDialog({
 
         <Separator />
 
-        {/* Resumen de Ventas */}
+
         <div>
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Receipt className="h-4 w-4" /> Resumen del Día
@@ -202,7 +202,7 @@ export function CashCloseDialog({
 
         <Separator />
 
-        {/* Ingresos por Método de Pago */}
+
         <div>
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <TrendingUp className="h-4 w-4" /> Ingresos por Método de Pago
@@ -260,7 +260,7 @@ export function CashCloseDialog({
 
         <Separator />
 
-        {/* Egresos */}
+
         <div>
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Receipt className="h-4 w-4" /> Egresos de Efectivo
@@ -303,7 +303,7 @@ export function CashCloseDialog({
 
         <Separator />
 
-        {/* Conciliación */}
+
         <div>
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Calculator className="h-4 w-4" /> Conciliación de Caja
@@ -343,10 +343,10 @@ export function CashCloseDialog({
             </div>
             <div
               className={`p-3 rounded-lg border col-span-2 md:col-span-4 ${
-                !hasCashCount 
-                  ? "bg-blue-50 border-blue-200" 
-                  : hasDiscrepancy 
-                    ? "bg-orange-50 border-orange-200" 
+                !hasCashCount
+                  ? "bg-blue-50 border-blue-200"
+                  : hasDiscrepancy
+                    ? "bg-orange-50 border-orange-200"
                     : "bg-green-50 border-green-200"
               }`}
             >
@@ -378,7 +378,7 @@ export function CashCloseDialog({
                   </div>
                   {hasDiscrepancy && (
                     <p className="text-xs text-orange-600 mt-2">
-                      Diferencia entre efectivo esperado ({formatCurrency(reconciliation.expectedCash)}) 
+                      Diferencia entre efectivo esperado ({formatCurrency(reconciliation.expectedCash)})
                       y efectivo contado ({formatCurrency(reconciliation.finalCashCount)})
                     </p>
                   )}
@@ -390,7 +390,7 @@ export function CashCloseDialog({
 
         <Separator />
 
-        {/* Formulario de Cierre */}
+
         <div>
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Calculator className="h-4 w-4" /> Conteo Físico
@@ -425,7 +425,7 @@ export function CashCloseDialog({
           </div>
         </div>
 
-        {/* Alerta de Discrepancia */}
+
         {hasDiscrepancy && (
           <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
             <div className="flex items-start gap-3">

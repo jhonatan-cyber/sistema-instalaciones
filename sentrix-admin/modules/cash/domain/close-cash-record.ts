@@ -103,8 +103,8 @@ export function calculateCashClosureReconciliation(input: {
   const totalPurchases = input.purchases.reduce((sum, purchase) => sum + purchase.total, 0)
   const totalCancelled = cancelledSales.reduce((sum, sale) => sum + sale.total, 0)
 
-  // El ledger es la fuente única cuando existen movimientos publicados; si no,
-  // caemos al cálculo legacy por compatibilidad con cajas anteriores.
+
+
   const usesLedger = input.ledger !== undefined && input.ledger !== null && input.ledger.hasLedgerMovements
   const salesIncome = Object.values(paymentTotals).reduce((sum, amount) => sum + amount, 0)
   const totalIncome = usesLedger ? input.ledger!.totalIncome : salesIncome

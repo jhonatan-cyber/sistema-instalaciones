@@ -38,10 +38,10 @@ interface ClientsContentProps {
 }
 
 export function ClientsContent({
-  
+
   paginatedClients,
   isLoading,
-  
+
   search,
   statusFilter,
   itemsPerPage,
@@ -61,7 +61,7 @@ export function ClientsContent({
   canViewDetails,
   canToggleStatus,
 }: ClientsContentProps) {
-  // Wrapper para onToggleActive para que coincida con la firma esperada por los componentes
+
   const handleToggleClientActive = (client: Client) => {
     const nextActive = !client.active
     onToggleActive(client, nextActive)
@@ -69,7 +69,7 @@ export function ClientsContent({
 
   return (
     <>
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <ClientsStats
           totalClients={stats.total}

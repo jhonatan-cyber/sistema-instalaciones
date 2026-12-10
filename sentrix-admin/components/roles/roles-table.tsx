@@ -60,7 +60,7 @@ export function RolesTable({
 
   return (
     <>
-      {/* Vista de escritorio */}
+
       <div className="hidden md:block rounded-md border">
         <Table>
           <TableHeader>
@@ -105,7 +105,7 @@ export function RolesTable({
         </Table>
       </div>
 
-      {/* Vista móvil */}
+
       <RolesMobileView
         roles={roles}
         isLoading={false}
@@ -159,7 +159,7 @@ function EmptyState() {
 
 function StatusBadge({ status }: { status: string }) {
   const isActive = status === "active";
-  
+
   return (
     <Badge
       variant={isActive ? "default" : "secondary"}
@@ -248,8 +248,8 @@ function ActionButtons({
             size="sm"
             onClick={() => onToggleRoleStatus(role)}
             className={`h-8 w-8 p-0 ${
-              isActive 
-                ? "text-orange-600 hover:text-orange-700 hover:bg-orange-50" 
+              isActive
+                ? "text-orange-600 hover:text-orange-700 hover:bg-orange-50"
                 : "text-green-600 hover:text-green-700 hover:bg-green-50"
             }`}
           >

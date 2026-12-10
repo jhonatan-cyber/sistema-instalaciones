@@ -59,7 +59,7 @@ export function AttendanceDetailDialog({
       ]}
     >
       <div className="space-y-3 sm:space-y-4 md:space-y-6">
-        {/* Información General */}
+
         <div className="space-y-2 sm:space-y-3">
           <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Información General
@@ -84,7 +84,7 @@ export function AttendanceDetailDialog({
 
         <div className="border-t pt-2 sm:pt-3" />
 
-        {/* Horarios */}
+
         <div className="space-y-2 sm:space-y-3">
           <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Horarios
@@ -128,7 +128,7 @@ export function AttendanceDetailDialog({
 
         <div className="border-t pt-2 sm:pt-3" />
 
-        {/* Estado y Detalles */}
+
         <div className="space-y-2 sm:space-y-3">
           <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Estado y Detalles

@@ -39,18 +39,18 @@ export async function GET(
 
     return NextResponse.json({ data: quoteRequest })
   } catch (error) {
-    
+
     const errorId = Math.random().toString(36).slice(2, 9)
-    
-    // Log error without console.error for production
-    
-    
- 
+
+
+
+
+
 
     if (error instanceof Error) {
       if (error.message.includes('not found')) {
         return NextResponse.json(
-          { 
+          {
             error: "Solicitud no encontrada. Verifique el ID e intente nuevamente.",
             errorId,
             retryable: false
@@ -58,10 +58,10 @@ export async function GET(
           { status: 404 }
         )
       }
-      
+
       if (error.message.includes('database')) {
         return NextResponse.json(
-          { 
+          {
             error: "Error en la base de datos. Por favor, intente nuevamente.",
             errorId,
             retryable: true
@@ -72,7 +72,7 @@ export async function GET(
     }
 
     return NextResponse.json(
-      { 
+      {
         error: "No se pudo cargar la solicitud. Por favor, contacte al soporte.",
         errorId,
         retryable: false
@@ -102,7 +102,7 @@ export async function PATCH(
     const status = body.status?.trim()
     if (!status || !ALLOWED_STATUS.has(status)) {
       return NextResponse.json(
-        { 
+        {
           error: `Estado inválido. Estados permitidos: ${Array.from(ALLOWED_STATUS).join(', ')}.`,
           field: "status",
           allowedValues: Array.from(ALLOWED_STATUS)
@@ -111,11 +111,11 @@ export async function PATCH(
       )
     }
 
-    // Validación mejorada de datos
+
     const statusNotes = body.statusNotes?.trim()
     if (statusNotes && statusNotes.length > 1000) {
       return NextResponse.json(
-        { 
+        {
           error: "Las notas de estado no pueden exceder 1000 caracteres.",
           field: "statusNotes"
         },
@@ -126,7 +126,7 @@ export async function PATCH(
     const quotationId = body.quotationId?.trim()
     if (quotationId && quotationId.length > 50) {
       return NextResponse.json(
-        { 
+        {
           error: "El ID de cotización no es válido.",
           field: "quotationId"
         },
@@ -134,7 +134,7 @@ export async function PATCH(
       )
     }
 
-    // Obtener el estado anterior antes de actualizar
+
     const oldRequest = await prisma.storeQuotationRequest.findUnique({
       where: { id },
       select: { status: true, quotationId: true }
@@ -161,7 +161,7 @@ export async function PATCH(
       },
     })
 
-    // Enviar notificaciones si el estado cambió
+
     if (oldRequest && oldRequest.status !== status) {
       try {
         await sendStatusChangeEmail({
@@ -189,8 +189,8 @@ export async function PATCH(
           }
         })
       } catch (notificationError) {
-        // Log notification error without console.error
-       
+
+
         await logNotificationEvent({
           type: 'email_failed',
           requestId: updated.id,
@@ -203,7 +203,7 @@ export async function PATCH(
       }
     }
 
-    // Si se generó una cotización y no existía antes
+
     if (body.quotationId && !oldRequest?.quotationId) {
       try {
         await sendQuotationGeneratedEmail({
@@ -215,26 +215,26 @@ export async function PATCH(
           quotationId: body.quotationId.trim()
         })
       } catch  {
-        // Log email error without console.error
-      
+
+
       }
     }
 
     return NextResponse.json({ data: updated })
   } catch (error) {
-    
+
     const errorId = Math.random().toString(36).slice(2, 9)
 
-    // Log error without console.error for production
-    
-    
-    // Use a proper logging service in production
-  
+
+
+
+
+
 
     if (error instanceof Error) {
       if (error.message.includes('not found')) {
         return NextResponse.json(
-          { 
+          {
             error: "Solicitud no encontrada. Verifique el ID e intente nuevamente.",
             errorId,
             retryable: false
@@ -242,10 +242,10 @@ export async function PATCH(
           { status: 404 }
         )
       }
-      
+
       if (error.message.includes('constraint')) {
         return NextResponse.json(
-          { 
+          {
             error: "Error de integridad de datos. Verifique los valores proporcionados.",
             errorId,
             retryable: false
@@ -253,10 +253,10 @@ export async function PATCH(
           { status: 400 }
         )
       }
-      
+
       if (error.message.includes('database')) {
         return NextResponse.json(
-          { 
+          {
             error: "Error en la base de datos. Por favor, intente nuevamente.",
             errorId,
             retryable: true
@@ -267,7 +267,7 @@ export async function PATCH(
     }
 
     return NextResponse.json(
-      { 
+      {
         error: "No se pudo actualizar la solicitud. Por favor, contacte al soporte.",
         errorId,
         retryable: false

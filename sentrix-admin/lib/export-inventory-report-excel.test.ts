@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { exportInventoryReportExcel } from "./export-inventory-report-excel"
 
-// ── Mocks ───────────────────────────────────────────────────────────────────
+
 
 const worksheetRows: Array<Record<string, unknown>>[] = []
 const worksheetNames: string[] = []
@@ -58,7 +58,7 @@ vi.mock("exceljs", () => {
 
 vi.mock("file-saver", () => ({ saveAs: vi.fn() }))
 
-// ── Test data ───────────────────────────────────────────────────────────────
+
 
 const baseData = {
   totalProducts: 120,
@@ -100,7 +100,7 @@ const opts = {
   categoryName: "Todas las categorías",
 }
 
-// ── Tests ───────────────────────────────────────────────────────────────────
+
 
 describe("exportInventoryReportExcel", () => {
   beforeEach(() => {
@@ -148,7 +148,7 @@ describe("exportInventoryReportExcel", () => {
 
     const summaryRows = worksheetRows[0]
     const marginRow = summaryRows.find((r) => r.metric === "Margen Promedio")
-    // (80000 - 50000) / 80000 = 37.5%
+
     expect(marginRow?.value).toBe("37.5%")
   })
 
@@ -157,7 +157,7 @@ describe("exportInventoryReportExcel", () => {
 
     const summaryRows = worksheetRows[0]
     const ratioRow = summaryRows.find((r) => r.metric === "Ratio inversión/ganancia")
-    // 50000 / (50000 + 30000) = 62.5% rounds to 63%, 30000 / 80000 = 37.5% rounds to 38%
+
     expect(ratioRow?.value).toContain("63%")
     expect(ratioRow?.value).toContain("38%")
   })
@@ -176,12 +176,12 @@ describe("exportInventoryReportExcel", () => {
     await exportInventoryReportExcel(baseData, opts)
 
     const catRows = worksheetRows[1]
-    // Audio: (32000 - 20000) / 32000 = 37.5%
+
     const audioRow = catRows.find((r) => r.category === "Audio")
     expect(audioRow?.profit).toBe(12000)
     expect(audioRow?.margin).toBe("37.5%")
 
-    // Accesorios: (48000 - 30000) / 48000 = 37.5%
+
     const accRow = catRows.find((r) => r.category === "Accesorios")
     expect(accRow?.margin).toBe("37.5%")
   })
@@ -202,7 +202,7 @@ describe("exportInventoryReportExcel", () => {
 
     const lowRows = worksheetRows[4]
     expect(lowRows).toHaveLength(1)
-    expect(lowRows[0].deficit).toBe(8) // minimumStock(10) - stock(2)
+    expect(lowRows[0].deficit).toBe(8)
   })
 
   it("maps status to Spanish labels in product list", async () => {
@@ -233,7 +233,7 @@ describe("exportInventoryReportExcel", () => {
 
     await exportInventoryReportExcel(emptyData, opts)
 
-    // Only Resumen should be created
+
     expect(worksheetNames).toEqual(["Resumen"])
   })
 
@@ -261,9 +261,9 @@ describe("exportInventoryReportExcel", () => {
 
     await exportInventoryReportExcel(noProfitData, opts)
 
-    // Rentabilidad sheet should not be created
+
     expect(worksheetNames).not.toContain("Rentabilidad")
-    // But all other sheets should still exist
+
     expect(worksheetNames).toContain("Resumen")
     expect(worksheetNames).toContain("Listado Completo")
   })

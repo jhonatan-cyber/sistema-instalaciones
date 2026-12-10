@@ -6,7 +6,7 @@ import { reportOperationalEvent } from "@/lib/operational-events";
 const syncLogPrefix = "🔄 [SYNC]";
 
 const CONFIG = {
-  CLEANUP_INTERVAL_MS: 30 * 1000, // 30 segundos
+  CLEANUP_INTERVAL_MS: 30 * 1000,
   RETENTION_DAYS: 7,
   DEFAULT_MAX_RETRIES: 3,
   SYNC_TAG: "background-sync",
@@ -52,13 +52,13 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Agrega datos a la cola de sincronización
-   * @param type Tipo de sincronización
-   * @param data Datos a sincronizar
-   * @param maxRetries Máximo número de reintentos
-   * @returns ID único del item de sincronización
-   */
+
+
+
+
+
+
+
   async addToSync(
     type: SyncData["type"],
     data: SyncData["data"],
@@ -71,7 +71,7 @@ class PWABackgroundSync {
     const id = this.generateSyncId(type);
 
     try {
-      // Comprimir imagen si es necesario
+
       const syncDataContent = await this.prepareDataForSync(type, data);
 
       const syncData: SyncData = {
@@ -86,7 +86,7 @@ class PWABackgroundSync {
       this.pendingSync.set(id, syncData);
       await pwaDB.addToSync(syncData);
 
-      // Intentar sincronizar inmediatamente si hay conexión
+
       if (navigator.onLine) {
         void this.processPendingSync();
       } else {
@@ -100,16 +100,16 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Genera un ID único para un item de sincronización
-   */
+
+
+
   private generateSyncId(type: string): string {
     return `${type}-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
   }
 
-  /**
-   * Prepara los datos para sincronización
-   */
+
+
+
   private async prepareDataForSync(
     type: SyncData["type"],
     data: SyncData["data"],
@@ -123,9 +123,9 @@ class PWABackgroundSync {
     return data;
   }
 
-  /**
-   * Comprime imagen para sincronización
-   */
+
+
+
   private async compressImageForSync(data: SyncPhotoData): Promise<SyncPhotoData> {
     try {
       const compression = getPWACompression();
@@ -143,9 +143,9 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Procesa la cola de sincronización pendiente
-   */
+
+
+
   private async processPendingSync(): Promise<void> {
     if (this.syncInProgress || this.pendingSync.size === 0) {
       return;
@@ -165,9 +165,9 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Procesa un item de sincronización individual
-   */
+
+
+
   private async processSingleItem(
     id: string,
     syncData: SyncData,
@@ -183,9 +183,9 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Maneja errores de sincronización
-   */
+
+
+
   private async handleSyncError(id: string, syncData: SyncData): Promise<void> {
     syncData.retries++;
 
@@ -207,9 +207,9 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Sincroniza un item basado en su tipo
-   */
+
+
+
   private async syncItem(syncData: SyncData): Promise<void> {
     const { type, data } = syncData;
 
@@ -233,9 +233,9 @@ class PWABackgroundSync {
     await handler(data);
   }
 
-  /**
-   * Sincroniza con endpoints JSON genéricos
-   */
+
+
+
   private async syncWithEndpoint(
     data: SyncData["data"],
     type: string,
@@ -256,9 +256,9 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Sincroniza asistencia con endpoint dinámico
-   */
+
+
+
   private async syncAttendance(data: SyncData["data"]): Promise<void> {
     const endpoint =
       data.type === "check-in"
@@ -268,19 +268,19 @@ class PWABackgroundSync {
     await this.syncWithEndpoint(data, "attendance", endpoint);
   }
 
-  /**
-   * Sincroniza fotos con FormData
-   */
+
+
+
   private async syncPhoto(photoData: SyncPhotoData): Promise<void> {
     const formData = new FormData();
 
-    // Agregar archivo
+
     const file = await this.getPhotoFile(photoData);
     if (file) {
       formData.append("file", file, photoData.filename || "photo.webp");
     }
 
-    // Agregar metadata
+
     formData.append(
       "metadata",
       JSON.stringify({
@@ -302,9 +302,9 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Obtiene el archivo de foto (Blob o File)
-   */
+
+
+
   private async getPhotoFile(
     photoData: SyncPhotoData,
   ): Promise<Blob | File | null> {
@@ -319,9 +319,9 @@ class PWABackgroundSync {
     return null;
   }
 
-  /**
-   * Notifica al service worker del éxito de sincronización
-   */
+
+
+
   private notifyServiceWorkerSuccess(syncData: SyncData): void {
     if (
       typeof window === "undefined" ||
@@ -337,9 +337,9 @@ class PWABackgroundSync {
     });
   }
 
-  /**
-   * Registra background sync con el service worker
-   */
+
+
+
   private async registerBackgroundSync(): Promise<void> {
     if (
       typeof window === "undefined" ||
@@ -358,20 +358,20 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Configura event listeners del navegador
-   */
+
+
+
   private setupEventListeners(): void {
     if (typeof window === "undefined") return;
 
-    // Sincronizar cuando vuelva la conexión
+
     const onlineHandler = () => {
       void this.processPendingSync();
     };
 
     window.addEventListener("online", onlineHandler);
 
-    // Escuchar mensajes del service worker
+
     if ("serviceWorker" in navigator) {
       const messageHandler = (event: MessageEvent) => {
         if (event.data?.type === "BACKGROUND_SYNC") {
@@ -382,23 +382,23 @@ class PWABackgroundSync {
       navigator.serviceWorker.addEventListener("message", messageHandler);
     }
 
-    // Sincronizar periódicamente
+
     this.syncTimer = setInterval(() => {
       if (navigator.onLine && this.pendingSync.size > 0) {
         void this.processPendingSync();
       }
     }, CONFIG.CLEANUP_INTERVAL_MS);
 
-    // Limpiar datos antiguos periódicamente
+
     this.cleanupTimer = setInterval(
       () => void this.cleanOldItems(),
-      CONFIG.CLEANUP_INTERVAL_MS * 24, // Cada 24 horas
+      CONFIG.CLEANUP_INTERVAL_MS * 24,
     );
   }
 
-  /**
-   * Carga la cola de sincronización desde IndexedDB
-   */
+
+
+
   private async loadPendingSync(): Promise<void> {
     try {
       const savedItems = await pwaDB.getAllSyncItems();
@@ -410,9 +410,9 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Obtiene estadísticas de la cola de sincronización
-   */
+
+
+
   getSyncStats(): {
     pendingItems: number;
     itemsByType: Record<string, number>;
@@ -445,9 +445,9 @@ class PWABackgroundSync {
     };
   }
 
-  /**
-   * Limpia items antiguos de la cola
-   */
+
+
+
   async cleanOldItems(): Promise<void> {
     const retentionMs = CONFIG.RETENTION_DAYS * 24 * 60 * 60 * 1000;
     const cutoffTime = Date.now() - retentionMs;
@@ -460,16 +460,16 @@ class PWABackgroundSync {
     }
   }
 
-  /**
-   * Fuerza sincronización manual de todos los items pendientes
-   */
+
+
+
   async forceSync(): Promise<void> {
     await this.processPendingSync();
   }
 
-  /**
-   * Limpia recursos al destruir
-   */
+
+
+
   destroy(): void {
     if (this.syncTimer) {
       clearInterval(this.syncTimer);
@@ -482,9 +482,9 @@ class PWABackgroundSync {
   }
 }
 
-/**
- * Hook de React para usar Background Sync en componentes
- */
+
+
+
 export function usePWABackgroundSync() {
   const sync = PWABackgroundSync.getInstance();
 

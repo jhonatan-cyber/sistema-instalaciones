@@ -1,13 +1,13 @@
-/**
- * Order Repository Ports
- * Interface definitions for order data access
- */
+
+
+
+
 
 import type { OrderInput } from "../../domain/order";
 
-/* ============================================================================
- * Response Types
- * ============================================================================ */
+
+
+
 
 export interface OrderItemResponse {
   id: string;
@@ -65,9 +65,9 @@ export interface OrderResponse {
   payments: OrderPaymentResponse[];
 }
 
-/* ============================================================================
- * Admin Response Types (Raw SQL)
- * ============================================================================ */
+
+
+
 
 export interface StoreOrderRow {
   id: string;
@@ -134,9 +134,9 @@ export interface PaymentEmailEventRow {
   matchStatus: string;
 }
 
-/* ============================================================================
- * Repository Interfaces
- * ============================================================================ */
+
+
+
 
 export interface CreateOrderRepository {
   create(input: OrderInput): Promise<OrderResponse>;

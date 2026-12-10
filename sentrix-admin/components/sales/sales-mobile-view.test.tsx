@@ -152,7 +152,7 @@ describe("SalesMobileView", () => {
     await user.click(screen.getByRole("button", { name: "Más acciones" }));
     expect(screen.queryByText("Ver detalle")).not.toBeInTheDocument();
     expect(screen.queryByText("Anular venta")).not.toBeInTheDocument();
-    // Editar sigue disponible
+
     await waitFor(() => expect(screen.getByText("Editar")).toBeInTheDocument());
   });
 
@@ -163,7 +163,7 @@ describe("SalesMobileView", () => {
     await user.click(screen.getByRole("button", { name: "Más acciones" }));
     expect(screen.queryByText("Editar")).not.toBeInTheDocument();
     expect(screen.queryByText("Anular venta")).not.toBeInTheDocument();
-    // Ver detalle sí
+
     await waitFor(() => expect(screen.getByText("Ver detalle")).toBeInTheDocument());
   });
 });

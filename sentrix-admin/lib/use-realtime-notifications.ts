@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback, useRef } from "react"
 import { getPusherClient, getUserChannel } from "@/lib/pusher"
 import type { Channel } from "pusher-js"
 import type Pusher from "pusher-js"
-// ========== CONFIGURACIÓN ==========
+
 
 const CONFIG = {
   NOTIFICATIONS_PREFIX: "🔔",
@@ -17,11 +17,11 @@ const CONFIG = {
 
 const notificationPrefix = `${CONFIG.NOTIFICATIONS_PREFIX} RealtimeNotifications`
 
-// ========== INTERFACES ==========
 
-/**
- * Notificación en tiempo real recibida desde Pusher
- */
+
+
+
+
 export interface RealtimeNotification {
   id: string
   userId: string
@@ -34,9 +34,9 @@ export interface RealtimeNotification {
   createdAt: string
 }
 
-/**
- * Estado del hook de notificaciones en tiempo real
- */
+
+
+
 export interface UseRealtimeNotificationsState {
   notifications: RealtimeNotification[]
   unreadCount: number
@@ -44,9 +44,9 @@ export interface UseRealtimeNotificationsState {
   error: string | null
 }
 
-/**
- * Retorno del hook useRealtimeNotifications
- */
+
+
+
 export interface UseRealtimeNotificationsReturn extends UseRealtimeNotificationsState {
   addNotification: (notification: RealtimeNotification) => void
   markAsRead: (notificationId: string) => void
@@ -55,14 +55,14 @@ export interface UseRealtimeNotificationsReturn extends UseRealtimeNotifications
   removeNotification: (notificationId: string) => void
 }
 
-// ========== PRIVATE HELPERS ==========
 
-/**
- * Valida que una notificación tenga los campos requeridos
- * @private
- * @param notification - Notificación a validar
- * @returns true si es válida, false en caso contrario
- */
+
+
+
+
+
+
+
 function validateNotification(notification: unknown): notification is RealtimeNotification {
   if (!notification || typeof notification !== "object") return false
 
@@ -78,13 +78,13 @@ function validateNotification(notification: unknown): notification is RealtimeNo
   )
 }
 
-/**
- * Limita el array de notificaciones a un máximo
- * @private
- * @param notifications - Array de notificaciones
- * @param maxSize - Tamaño máximo
- * @returns Array limitado
- */
+
+
+
+
+
+
+
 function limitNotifications(
   notifications: RealtimeNotification[],
   maxSize: number
@@ -96,42 +96,42 @@ function limitNotifications(
   return notifications.slice(0, maxSize)
 }
 
-/**
- * Calcula el conteo de notificaciones no leídas
- * @private
- * @param notifications - Array de notificaciones
- * @returns Número de notificaciones no leídas
- */
 
 
-// ========== HOOK ==========
 
-/**
- * Hook para gestionar notificaciones en tiempo real via Pusher
- * Suscribe al canal privado del usuario y escucha nuevas notificaciones
- *
- * @param userId - ID del usuario (null para desactivar suscripción)
- * @returns Estado y métodos para gestionar notificaciones
- *
- * @example
- * const { notifications, unreadCount, isConnected } = useRealtimeNotifications(userId)
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 export function useRealtimeNotifications(userId: string | null): UseRealtimeNotificationsReturn {
   const [notifications, setNotifications] = useState<RealtimeNotification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [isConnected, setIsConnected] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Ref para rastrear reintentos de conexión
+
   const retryCountRef = useRef(0)
   const channelRef = useRef<Channel | null>(null)
   const pusherRef = useRef<Pusher | null>(null)
   const [retryKey, setRetryKey] = useState(0)
 
-  /**
-   * Añade una nueva notificación al inicio del array
-   * @private
-   */
+
+
+
+
   const addNotification = useCallback((notification: RealtimeNotification) => {
     try {
       if (!validateNotification(notification)) {
@@ -152,10 +152,10 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
     }
   }, [])
 
-  /**
-   * Marca una notificación como leída
-   * @private
-   */
+
+
+
+
   const markAsRead = useCallback((notificationId: string) => {
     try {
       setNotifications((prev) =>
@@ -167,10 +167,10 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
     }
   }, [])
 
-  /**
-   * Marca todas las notificaciones como leídas
-   * @private
-   */
+
+
+
+
   const markAllAsRead = useCallback(() => {
     try {
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
@@ -180,10 +180,10 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
     }
   }, [])
 
-  /**
-   * Elimina una notificación específica
-   * @private
-   */
+
+
+
+
   const removeNotification = useCallback((notificationId: string) => {
     try {
       setNotifications((prev) => {
@@ -198,10 +198,10 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
     }
   }, [])
 
-  /**
-   * Limpia todas las notificaciones
-   * @private
-   */
+
+
+
+
   const clearNotifications = useCallback(() => {
     try {
       setNotifications([])
@@ -211,9 +211,9 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
     }
   }, [])
 
-  /**
-   * Configura la suscripción a Pusher
-   */
+
+
+
   useEffect(() => {
     if (!userId) {
       setIsConnected(false)
@@ -229,16 +229,16 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
       pusherRef.current = pusher
       const channelName = getUserChannel(userId)
 
-      // Suscribir al canal privado
+
       const channel = pusher.subscribe(channelName)
       channelRef.current = channel
 
-      // Escuchar eventos de nueva notificación
+
       channel.bind(CONFIG.CHANNEL_EVENT, (data: unknown) => {
         addNotification(data as RealtimeNotification)
       })
 
-      // Manejar eventos de conexión
+
       channel.bind("pusher:subscription_succeeded", () => {
         setIsConnected(true)
         setError(null)
@@ -251,7 +251,7 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
         setError("Error de conexión con Pusher")
       })
 
-      // Cleanup al desmontar
+
       return () => {
         try {
           pusher.unsubscribe(channelName)
@@ -266,7 +266,7 @@ export function useRealtimeNotifications(userId: string | null): UseRealtimeNoti
       setError(errorMessage)
       setIsConnected(false)
 
-      // Reintentar conexión
+
       if (retryCountRef.current < CONFIG.RETRY_ATTEMPTS) {
         retryCountRef.current++
         const timeout = setTimeout(() => {

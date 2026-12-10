@@ -42,17 +42,17 @@ export interface DashboardFinancialData {
   }
 }
 
-// Polling de 60s: mantiene los KPIs del dashboard al día sin recargar la página
-// ni depender solo de la invalidación al crear ventas.
+
+
 const DASHBOARD_REFRESH_INTERVAL = 60_000
 
-/**
- * `initialData` lo envía el Server Component del dashboard: evita el skeleton y
- * la petición inicial. Se marca como fresco durante el intervalo de polling
- * para que el primer refetch ocurra cuando toca, no al montar.
- */
 
-/** KPIs del dashboard (stats del día, stock, comisiones, alertas). */
+
+
+
+
+
+
 export function useDashboardStats(
   enabled: boolean,
   initialData?: DashboardStatsData,
@@ -68,7 +68,7 @@ export function useDashboardStats(
   })
 }
 
-/** Datos de los gráficos (ventas por día, top productos, categorías, métodos). */
+
 export function useDashboardCharts(
   period: string,
   enabled: boolean,
@@ -86,7 +86,7 @@ export function useDashboardCharts(
   })
 }
 
-/** Sucursales para los selectores de las tarjetas financieras. */
+
 export function useDashboardBranches(
   enabled: boolean,
   initialData?: DashboardBranch[],
@@ -104,12 +104,12 @@ export function useDashboardBranches(
   })
 }
 
-/**
- * Datos financieros (gastos, inventario, ventas) filtrados por fecha/sucursal.
- * Debounce de 300ms: evita un fetch por cada keystroke al cambiar los filtros.
- * El query solo se activa cuando el debounce se asienta (debounced === params),
- * así nunca se fetcha un estado intermedio del formulario.
- */
+
+
+
+
+
+
 export function useDashboardFinancial(params: string, enabled: boolean) {
   const [debounced, setDebounced] = useState(params)
 

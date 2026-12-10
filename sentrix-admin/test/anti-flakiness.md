@@ -12,7 +12,7 @@ usa hoy en la suite.
 
 ---
 
-## 1. Aserciones async: `waitFor` con query fresca
+
 
 **Anti-patrón (flaky):**
 
@@ -119,8 +119,8 @@ diálogos y popovers:
 
 ```tsx
 const { container } = render(<Dialog open>...</Dialog>);
-expect(screen.getByText("Título")).toBeInTheDocument(); // vive en body
-expect(container.querySelector("[data-slot=...]")).toBeNull(); // no está en container
+expect(screen.getByText("Título")).toBeInTheDocument();
+expect(container.querySelector("[data-slot=...]")).toBeNull();
 ```
 
 **Relacionado:** los componentes `Content` de Radix **solo se montan cuando el
@@ -183,7 +183,7 @@ del día; los días de otros meses tienen `data-outside` en el `td`.
 **Patrón:**
 
 ```tsx
-// click al <button> del mes actual (userEvent/fireEvent sobre el td no dispara onSelect)
+
 const day = container.querySelector('button[data-day="2026-08-05"]');
 fireEvent.click(day!);
 ```

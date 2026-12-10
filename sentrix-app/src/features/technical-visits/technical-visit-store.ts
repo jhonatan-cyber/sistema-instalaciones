@@ -169,6 +169,6 @@ export function deleteTechnicalVisitPhoto(uri: string): void {
     const file = new File(uri)
     if (file.exists) file.delete()
   } catch {
-    // Missing or inaccessible files should not block saving the report.
+
   }
 }

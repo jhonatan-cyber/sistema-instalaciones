@@ -5,8 +5,8 @@ interface ComparisonStore {
   selectedProducts: string[]
   selectedSpecs: string[]
   isComparisonMode: boolean
-  
-  // Actions
+
+
   toggleProduct: (productId: string) => void
   removeProduct: (productId: string) => void
   clearComparison: () => void
@@ -26,7 +26,7 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => ({
       const newSelected = isSelected
         ? state.selectedProducts.filter(id => id !== productId)
         : [...state.selectedProducts, productId]
-      
+
       return {
         selectedProducts: newSelected,
         isComparisonMode: newSelected.length > 0
@@ -58,7 +58,7 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => ({
       const newSpecs = isSelected
         ? state.selectedSpecs.filter(s => s !== spec)
         : [...state.selectedSpecs, spec]
-      
+
       return { selectedSpecs: newSpecs }
     })
   },
@@ -70,7 +70,7 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => ({
   getComparison: (products: Product[]) => {
     const { selectedProducts, selectedSpecs } = get()
     const comparisonProducts = products.filter(p => selectedProducts.includes(p.id))
-    
+
     return {
       products: comparisonProducts,
       selectedSpecs

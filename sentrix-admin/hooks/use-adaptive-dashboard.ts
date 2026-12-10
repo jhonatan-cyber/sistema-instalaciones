@@ -44,7 +44,7 @@ export interface ModuleStats {
     todayScheduled: number;
     monthCompleted: number;
     avgDuration: number;
-    myPendingCount?: number; // Para técnicos específicos
+    myPendingCount?: number;
   };
   quotations?: {
     activeCount: number;
@@ -74,13 +74,13 @@ export interface ModuleStats {
     totalActive: number;
     withProducts: number;
     totalProducts: number;
-    myVehicles?: number; // Para técnicos específicos
+    myVehicles?: number;
   };
 }
 
-// readonly string[] (no un literal union) para que los consumidores puedan
-// pasar módulos personalizados en tests y el hook sea compatible con la API
-// anterior, que devolvía string[].
+
+
+
 const ALL_MODULES: readonly string[] = [
   "sales",
   "inventory",
@@ -95,8 +95,8 @@ const ALL_MODULES: readonly string[] = [
   "vehiculos",
 ];
 
-// Polling de 60s: la vista adaptativa se mantiene al día sin recargar la
-// página, igual que los stats/charts del dashboard completo.
+
+
 const ADAPTIVE_REFRESH_INTERVAL = 60_000;
 
 export function useAdaptiveDashboard() {
@@ -127,8 +127,8 @@ export function useAdaptiveDashboard() {
   return {
     dashboardData: query.data ?? {},
     isLoading: hasModules ? query.isLoading : false,
-    // Fetch en curso (carga inicial, polling de 60s o refetch manual): permite
-    // al consumidor mostrar un spinner en el botón de refrescar.
+
+
     isRefreshing: hasModules ? query.isFetching : false,
     error: query.error
       ? query.error instanceof Error
@@ -136,8 +136,8 @@ export function useAdaptiveDashboard() {
         : "Error al cargar dashboard"
       : null,
     availableModules,
-    // Envuelto como () => void para que sea asignable a onClick (un
-    // MouseEventHandler) sin problemas de contravarianza con RefetchOptions.
+
+
     refreshStats: () => {
       void query.refetch();
     },

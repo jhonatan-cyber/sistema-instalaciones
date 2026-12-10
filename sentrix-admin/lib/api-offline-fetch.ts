@@ -1,49 +1,49 @@
-/**
- * api-offline-fetch.ts
- *
- * Wraps apiFetchJson with offline detection and queue integration.
- * When offline, enqueues the operation to IndexedDB and returns a local result.
- * When online, falls through to the normal apiFetchJson.
- */
+
+
+
+
+
+
+
 import { apiFetchJson } from "./api-config"
 import {  db, type SyncItem } from "./pwa-db"
 import { getNetworkManager } from "./network-manager"
 import { logger } from "@/lib/server/logger"
 
 export interface OfflineFetchOptions {
-  /** Sync type for the queue */
+
   syncType: SyncItem["type"]
-  /** Max retries before marking as error */
+
   maxRetries?: number
-  /** Whether this is a mutation (POST/PUT/PATCH/DELETE) */
+
   isMutation?: boolean
 }
 
 export interface OfflineFetchResult<T = unknown> {
-  /** Whether the operation was executed online */
+
   online: boolean
-  /** The server response (only when online) */
+
   data?: T
-  /** Local ID when queued offline */
+
   localId?: string
-  /** Status when queued */
+
   status?: "pending"
 }
 
-/**
- * Enhanced apiFetchJson that works offline.
- *
- * - Online: normal fetch, returns server response
- * - Offline: queues to IndexedDB sync queue, returns localId
- *
- * Usage:
- * ```ts
- * const result = await apiFetchJsonOffline("/api/sales", {
- *   method: "POST",
- *   body: JSON.stringify(saleData),
- * }, { syncType: "sale" })
- * ```
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 export async function apiFetchJsonOffline<T = unknown>(
   path: string,
   options: RequestInit | undefined,
@@ -56,14 +56,14 @@ export async function apiFetchJsonOffline<T = unknown>(
       const data = await apiFetchJson<T>(path, options)
       return { online: true, data }
     } catch (error) {
-      // Network fetch failed — fall through to queue
+
       logger.warn(
         `[OfflineFetch] Online fetch failed for ${path}, queuing: ${error}`
       )
     }
   }
 
-  // Queue offline
+
   const id = `${offlineOptions.syncType}-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`
 
   let parsedBody: Record<string, unknown> = {}
@@ -98,10 +98,10 @@ export async function apiFetchJsonOffline<T = unknown>(
   }
 }
 
-/**
- * Process all pending sync items of a given type.
- * Called automatically when the browser comes back online.
- */
+
+
+
+
 export async function processPendingSyncItems(
   type?: SyncItem["type"]
 ): Promise<{ synced: number; failed: number }> {
@@ -124,7 +124,7 @@ export async function processPendingSyncItems(
         continue
       }
 
-      // Strip internal metadata
+
       const {   ...payload } =
         item.data as Record<string, unknown>
 

@@ -1,9 +1,9 @@
 import { logger } from "@/lib/server/logger";
 import { recordAuditEvent } from "@/modules/audit/infrastructure/prisma/audit-event";
-/**
- * Order API Interface
- * HTTP adapter layer for order endpoints
- */
+
+
+
+
 
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -12,7 +12,7 @@ import {
 } from "@/modules/orders/infrastructure/mappers/storefront-order-mapper";
 import {
   assertValidOrderInput,
-  
+
   OrderInput,
 } from "../../domain/order";
 import {
@@ -38,10 +38,10 @@ import type {
   StoreOrderBusinessStatus,
 } from "../../application/ports/order-repository";
 
-/* ============================================================================
- * Type Conversion - OrderResponse to StorefrontOrderSource
- * Converts repository response to format expected by mapStorefrontOrder
- * ============================================================================ */
+
+
+
+
 
 function toStorefrontOrderSource(
   response: OrderResponse,
@@ -109,9 +109,9 @@ function toStorefrontOrderSource(
   return source as unknown as StorefrontOrderSource;
 }
 
-/* ============================================================================
- * Helpers
- * ============================================================================ */
+
+
+
 
 
 
@@ -140,9 +140,9 @@ function getStoreOrderBusinessStatus(
   return "pending";
 }
 
-/* ============================================================================
- * Storefront Order Handlers
- * ============================================================================ */
+
+
+
 
 export async function handleCreateStorefrontOrder(request: NextRequest) {
   try {
@@ -505,7 +505,7 @@ export async function handleCancelStoreAdminOrder(
 
     const { id } = await context.params;
 
-    // Import prisma directly
+
     const { prisma } = await import("@/lib/prisma");
 
     const order = await prisma.$transaction(async (tx) => {

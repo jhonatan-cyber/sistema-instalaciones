@@ -1,7 +1,7 @@
-/**
- * Prisma implementation of SubcategoryQueryPort.
- * Infrastructure layer - can use Prisma directly.
- */
+
+
+
+
 
 import { prisma } from "@/lib/prisma"
 import type { SubcategoryQueryPort } from "../../application/use-cases/list-storefront-products"

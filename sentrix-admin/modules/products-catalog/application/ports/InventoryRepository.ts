@@ -1,4 +1,4 @@
-// InventoryRepository port - Interface for inventory data access
+
 
 export interface InventoryEntity {
   id: string

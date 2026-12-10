@@ -1,8 +1,8 @@
 import type { SubcategoryInput, ToggleSubcategoryInput } from "../../domain/subcategory"
 
-// ============================================
-// RESPONSE TYPES
-// ============================================
+
+
+
 
 export interface SubcategoryResponse {
   id: string
@@ -26,9 +26,9 @@ export interface SubcategoryListResponse {
   count: number
 }
 
-// ============================================
-// REPOSITORY INTERFACES
-// ============================================
+
+
+
 
 export interface ListSubcategoryRepository {
   list(params: {

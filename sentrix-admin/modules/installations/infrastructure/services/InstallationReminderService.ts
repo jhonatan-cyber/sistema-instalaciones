@@ -1,12 +1,12 @@
 import { logger } from "@/lib/server/logger";
-/**
- * InstallationReminderService - Recordatorios para instalaciones programadas
- * Migrated from lib/installation-reminders.ts
- *
- * Estrategia dual:
- * 1. setTimeout (inmediato) → funciona con PM2, proceso persistente
- * 2. Cron endpoint   (respaldo) → para cubrir reinicios del servidor
- */
+
+
+
+
+
+
+
+
 import { prisma } from "@/lib/prisma"
 import {
   createNotificationWithPrisma,
@@ -15,10 +15,10 @@ import {
 const DEFAULT_MINUTES_BEFORE = 30
 const REMINDER_CHECK_INTERVAL_MINUTES = 5
 
-/**
- * Programa un recordatorio vía setTimeout para una instalación.
- * Se llama después de crear la instalación.
- */
+
+
+
+
 export function scheduleInstallationReminder(
   installationId: string,
   scheduledAt: Date,
@@ -28,7 +28,7 @@ export function scheduleInstallationReminder(
   const now = Date.now()
   const delay = reminderTime.getTime() - now
 
-  // Si el recordatorio ya pasó (instalación en menos de X min), no programar
+
   if (delay <= 0) {
     logger.info(
       `[Reminders] Instalación ${installationId} está a menos de ${minutesBefore} min, omitiendo setTimeout`,
@@ -48,9 +48,9 @@ export function scheduleInstallationReminder(
   }, delay)
 }
 
-/**
- * Envía un recordatorio para una instalación específica.
- */
+
+
+
 async function sendSingleReminder(installationId: string): Promise<void> {
   const installation = await prisma.installation.findUnique({
     where: { id: installationId },
@@ -94,7 +94,7 @@ async function sendSingleReminder(installationId: string): Promise<void> {
     return
   }
 
-  // No enviar recordatorio si la instalación ya no está pendiente
+
   if (installation.status !== "pendiente" && installation.status !== "en-progreso") {
     return
   }
@@ -151,10 +151,10 @@ async function sendSingleReminder(installationId: string): Promise<void> {
   )
 }
 
-/**
- * Busca instalaciones que empiezan en los próximos minutos y envía recordatorios.
- * Para ser llamado desde un cron job como respaldo.
- */
+
+
+
+
 export async function sendUpcomingReminders(): Promise<{
   processed: number
   remindersSent: number

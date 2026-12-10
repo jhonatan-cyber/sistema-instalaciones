@@ -42,7 +42,7 @@ const ModalSafePopoverContent = React.forwardRef<
     </PopoverPrimitive.Content>
   )
 
-  // Render directly to body using portal
+
   return createPortal(
     <PopoverPrimitive.Portal>
       {content}

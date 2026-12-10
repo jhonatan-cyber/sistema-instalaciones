@@ -9,7 +9,7 @@ interface SaleDetailPrintViewProps {
   salePriceTypeLabel: string | null;
   hasBrand: boolean | undefined;
   hasModel: boolean | undefined;
-  printRef: RefObject<HTMLDivElement | null>;
+  printRef: RefObject<Element | Text | null | undefined>;
 }
 
 const pdfStyles = {
@@ -44,18 +44,20 @@ export function SaleDetailPrintView({
 }: SaleDetailPrintViewProps) {
   return (
     <div
-      ref={printRef}
+      ref={(element) => {
+        printRef.current = element;
+      }}
       className="hidden print:block p-12 bg-white text-slate-950"
       style={pdfStyles}
     >
-      {/* Encabezado de impresión */}
+
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-center text-slate-800 mb-8">
           Comprobante de Venta
         </h1>
 
         <div className="flex flex-row justify-between items-start gap-6 mb-6">
-          {/* Logo y datos de la empresa */}
+
           <div className="space-y-1 text-slate-700">
             <h2 className="text-4xl font-bold text-slate-900">SOMME</h2>
             <p className="text-sm">Cochabamba - Cercado</p>
@@ -66,7 +68,7 @@ export function SaleDetailPrintView({
             <p className="text-sm">Fecha: {formatDate(new Date())}</p>
           </div>
 
-          {/* Logo */}
+
           <div className="flex justify-end">
             <div className="w-32 h-32 flex items-center justify-center">
               <Image
@@ -80,7 +82,7 @@ export function SaleDetailPrintView({
           </div>
         </div>
 
-        {/* Información de contacto */}
+
         <div className="text-right mb-6 text-slate-700">
           <p className="text-sm font-semibold text-slate-900">
             ING. Edgar Martinez Mamani
@@ -88,7 +90,7 @@ export function SaleDetailPrintView({
           <p className="text-sm">Contactos: +591 79960578</p>
         </div>
 
-        {/* Información de la venta */}
+
         <div className="grid grid-cols-2 gap-6 mb-6 text-slate-700">
           <div className="space-y-2">
             <div>
@@ -139,7 +141,7 @@ export function SaleDetailPrintView({
           </div>
         </div>
 
-        {/* Detalles de Venta */}
+
         {sale.saleDetails && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-slate-800 mb-3 border-b border-slate-200 pb-2">
@@ -153,7 +155,7 @@ export function SaleDetailPrintView({
           </div>
         )}
 
-        {/* Detalles de Instalación */}
+
         {sale.installationDetails && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-slate-800 mb-3 border-b border-slate-200 pb-2">
@@ -167,7 +169,7 @@ export function SaleDetailPrintView({
           </div>
         )}
 
-        {/* Notas Adicionales */}
+
         {sale.notes && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-slate-800 mb-3 border-b border-slate-200 pb-2">
@@ -181,7 +183,7 @@ export function SaleDetailPrintView({
           </div>
         )}
 
-        {/* Tabla de productos */}
+
         <div className="mb-6 overflow-x-auto">
           <h3 className="text-lg font-semibold text-slate-800 mb-3 uppercase tracking-wide">
             Detalle Productos
@@ -254,7 +256,7 @@ export function SaleDetailPrintView({
           </div>
         </div>
 
-        {/* Totales */}
+
         <div className="flex justify-end">
           <div className="w-1/2 space-y-2">
             <div className="flex justify-between text-sm">

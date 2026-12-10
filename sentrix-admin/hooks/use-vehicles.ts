@@ -8,9 +8,9 @@ import { logger } from "@/lib/server/logger";
 
 const vehiculosKey = ["vehicles"] as const;
 
-/**
- * Hook para obtener la lista de vehículos
- */
+
+
+
 export function useVehiculos() {
     const { data: vehiculos, isLoading, isError, refetch } = useQuery<Vehicle[]>({
         queryKey: vehiculosKey,
@@ -25,9 +25,9 @@ export function useVehiculos() {
     };
 }
 
-/**
- * Función para actualizar un vehículo
- */
+
+
+
 export async function updateVehiculo(id: string, data: Partial<Vehicle>) {
     try {
         const result = await apiFetchJson<Vehicle>(`/api/vehicles/${id}`, {

@@ -1,6 +1,7 @@
 import { logger } from "@/lib/server/logger";
 import { useMemo } from 'react'
-import { compressImageLazy } from '@/lib/lazy-image-compression'const compressionLogPrefix = '🗜️ [COMPRESSION]'
+import { compressImageLazy } from '@/lib/lazy-image-compression'
+const compressionLogPrefix = '🗜️ [COMPRESSION]'
 
 interface CompressionConfig {
   enableTextCompression: boolean
@@ -20,8 +21,8 @@ const DEFAULT_CONFIG: CompressionConfig = {
   enableCssMinification: true,
   enableJsMinification: true,
   compressionLevel: 'medium',
-  maxCacheSize: 50 * 1024 * 1024, // 50MB
-  compressionThreshold: 1024, // 1KB
+  maxCacheSize: 50 * 1024 * 1024,
+  compressionThreshold: 1024,
 } as const
 
 const IMAGE_COMPRESSION_OPTIONS = {
@@ -61,26 +62,18 @@ class PWACompression {
   constructor(config: Partial<CompressionConfig> = {}) {
     this.config = { ...DEFAULT_CONFIG, ...config }
     this.isInitialized = true
-  
   }
 
-  /**
-   * Obtiene la configuración actual
-   */
   getConfig(): CompressionConfig {
     return { ...this.config }
   }
 
-  /**
-   * Comprime una respuesta basada en su tipo de contenido
-   */
   async compressResponse(response: Response, url: string): Promise<Response> {
     if (!response) return response
 
     const contentType = response.headers.get('content-type') || ''
     const contentLength = parseInt(response.headers.get('content-length') || '0')
 
-    // Omitir compresión para archivos pequeños
     if (contentLength < this.config.compressionThreshold) {
       return response
     }
@@ -107,9 +100,6 @@ class PWACompression {
     return response
   }
 
-  /**
-   * Comprime HTML minificando comentarios y espacios
-   */
   private async compressHTML(response: Response, url: string): Promise<Response> {
     if (!this.config.enableTextCompression) return response
 
@@ -137,13 +127,9 @@ class PWACompression {
     }
   }
 
-  /**
-   * Minifica HTML
-   */
   private minifyHTML(html: string): string {
     let compressed = html
 
-    // Nivel básico
     if (this.config.compressionLevel !== 'low') {
       compressed = compressed
         .replace(/<!--[\s\S]*?-->/g, '')
@@ -152,7 +138,6 @@ class PWACompression {
         .trim()
     }
 
-    // Nivel alto
     if (this.config.compressionLevel === 'high') {
       compressed = compressed
         .replace(/\s(type="text\/(css|javascript)")(?=\s|>)/g, '')
@@ -165,9 +150,6 @@ class PWACompression {
     return compressed
   }
 
-  /**
-   * Comprime JSON minificando espacios
-   */
   private async compressJSON(response: Response, url: string): Promise<Response> {
     if (!this.config.enableJsonMinification) return response
 
@@ -175,7 +157,6 @@ class PWACompression {
       const text = await response.text()
       const originalSize = text.length
 
-      // Parse y stringify para minificar
       const parsed = JSON.parse(text)
       const compressed = JSON.stringify(parsed)
 
@@ -197,9 +178,6 @@ class PWACompression {
     }
   }
 
-  /**
-   * Comprime CSS minificando comentarios y espacios
-   */
   private async compressCSS(response: Response, url: string): Promise<Response> {
     if (!this.config.enableCssMinification) return response
 
@@ -227,9 +205,6 @@ class PWACompression {
     }
   }
 
-  /**
-   * Minifica CSS
-   */
   private minifyCSS(css: string): string {
     let compressed = css
       .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -249,9 +224,6 @@ class PWACompression {
     return compressed
   }
 
-  /**
-   * Comprime JavaScript minificando comentarios y espacios
-   */
   private async compressJS(response: Response, url: string): Promise<Response> {
     if (!this.config.enableJsMinification) return response
 
@@ -279,9 +251,6 @@ class PWACompression {
     }
   }
 
-  /**
-   * Minifica JavaScript
-   */
   private minifyJS(js: string): string {
     if (this.config.compressionLevel === 'low') return js
 
@@ -294,9 +263,6 @@ class PWACompression {
       .trim()
   }
 
-  /**
-   * Crea una respuesta comprimida
-   */
   private createCompressedResponse(
     content: string,
     originalResponse: Response,
@@ -313,9 +279,6 @@ class PWACompression {
     })
   }
 
-  /**
-   * Comprime una imagen usando browser-image-compression
-   */
   async compressImage(file: File): Promise<File> {
     if (!this.config.enableImageOptimization) return file
     if (!file) throw new Error(`${compressionLogPrefix} File es requerido`)
@@ -335,8 +298,6 @@ class PWACompression {
         success: true,
       })
 
-     
-
       return compressedFile
     } catch (error) {
       logger.error(`${compressionLogPrefix} Error comprimiendo imagen:`, error)
@@ -344,9 +305,6 @@ class PWACompression {
     }
   }
 
-  /**
-   * Optimiza imágenes agregando headers de cache
-   */
   private async optimizeImage(response: Response, url: string): Promise<Response> {
     if (!this.config.enableImageOptimization) return response
 
@@ -376,14 +334,10 @@ class PWACompression {
     }
   }
 
-  /**
-   * Registra estadísticas de compresión
-   */
   private recordCompressionStats(url: string, stats: Omit<CompressionResult, 'timestamp'>): void {
     const fullStats: CompressionResult = { ...stats, timestamp: Date.now() }
     this.compressionStats.set(url, fullStats)
 
-    // Mantener solo las últimas 1000 entradas
     if (this.compressionStats.size > 1000) {
       const firstKey = this.compressionStats.keys().next().value
       if (firstKey !== undefined) {
@@ -392,9 +346,6 @@ class PWACompression {
     }
   }
 
-  /**
-   * Obtiene estadísticas agregadas de compresión
-   */
   getCompressionStats(): CompressionStats {
     const stats = Array.from(this.compressionStats.values())
 
@@ -431,31 +382,17 @@ class PWACompression {
     }
   }
 
-  /**
-   * Limpia todas las estadísticas registradas
-   */
   clearStats(): void {
     this.compressionStats.clear()
-   
   }
 
-  /**
-   * Actualiza la configuración de compresión
-   */
   updateConfig(newConfig: Partial<CompressionConfig>): void {
     this.config = { ...this.config, ...newConfig }
-  
   }
 }
 
-/**
- * Instancia singleton de compresión
- */
 let compressionInstance: PWACompression | null = null
 
-/**
- * Obtiene la instancia singleton de PWACompression
- */
 export function getPWACompression(
   config?: Partial<CompressionConfig>
 ): PWACompression {
@@ -465,9 +402,6 @@ export function getPWACompression(
   return compressionInstance
 }
 
-/**
- * Hook de React para usar compresión en componentes
- */
 export function usePWACompression() {
   const compression = getPWACompression()
 

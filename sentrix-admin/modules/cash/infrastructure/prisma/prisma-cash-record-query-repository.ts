@@ -42,7 +42,7 @@ export class PrismaCashRecordQueryRepository implements CashRecordQueryRepositor
 
     if (!filters.startDate && !filters.endDate && filters.month && filters.month !== "all") {
       const [year, month] = filters.month.split("-").map(Number)
-      // Inicio y fin de mes en Bolivia (UTC-4)
+
       const startStr = `${year}-${String(month).padStart(2, "0")}-01`
       const lastDay = new Date(year, month, 0).getDate()
       const endStr = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`
@@ -71,7 +71,7 @@ export class PrismaCashRecordQueryRepository implements CashRecordQueryRepositor
         dateObj.getUTCMonth() + 1,
       ).padStart(2, "0")}-${String(dateObj.getUTCDate()).padStart(2, "0")}`
 
-      // Fuente única de verdad: calcular desde el ledger CashMovement
+
       const ledger = summarizeCashRecordFinancials(
         Number(record.openingBalance),
         record.movements.map((m) => ({
@@ -95,13 +95,13 @@ export class PrismaCashRecordQueryRepository implements CashRecordQueryRepositor
         cashCode: record.cashCode,
         date: formattedDate,
         openingBalance: Number(record.openingBalance),
-        // Campos derivados del ledger (reemplazan campos legacy)
+
         cashIncome: ledger.cashIncome,
         qrIncome: ledger.qrIncome,
         cardIncome: ledger.cardIncome,
         transferIncome: ledger.transferIncome,
         cashExpenses: ledger.totalOutgoing,
-        // Para cerradas: saldo físico real; para abiertas: saldo esperado del ledger
+
         closingBalance: record.status === "closed"
           ? Number(record.closingBalance)
           : ledger.expectedBalance,

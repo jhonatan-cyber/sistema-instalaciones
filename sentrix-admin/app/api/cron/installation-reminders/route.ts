@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sendUpcomingReminders } from "@/modules/installations/infrastructure/services/InstallationReminderService"
 
-/**
- * Cron endpoint para enviar recordatorios de instalaciones próximas.
- *
- * Llamar cada 5 minutos desde un cron externo (Vercel Cron, cron-job.org, etc.)
- * con el header `Authorization: Bearer <CRON_SECRET>`
- */
+
+
+
+
+
+
 export async function GET(request: NextRequest) {
-  // Protección con secreto compartido
+
   const authHeader = request.headers.get("authorization")
   const expectedSecret = process.env.CRON_SECRET
 

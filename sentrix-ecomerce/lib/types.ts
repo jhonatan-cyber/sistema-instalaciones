@@ -31,7 +31,7 @@ export interface Product {
   brand?: string | null
   brandId?: string | null
   brandLogo?: string | null
-  // Camera-specific technical specifications
+
   resolution?: string
   night_vision?: boolean
   weather_resistance?: string
@@ -186,12 +186,12 @@ export interface OrderResponse {
   orderCode?: string
   success: boolean
   message?: string
-  /** remote: confirmado por el dashboard. pending: guardado en cola local y pendiente de envío. */
+
   mode?: "remote" | "pending"
   localId?: string
 }
 
-// Camera Store Specific Types
+
 export interface CameraFilter {
   categories: string[]
   resolutionRange: [number, number]

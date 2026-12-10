@@ -4,9 +4,9 @@ import { logger } from "@/lib/server/logger";
 
 const pusherLogPrefix = "📡 [PUSHER]";
 
-// Validar configuración requerida
+
 function validatePusherConfig(): void {
-  // Validar variables del servidor solo en servidor
+
   if (typeof window === "undefined") {
     const serverVars = ["PUSHER_APP_ID", "PUSHER_SECRET", "NEXT_PUBLIC_PUSHER_KEY"];
     const missingServer = serverVars.filter((key) => !(process.env[key] || "").trim());
@@ -19,7 +19,7 @@ function validatePusherConfig(): void {
   }
 }
 
-// Server-side instance
+
 let pusherServerInstance: PusherServer | null = null;
 
 export function getPusherServer(): PusherServer {
@@ -47,10 +47,10 @@ export const pusherServer = getPusherServer();
 
 let pusherClientInstance: PusherClient | null = null;
 
-/**
- * Obtiene la instancia del cliente Pusher (solo en navegador)
- * @returns Instancia de PusherClient o null si está en servidor
- */
+
+
+
+
 export const getPusherClient = (): PusherClient | null => {
   if (typeof window === "undefined") {
     return null;
@@ -94,9 +94,9 @@ export const getPusherClient = (): PusherClient | null => {
   return pusherClientInstance;
 };
 
-/**
- * Desconecta el cliente Pusher
- */
+
+
+
 export const disconnectPusherClient = (): void => {
   if (pusherClientInstance && typeof window !== "undefined") {
     pusherClientInstance.disconnect();
@@ -104,11 +104,11 @@ export const disconnectPusherClient = (): void => {
   }
 };
 
-/**
- * Obtiene el nombre del canal para un usuario
- * @param userId ID del usuario
- * @returns Nombre del canal formateado
- */
+
+
+
+
+
 export const getUserChannel = (userId: string): string => {
   if (!userId) {
     throw new Error(`${pusherLogPrefix} userId es requerido`);
@@ -116,7 +116,7 @@ export const getUserChannel = (userId: string): string => {
   return `user-${userId}`;
 };
 
-// Canales globales y eventos compartidos
+
 export const PUSHER_CHANNELS = {
   INVENTORY: "inventory-channel",
   NOTIFICATIONS: "notifications-channel",

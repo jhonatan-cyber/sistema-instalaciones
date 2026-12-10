@@ -13,8 +13,8 @@ const clients = [
   { id: "c3", firstName: "Inactivo", lastName: "User", ci: "999", phone: "0", active: false },
 ]
 
-// El popover está controlado por `clientOpen` en el contexto; este wrapper lo
-// maneja con estado real para poder abrirlo en los tests.
+
+
 function renderWithClientState(context: Record<string, any> = {}) {
   let formRef: UseFormReturn<any> | null = null
 
@@ -50,7 +50,7 @@ describe("ClientSection", () => {
       expect(screen.getByRole("option", { name: /Ana Gómez/ })).toBeInTheDocument(),
     )
     expect(screen.getByRole("option", { name: /Luis Pérez/ })).toBeInTheDocument()
-    // Cliente inactivo no se lista
+
     expect(screen.queryByRole("option", { name: /Inactivo User/ })).not.toBeInTheDocument()
   })
 
@@ -83,7 +83,7 @@ describe("ClientSection", () => {
     })
     expect(getForm().getValues("clientName")).toBe("Maria Fernanda Lozano")
 
-    // El teléfono manual también se sincroniza al campo phone de la venta
+
     fireEvent.change(screen.getByLabelText("Teléfono"), { target: { value: "70012345" } })
     expect(getForm().getValues("clientPhone")).toBe("70012345")
     expect(getForm().getValues("phone")).toBe("70012345")
@@ -100,7 +100,7 @@ describe("ClientSection", () => {
     await user.click(screen.getByRole("switch"))
     expect(setIsManualClient).toHaveBeenCalledWith(true)
     expect(getForm().getValues("isManualClient")).toBe(true)
-    // Al pasar a manual se limpia el clientId
+
     expect(getForm().getValues("clientId")).toBe("")
   })
 })

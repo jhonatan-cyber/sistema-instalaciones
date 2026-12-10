@@ -30,10 +30,10 @@ interface VehicleProductsTableProps {
 }
 
 export function VehicleProductsTable({
-    
+
     search = "",
     itemsPerPage = 10,
-    
+
     onEdit,
     onDelete,
     isLoading,
@@ -42,7 +42,7 @@ export function VehicleProductsTable({
 }: VehicleProductsTableProps) {
     const [page, setPage] = useState(1)
 
-    // Client side filtering for visual consistency if needed, but the main data is passed as prop
+
     const filtered = useMemo(() => data.filter(vp => {
         if (!search) return true;
         const term = search.toLowerCase();

@@ -26,7 +26,7 @@ export interface RoleWithUsers extends Role {
   };
 }
 
-// Tipos para formularios
+
 export interface RoleFormData {
   name: string;
   description?: string;
@@ -34,7 +34,7 @@ export interface RoleFormData {
   status?: string;
 }
 
-// Tipos para filtros
+
 export interface RoleFilters {
   search?: string;
   status?: string;
@@ -43,7 +43,7 @@ export interface RoleFilters {
   limit?: number;
 }
 
-// Tipos para paginación
+
 export interface RolePagination {
   page: number;
   limit: number;
@@ -51,7 +51,7 @@ export interface RolePagination {
   totalPages: number;
 }
 
-// Tipos para API responses
+
 export interface RoleListResponse {
   data: RoleWithCount[];
   pagination: RolePagination;

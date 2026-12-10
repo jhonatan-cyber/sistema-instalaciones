@@ -19,7 +19,7 @@ interface VehicleFormFieldsProps {
 export function VehicleFormFields({ control }: VehicleFormFieldsProps) {
   return (
     <>
-      {/* Primera fila: Placa y Marca */}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
           control={control}
@@ -58,7 +58,7 @@ export function VehicleFormFields({ control }: VehicleFormFieldsProps) {
         />
       </div>
 
-      {/* Segunda fila: Modelo, Color y Año */}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <FormField
           control={control}
@@ -118,7 +118,7 @@ export function VehicleFormFields({ control }: VehicleFormFieldsProps) {
         />
       </div>
 
-      {/* Descripción */}
+
       <FormField
         control={control}
         name="descripcion"

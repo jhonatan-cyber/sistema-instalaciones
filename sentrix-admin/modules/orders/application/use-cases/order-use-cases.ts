@@ -1,7 +1,7 @@
-/**
- * Order Use Cases
- * Business logic for store orders
- */
+
+
+
+
 
 import { OrderNotFoundError } from "../../domain/errors";
 import type {
@@ -16,9 +16,9 @@ import type {
   PaymentEmailEventRow,
 } from "../ports/order-repository";
 
-/* ============================================================================
- * Get Order Use Case
- * ============================================================================ */
+
+
+
 
 export async function getOrder(
   prisma: GetOrderRepository,
@@ -28,9 +28,9 @@ export async function getOrder(
     throw new OrderNotFoundError();
   }
 
-  // El id es una UUID, pero el flujo de seguimiento público usa el código
-  // de 8 caracteres que recibe el cliente. Primero se intenta por id y, si no
-  // existe, por código; así no se rompe la consulta interna por UUID.
+
+
+
   const byId = await prisma.getById(orderId);
   if (byId) {
     return byId;
@@ -44,9 +44,9 @@ export async function getOrder(
   throw new OrderNotFoundError();
 }
 
-/* ============================================================================
- * List Orders Use Case (Admin)
- * ============================================================================ */
+
+
+
 
 export type ListOrdersParams = {
   paymentStatus?: string | null;
@@ -67,9 +67,9 @@ export async function listOrders(
   return prisma.list(params);
 }
 
-/* ============================================================================
- * Update Payment Status Use Case
- * ============================================================================ */
+
+
+
 
 export type UpdatePaymentStatusParams = {
   orderId: string;

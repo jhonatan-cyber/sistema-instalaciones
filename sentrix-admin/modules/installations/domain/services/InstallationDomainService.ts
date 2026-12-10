@@ -1,7 +1,7 @@
-/**
- * InstallationDomainService - Pure domain logic for installation operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 import type { InstallationStatus,  } from "../installation"
 
@@ -12,9 +12,9 @@ const ALLOWED_STATUSES: InstallationStatus[] = [
   "cancelada",
 ]
 
-/**
- * Validate installation creation input
- */
+
+
+
 export function validateInstallationInput(
   input: unknown,
 ): { valid: boolean; errors: Array<{ code: string; message: string }> } {
@@ -45,9 +45,9 @@ export function validateInstallationInput(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Check if installation status transition is valid
- */
+
+
+
 export function canTransitionToStatus(
   currentStatus: InstallationStatus,
   newStatus: InstallationStatus,
@@ -63,9 +63,9 @@ export function canTransitionToStatus(
   return ALLOWED_STATUSES.includes(newStatus)
 }
 
-/**
- * Determine if installation is overdue
- */
+
+
+
 export function isInstallationOverdue(
   scheduledAt: string | Date,
   status: InstallationStatus,
@@ -78,9 +78,9 @@ export function isInstallationOverdue(
   return scheduled < new Date()
 }
 
-/**
- * Calculate installation duration in hours
- */
+
+
+
 export function calculateInstallationDuration(
   timeStart: string | null | undefined,
   timeEnd: string | null | undefined,
@@ -98,9 +98,9 @@ export function calculateInstallationDuration(
   return Math.max(0, diffMs / (1000 * 60 * 60))
 }
 
-/**
- * Calculate total kit cost for installation
- */
+
+
+
 export function calculateKitTotal(
   kits: Array<{ quantity?: number; unitPrice?: number }>,
 ): number {
@@ -111,9 +111,9 @@ export function calculateKitTotal(
   }, 0)
 }
 
-/**
- * Validate update installation input
- */
+
+
+
 export function validateUpdateInstallationInput(
   input: unknown,
 ): { valid: boolean; errors: Array<{ code: string; message: string }> } {
@@ -138,23 +138,23 @@ export function validateUpdateInstallationInput(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Check if installation can be cancelled
- */
+
+
+
 export function canCancelInstallation(status: InstallationStatus): boolean {
   return status !== "completada" && status !== "cancelada"
 }
 
-/**
- * Get allowed status values
- */
+
+
+
 export function getAllowedInstallationStatuses(): InstallationStatus[] {
   return [...ALLOWED_STATUSES]
 }
 
-/**
- * Parse installation status from string
- */
+
+
+
 export function parseInstallationStatus(
   status: string | null | undefined,
 ): InstallationStatus | undefined {

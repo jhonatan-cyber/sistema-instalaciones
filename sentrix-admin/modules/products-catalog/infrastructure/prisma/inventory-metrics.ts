@@ -1,7 +1,7 @@
-/**
- * Inventory Metrics Repository - Infrastructure layer
- * Migrated from lib/products/inventory-metrics.ts
- */
+
+
+
+
 
 import type { PrismaClient } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -32,8 +32,8 @@ type InventoryEntry = {
   }
 }
 
-// El cliente Prisma se inyecta para poder apuntar a una base aislada en los
-// tests de integración; por defecto usa el singleton global (@/lib/prisma).
+
+
 export async function getNormalizedInventoryEntries(
   filters: {
     branchId?: string | null

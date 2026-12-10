@@ -31,10 +31,10 @@ interface ModalLayoutProps {
   icon?: ReactNode;
   children: ReactNode;
 
-  // Acciones flexibles
+
   actions?: ModalAction[];
 
-  // Props legacy para compatibilidad
+
   onSubmit?: () => void;
   onCancel?: () => void;
   submitLabel?: string;
@@ -42,7 +42,7 @@ interface ModalLayoutProps {
   isSubmitting?: boolean;
   formId?: string;
 
-  // Configuración de tamaño y estilo
+
   maxWidth?:
     | "auto"
     | "xs"
@@ -59,29 +59,29 @@ interface ModalLayoutProps {
     | "full";
   height?: "auto" | "sm" | "md" | "lg" | "xl" | "full";
 
-  // Configuración del header
+
   headerStyle?: "default" | "gradient" | "simple" | "none";
   headerColor?: "primary" | "secondary" | "success" | "warning" | "danger";
 
-  // Configuración del footer
+
   footerStyle?: "default" | "centered" | "spread" | "none";
   footerDirection?: "row" | "column";
 
-  // Configuración del scroll
+
   scrollable?: boolean;
   maxScrollHeight?: string;
   scrollClassName?: string;
 
-  // Clases personalizadas
+
   className?: string;
   contentClassName?: string;
   headerClassName?: string;
   footerClassName?: string;
 
-  // Atributo data-modal para identificación
+
   dataModal?: string;
 
-  // Control de cierre del modal
+
   closeOnClickOutside?: boolean;
   closeOnEscape?: boolean;
 }
@@ -94,10 +94,10 @@ export function ModalLayout({
   icon,
   children,
 
-  // Acciones
+
   actions,
 
-  // Legacy props
+
   onSubmit,
   onCancel,
   submitLabel = "Guardar",
@@ -105,7 +105,7 @@ export function ModalLayout({
   isSubmitting = false,
   formId,
 
-  // Configuración
+
   maxWidth = "auto",
   height = "auto",
   headerStyle = "gradient",
@@ -116,20 +116,20 @@ export function ModalLayout({
   maxScrollHeight = "calc(90vh - 180px)",
   scrollClassName = "",
 
-  // Clases personalizadas
+
   className = "",
   contentClassName = "",
   headerClassName = "",
   footerClassName = "",
 
-  // Atributo data-modal
+
   dataModal,
 
-  // Control de cierre
+
   closeOnClickOutside = true,
   closeOnEscape = true,
 }: ModalLayoutProps) {
-  // Configuración de tamaños
+
   const maxWidthClasses = {
     auto: "w-[95vw] max-w-xl",
     xs: "w-[95vw] max-w-xs",
@@ -155,7 +155,7 @@ export function ModalLayout({
     full: "h-screen",
   };
 
-  // Configuración de colores del header
+
   const headerColorClasses = {
     primary: "from-primary to-primary/90 text-primary-foreground",
     secondary: "from-secondary to-secondary/90 text-secondary-foreground",
@@ -164,7 +164,7 @@ export function ModalLayout({
     danger: "from-red-600 to-red-700 text-white",
   };
 
-  // Configuración de estilos del header
+
   const getHeaderClasses = () => {
     const baseClasses = "px-4 py-3 shrink-0 sm:-mx-6 sm:-mt-6 rounded-t-lg";
 
@@ -180,7 +180,7 @@ export function ModalLayout({
     }
   };
 
-  // Configuración de estilos del footer
+
   const getFooterClasses = () => {
     const baseClasses = "border-t px-4 py-3";
     const directionClasses =
@@ -198,7 +198,7 @@ export function ModalLayout({
     }
   };
 
-  // Generar acciones (legacy + nuevas)
+
   const finalActions: ModalAction[] = actions || [
     {
       label: cancelLabel,
@@ -220,11 +220,11 @@ export function ModalLayout({
     },
   ];
 
-  // Función para manejar el cierre del modal
+
   const handleOpenChange = (newOpen: boolean) => {
-    // Si se está intentando cerrar el modal pero no se permite
+
     if (!newOpen && (!closeOnClickOutside || !closeOnEscape)) {
-      return; // No hacer nada, mantener el modal abierto
+      return;
     }
     onOpenChange(newOpen);
   };
@@ -240,7 +240,7 @@ export function ModalLayout({
         }
         onEscapeKeyDown={closeOnEscape ? undefined : (e) => e.preventDefault()}
       >
-        {/* Header */}
+
         {headerStyle !== "none" && (
           <div className={`${getHeaderClasses()} ${headerClassName}`}>
             <div className="flex items-center gap-2 px-4 pt-2">
@@ -275,7 +275,7 @@ export function ModalLayout({
           </div>
         )}
 
-        {/* Content - Scrollable area */}
+
         {scrollable ? (
           <div
             className={`modal-body-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden ${scrollClassName}`}
@@ -287,7 +287,7 @@ export function ModalLayout({
           <div className={`flex-1 px-6 py-4 ${contentClassName}`}>{children}</div>
         )}
 
-        {/* Footer */}
+
         {footerStyle !== "none" && finalActions.length > 0 && (
           <div className={`${getFooterClasses()} shrink-0 ${footerClassName}`}>
             {finalActions.map((action, index) => (

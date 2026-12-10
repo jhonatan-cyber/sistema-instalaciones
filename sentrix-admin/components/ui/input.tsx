@@ -3,7 +3,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { capitalizeWords } from '@/lib/format-utils'
 
-// Tipos de input que NO deben capitalizarse
+
 const NO_CAPITALIZE_TYPES = ['email', 'password', 'number', 'tel', 'url', 'search', 'date', 'time', 'datetime-local', 'month', 'week', 'color', 'file', 'hidden']
 
 function Input({ className, type, onChange, onBlur, disableAutoCapitalize = false, ...props }: React.ComponentProps<'input'> & { disableAutoCapitalize?: boolean }) {
@@ -11,18 +11,18 @@ function Input({ className, type, onChange, onBlur, disableAutoCapitalize = fals
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const inputType = type || 'text'
-    
-    // Solo capitalizar si no es un tipo que no debe capitalizarse
+
+
     if (!disableAutoCapitalize && !NO_CAPITALIZE_TYPES.includes(inputType) && e.target.value) {
       const capitalizedValue = capitalizeWords(e.target.value)
-      
+
       if (capitalizedValue !== e.target.value) {
         e.target.value = capitalizedValue
-        
-        // Crear un nuevo evento con el valor capitalizado
-        
-        
-        // Disparar onChange con el valor capitalizado
+
+
+
+
+
         const changeEvent = {
           ...e,
           target: {
@@ -30,11 +30,11 @@ function Input({ className, type, onChange, onBlur, disableAutoCapitalize = fals
             value: capitalizedValue,
           },
         } as React.ChangeEvent<HTMLInputElement>
-        
+
         onChange?.(changeEvent)
       }
     }
-    
+
     onBlur?.(e)
   }
 

@@ -31,7 +31,7 @@ const STATUS_VARIANTS: Record<
 };
 
 
-// Desglose de métodos de pago de una venta (con pagos divididos)
+
 function PaymentMethodSummary({ sale }: { sale: Sale }) {
   const hasSplit = sale.payments && sale.payments.length > 1;
   if (hasSplit) {
@@ -121,17 +121,17 @@ export function DashboardAlerts({
       )}
 
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-      {/* Ventas Recientes */}
+
       <RecentSalesCard sales={recentSales} />
 
-      {/* Alertas de Stock Bajo */}
+
       <LowStockCard products={lowStockProducts} />
       </div>
     </div>
   );
 }
 
-// Sub-componente: Ventas Recientes
+
 function RecentSalesCard({ sales }: { sales: Sale[] }) {
   if (sales.length === 0) {
     return (
@@ -163,7 +163,7 @@ function RecentSalesCard({ sales }: { sales: Sale[] }) {
         </Link>
       </CardHeader>
       <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
-        {/* Mobile view */}
+
         <div className="block sm:hidden space-y-3">
           {sales.map((sale) => (
             <div key={sale.id} className="border rounded-lg p-3 space-y-2">
@@ -196,7 +196,7 @@ function RecentSalesCard({ sales }: { sales: Sale[] }) {
           ))}
         </div>
 
-        {/* Desktop view */}
+
         <div className="hidden sm:block overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -255,7 +255,7 @@ function RecentSalesCard({ sales }: { sales: Sale[] }) {
   );
 }
 
-// Sub-componente: Alertas de Stock Bajo
+
 function LowStockCard({ products }: { products: Product[] }) {
   if (products.length === 0) {
     return (

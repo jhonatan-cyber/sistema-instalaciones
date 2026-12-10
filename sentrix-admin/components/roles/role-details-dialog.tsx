@@ -29,7 +29,7 @@ export function RoleDetailsDialog({
   onOpenChange,
   roleDetails,
 }: RoleDetailsDialogProps) {
-  // Usar el hook useRole para obtener los detalles completos del rol
+
   const { data: fullRoleData, isLoading: isLoadingFullData } = useRole(
     roleDetails?.id || ""
   );
@@ -80,7 +80,7 @@ function LoadingState() {
 }
 
 function RoleDetailsContent({ role }: { role: RoleWithUsers }) {
-  // Asegurar que permissions sea siempre un array
+
   const permissions = Array.isArray(role.permissions) ? role.permissions : [];
 
   return (
@@ -118,12 +118,12 @@ function GeneralInfo({ role }: { role: RoleWithUsers }) {
 }
 
 function PermissionsSection({ permissions }: { permissions: string[] }) {
-  // Asegurar que permissions sea un array válido
+
   const validPermissions = Array.isArray(permissions)
     ? permissions.filter((p) => p && typeof p === "string" && p.includes(":"))
     : [];
 
-  // Agrupar permisos por módulo para mejor visualización
+
   const groupedPermissions = validPermissions.reduce(
     (acc, permission) => {
       const [module, action] = permission.split(":");
@@ -147,7 +147,7 @@ function PermissionsSection({ permissions }: { permissions: string[] }) {
       <div className="pl-7">
         {validPermissions.length > 0 ? (
           <div className="space-y-4">
-            {/* Mostrar permisos agrupados por módulo */}
+
             {Object.entries(groupedPermissions).map(([module, actions]) => (
               <div key={module} className="space-y-2">
                 <h4 className="text-sm font-medium text-foreground capitalize">
@@ -318,7 +318,7 @@ function UserCard({ user }: { user: User }) {
             height={48}
             className="h-full w-full object-cover"
             onError={(e) => {
-              // Si la imagen falla al cargar, mostrar las iniciales
+
               const target = e.target as HTMLImageElement;
               target.style.display = 'none';
               const parent = target.parentElement;
@@ -360,7 +360,7 @@ function UserCard({ user }: { user: User }) {
   );
 }
 
-// ponytail: local helper preserves es-ES locale and month-long format
+
 function formatDateRole(dateString?: string | Date) {
   return new Date(dateString || new Date()).toLocaleDateString("es-ES", {
     year: "numeric",

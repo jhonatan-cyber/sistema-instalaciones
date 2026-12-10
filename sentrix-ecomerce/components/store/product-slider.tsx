@@ -86,7 +86,7 @@ function ProductSliderContent({ products, compact = false, showDots = false, sho
 
   return (
     <div className="relative w-full">
-      {/* Desktop nav buttons */}
+
       <button
         type="button"
         onClick={slideLeft}
@@ -107,7 +107,7 @@ function ProductSliderContent({ products, compact = false, showDots = false, sho
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      {/* Scrollable track */}
+
       <div
         ref={sliderRef}
         className="overflow-x-auto scrollbar-hide"
@@ -136,7 +136,7 @@ function ProductSliderContent({ products, compact = false, showDots = false, sho
                     <ProductCard product={product} compact={compact} showViewButton={showViewButton} />
                   </div>
                 ))}
-                {/* Relleno para mantener el grid cuando el último slide tiene menos items */}
+
                 {slide.length < itemsPerSlide &&
                   Array.from({ length: itemsPerSlide - slide.length }).map((_, i) => (
                     <div key={`empty-${i}`} aria-hidden="true" />
@@ -147,7 +147,7 @@ function ProductSliderContent({ products, compact = false, showDots = false, sho
         </div>
       </div>
 
-      {/* Slide indicator dots */}
+
       {showDots && slides.length > 1 && (
         <div className="mt-3 flex items-center justify-center gap-2" role="tablist" aria-label="Slides">
           {slides.map((_, index) => (

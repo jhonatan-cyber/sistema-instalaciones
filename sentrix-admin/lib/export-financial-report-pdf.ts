@@ -36,9 +36,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" })
   let y = 0
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // PORTADA
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   doc.setFillColor(15, 15, 15)
   doc.rect(0, 0, PAGE_W, 42, "F")
 
@@ -70,9 +70,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
 
   y = 52
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 1. KPIs PRINCIPALES
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   y = sectionTitle(doc, "Resumen Financiero", y)
 
   const colW = (CONTENT_W - 6) / 4
@@ -94,9 +94,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
   })
   y += Math.ceil(kpis.length / 4) * 22 + 6
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 2. RELACIÓN INGRESOS / GASTOS
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   y = checkPage(doc, y, 30)
   y = sectionTitle(doc, s("Relación Ingresos / Gastos"), y)
 
@@ -117,9 +117,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
     y += 16
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 3. GASTOS POR CATEGORÍA
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.expensesByCategory.length > 0) {
     y = checkPage(doc, y, 55)
     y = sectionTitle(doc, s("Gastos por Categoría"), y)
@@ -148,9 +148,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
     y = tableEndY(doc, y) + 8
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 4. INGRESOS POR MÉTODO DE PAGO
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.incomeByPaymentMethod.length > 0) {
     y = checkPage(doc, y, 55)
     y = sectionTitle(doc, s("Ingresos por Método de Pago"), y)
@@ -179,9 +179,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
     y = tableEndY(doc, y) + 8
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 5. RENDIMIENTO POR SUCURSAL
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.profitByBranch.length > 0) {
     y = checkPage(doc, y, 55)
     y = sectionTitle(doc, s("Rendimiento por Sucursal"), y)
@@ -204,9 +204,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
     y = tableEndY(doc, y) + 8
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 6. FLUJO DIARIO (landscape)
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.incomeByDay.length > 0) {
     doc.addPage("a4", "landscape")
     y = 14
@@ -239,9 +239,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
     })
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 7. COMPARACIÓN CON PERÍODO ANTERIOR
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.comparison) {
     y = checkPage(doc, y, 50)
     y = sectionTitle(doc, s("Comparación con Período Anterior"), y)
@@ -269,9 +269,9 @@ export function exportFinancialReportPDF(data: FinancialData, opts: ExportOption
     })
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // PIE DE PÁGINA
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   const totalPages = (doc as unknown as { internal: { getNumberOfPages: () => number } }).internal.getNumberOfPages()
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i)

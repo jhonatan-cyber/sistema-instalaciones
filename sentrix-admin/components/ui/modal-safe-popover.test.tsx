@@ -17,7 +17,7 @@ describe("ModalSafePopover", () => {
         <ModalSafePopoverContent>Contenido seguro</ModalSafePopoverContent>
       </ModalSafePopover>
     );
-    // Antes de montar el efecto, no hay contenido
+
     expect(screen.queryByText("Contenido seguro")).not.toBeInTheDocument();
   });
 
@@ -31,12 +31,12 @@ describe("ModalSafePopover", () => {
         <ModalSafePopoverContent>Contenido seguro</ModalSafePopoverContent>
       </ModalSafePopover>
     );
-    // Cerrado: el contenido no existe (el portal solo monta el Content al abrir)
+
     expect(screen.queryByText("Contenido seguro")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     expect(await screen.findByText("Contenido seguro")).toBeInTheDocument();
-    // Vive en un portal montado en body, no en el container de render
+
     expect(document.body).toContainHTML("Contenido seguro");
   });
 

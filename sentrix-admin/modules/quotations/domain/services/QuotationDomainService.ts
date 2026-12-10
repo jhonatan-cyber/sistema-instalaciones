@@ -1,28 +1,28 @@
-/**
- * QuotationDomainService - Pure domain logic for quotation operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 import type { QuotationStatus, QuotationItemInput, CreateQuotationInput } from "../quotation"
 
-/**
- * Check if quotation is still active
- */
+
+
+
 export function isQuotationActive(quotation: { status: QuotationStatus }): boolean {
   return quotation.status === "activa"
 }
 
-/**
- * Check if quotation has expired
- */
+
+
+
 export function isQuotationExpired(validUntil: string | Date): boolean {
   const expiry = new Date(validUntil)
   return expiry < new Date()
 }
 
-/**
- * Determine if quotation should be marked as expired
- */
+
+
+
 export function shouldMarkQuotationExpired(input: {
   status: QuotationStatus
   validUntil: string | Date
@@ -31,9 +31,9 @@ export function shouldMarkQuotationExpired(input: {
   return isQuotationExpired(input.validUntil)
 }
 
-/**
- * Validate quotation items
- */
+
+
+
 export function validateQuotationItems(
   items: QuotationItemInput[] | null | undefined,
 ): { valid: boolean; errors: string[] } {
@@ -60,18 +60,18 @@ export function validateQuotationItems(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Calculate quotation subtotal
- */
+
+
+
 export function calculateQuotationSubtotal(items: QuotationItemInput[]): number {
   return items.reduce((sum, item) => {
     return sum + Number(item.quantity ?? 0) * Number(item.price ?? 0)
   }, 0)
 }
 
-/**
- * Calculate quotation total
- */
+
+
+
 export function calculateQuotationTotal(input: {
   subtotal: number
   tax: number
@@ -88,9 +88,9 @@ export function calculateQuotationTotal(input: {
   )
 }
 
-/**
- * Check if quotation can be converted to sale
- */
+
+
+
 export function canConvertToSale(quotation: {
   status: QuotationStatus
   validUntil: string | Date
@@ -110,9 +110,9 @@ export function canConvertToSale(quotation: {
   return { canConvert: true }
 }
 
-/**
- * Validate quotation creation input
- */
+
+
+
 export function validateCreateQuotationInput(
   input: Partial<CreateQuotationInput>,
 ): { valid: boolean; errors: string[] } {
@@ -137,9 +137,9 @@ export function validateCreateQuotationInput(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Determine quotation status based on dates
- */
+
+
+
 export function determineQuotationStatus(
   currentStatus: QuotationStatus,
   validUntil: string | Date,

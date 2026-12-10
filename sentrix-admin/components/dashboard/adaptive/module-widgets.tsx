@@ -1,12 +1,12 @@
-/* eslint-disable no-case-declarations */
-import { 
-  DollarSign, 
-  Package, 
-  Receipt, 
-  Users, 
-  TrendingUp, 
-  Wrench, 
-  FileText, 
+
+import {
+  DollarSign,
+  Package,
+  Receipt,
+  Users,
+  TrendingUp,
+  Wrench,
+  FileText,
   Wallet,
   UserCheck,
   Truck,
@@ -22,7 +22,7 @@ interface ModuleWidgetsProps {
   isRefreshing?: boolean;
 }
 
-/** Generic empty-state card shown when a module has no meaningful data. */
+
 function EmptyModuleCard({ title, module }: { title: string; module: string }) {
   const MODULE_EMPTY_MESSAGES: Record<string, string> = {
     sales: "Sin ventas registradas hoy",
@@ -51,16 +51,16 @@ function EmptyModuleCard({ title, module }: { title: string; module: string }) {
   );
 }
 
-/**
- * Returns true when all numeric values in a module's data object are 0.
- */
+
+
+
 function isAllZeros(data: Record<string, unknown>): boolean {
   return Object.values(data).every((v) => typeof v !== "number" || v === 0);
 }
 
 export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps) {
   const moduleData = data[module as keyof ModuleStats];
-  
+
   if (!moduleData) {
     return (
       <EmptyModuleCard
@@ -70,7 +70,7 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
     );
   }
 
-  // Show empty state when all values are zero
+
   if (isAllZeros(moduleData as Record<string, unknown>)) {
     return (
       <EmptyModuleCard
@@ -81,7 +81,7 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
   }
 
   switch (module) {
-    case 'sales':
+    case 'sales': {
       const salesData = moduleData as NonNullable<ModuleStats['sales']>;
       const salesTrend = salesData.previousMonthTotal > 0
         ? { value: Math.round(((salesData.monthTotal - salesData.previousMonthTotal) / salesData.previousMonthTotal) * 100), isPositive: salesData.monthTotal >= salesData.previousMonthTotal }
@@ -109,8 +109,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'inventory':
+    case 'inventory': {
       const inventoryData = moduleData as NonNullable<ModuleStats['inventory']>;
       return (
         <>
@@ -134,8 +135,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'expenses':
+    case 'expenses': {
       const expensesData = moduleData as NonNullable<ModuleStats['expenses']>;
       const expensesTrend = expensesData.previousMonthTotal > 0
         ? { value: Math.round(((expensesData.monthTotal - expensesData.previousMonthTotal) / expensesData.previousMonthTotal) * 100), isPositive: expensesData.monthTotal <= expensesData.previousMonthTotal }
@@ -152,8 +154,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           trend={expensesTrend}
         />
       );
+    }
 
-    case 'attendance':
+    case 'attendance': {
       const attendanceData = moduleData as NonNullable<ModuleStats['attendance']>;
       return (
         <>
@@ -177,8 +180,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'commissions':
+    case 'commissions': {
       const commissionsData = moduleData as NonNullable<ModuleStats['commissions']>;
       return (
         <>
@@ -202,8 +206,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'installations':
+    case 'installations': {
       const installationsData = moduleData as NonNullable<ModuleStats['installations']>;
       const widgets = [
         <StatWidget
@@ -228,7 +233,7 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
         />
       ];
 
-      // Si hay instalaciones específicas del usuario (técnico), mostrar widget adicional
+
       if (installationsData.myPendingCount !== undefined && installationsData.myPendingCount > 0) {
         widgets.unshift(
           <StatWidget
@@ -245,8 +250,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
       }
 
       return <>{widgets}</>;
+    }
 
-    case 'quotations':
+    case 'quotations': {
       const quotationsData = moduleData as NonNullable<ModuleStats['quotations']>;
       return (
         <>
@@ -270,8 +276,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'cash':
+    case 'cash': {
       const cashData = moduleData as NonNullable<ModuleStats['cash']>;
       return (
         <>
@@ -295,8 +302,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'clients':
+    case 'clients': {
       const clientsData = moduleData as NonNullable<ModuleStats['clients']>;
       return (
         <>
@@ -320,8 +328,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'suppliers':
+    case 'suppliers': {
       const suppliersData = moduleData as NonNullable<ModuleStats['suppliers']>;
       return (
         <>
@@ -345,8 +354,9 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
           />
         </>
       );
+    }
 
-    case 'vehiculos':
+    case 'vehiculos': {
       const vehiculosData = moduleData as NonNullable<ModuleStats['vehiculos']>;
       const vehicleWidgets = [
         <StatWidget
@@ -371,7 +381,7 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
         />
       ];
 
-      // Si hay vehículos específicos del usuario (técnico), mostrar widget adicional
+
       if (vehiculosData.myVehicles !== undefined && vehiculosData.myVehicles > 0) {
         vehicleWidgets.unshift(
           <StatWidget
@@ -388,6 +398,7 @@ export function ModuleWidgets({ module, data, isRefreshing }: ModuleWidgetsProps
       }
 
       return <>{vehicleWidgets}</>;
+    }
 
     default:
       return null;

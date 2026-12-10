@@ -15,7 +15,7 @@ import { LucideIcon, TrendingUp, Receipt, Package, Calendar, Building2, DollarSi
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-// Tipos de configuración para cada card
+
 type CardVariant = "expenses" | "inventory" | "sales";
 
 
@@ -23,18 +23,18 @@ type CardVariant = "expenses" | "inventory" | "sales";
 interface FinancialCardProps {
   variant: CardVariant;
   isLoading?: boolean;
-  // Para expenses
+
   totalExpenses?: number;
   expensesCount?: number;
-  // Para inventory
+
   totalProducts?: number;
   totalInvestment?: number;
-  // Para sales
+
   totalSales?: number;
   salesInvestment?: number;
   profit?: number;
   profitPercentage?: number;
-  // Filtros comunes
+
   branches?: { id: string; name: string }[];
   selectedBranch?: string;
   onBranchChange?: (branchId: string) => void;
@@ -93,7 +93,7 @@ export function FinancialCard({
   const config = CONFIG[variant];
   const isProfit = profit >= 0;
 
-  // Icons dinámicos
+
   const IconComponent = ({
     Receipt,
     Package,
@@ -103,7 +103,7 @@ export function FinancialCard({
     DollarSign,
   } as Record<string, LucideIcon>)[config.icon];
 
-  
+
   const Building2Icon = Building2;
   const DollarSignIcon = DollarSign;
   const PackageIcon = Package;
@@ -122,11 +122,9 @@ export function FinancialCard({
     const end = new Date(now);
     const start = new Date(now);
 
-    if (range === "today") {
-      // start and end are already "today"
-    } else if (range === "7d") {
+    if (range === "7d") {
       start.setDate(now.getDate() - 6);
-    } else {
+    } else if (range === "month") {
       start.setDate(1);
     }
 
@@ -162,7 +160,7 @@ export function FinancialCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-3 sm:space-y-4 px-3 sm:px-6 pb-3 sm:pb-6">
-        {/* Contenido según variante */}
+
         {variant === "expenses" && (
           <div>
             <div className={cn("text-xl sm:text-3xl font-bold", config.textColor)}>
@@ -227,10 +225,10 @@ export function FinancialCard({
           </div>
         )}
 
-        {/* Filtros */}
+
         {(onBranchChange || onStartDateChange) && (
           <div className="pt-2 border-t">
-            {/* Sales y Expenses: sucursal + desde + hasta en una sola fila */}
+
             {(variant === "sales" || variant === "expenses") ? (
               <div className="space-y-2.5">
                 {canFilterByDate && (
@@ -303,7 +301,7 @@ export function FinancialCard({
                 </div>
               </div>
             ) : (
-              /* Inventory: solo sucursal */
+
               <div>
                 {onBranchChange && branches.length > 0 && (
                   <>

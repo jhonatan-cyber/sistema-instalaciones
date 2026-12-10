@@ -31,20 +31,17 @@ vi.mock("next/image", async () => {
       })
     }, [props.src, ref])
 
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- native image events exercise the fallback state
-      <img
-        ref={ref}
-        src={props.src}
-        alt={props.alt}
-        className={props.className}
-        loading={props.loading}
-        data-priority={props.priority ? "true" : "false"}
-        onError={preloadImages.dropReactError ? undefined : props.onError}
-        onLoad={props.onLoad}
-        data-testid="product-card-image"
-      />
-    )
+    return React.createElement("img", {
+      ref,
+      src: props.src,
+      alt: props.alt,
+      className: props.className,
+      loading: props.loading,
+      "data-priority": props.priority ? "true" : "false",
+      onError: preloadImages.dropReactError ? undefined : props.onError,
+      onLoad: props.onLoad,
+      "data-testid": "product-card-image",
+    })
   })
   MockImage.displayName = "MockImage"
 

@@ -25,7 +25,7 @@ export function BrandCard({
   onClick,
   onEdit,
   onDelete,
-  
+
   showActions = false,
   className
 }: BrandCardProps) {
@@ -46,8 +46,8 @@ export function BrandCard({
         onMouseLeave={() => setIsHovered(false)}
         className={`relative group w-[225px] h-[225px] flex-shrink-0 ${!brand.active ? "opacity-50" : ""} ${onClick ? "cursor-pointer" : ""} ${className || ""}`}
       >
-        {/* Imagen o nombre de la marca */}
-        <div 
+
+        <div
           className={`w-full h-full flex items-center justify-center ${brand.logo ? "cursor-zoom-in" : ""}`}
           onClick={handleImageClick}
         >
@@ -68,7 +68,7 @@ export function BrandCard({
           )}
         </div>
 
-        {/* Botones de acciones al hover */}
+
         {showActions && isHovered && (
           <div className="absolute top-2 right-2 flex gap-1 z-10">
             <Button
@@ -98,7 +98,7 @@ export function BrandCard({
           </div>
         )}
 
-        {/* Indicador de estado activo/inactivo */}
+
         {!brand.active && (
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-slate-500/80 text-white text-[8px] px-2 py-0.5 rounded-full">
             Inactiva

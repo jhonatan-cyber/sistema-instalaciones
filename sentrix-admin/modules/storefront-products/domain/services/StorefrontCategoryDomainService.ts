@@ -1,10 +1,10 @@
-/**
- * StorefrontCategoryDomainService - Pure domain logic for storefront category operations
- * Migrated from lib/storefront/catalog.ts
- * NO Prisma imports - pure business logic only
- */
 
-// ========== PRIVATE HELPERS ==========
+
+
+
+
+
+
 
 function cleanStorefrontCategoryName(name: string): string {
   return name.replace(/\s+/g, " ").trim()
@@ -57,12 +57,12 @@ const storefrontCategoryAliases = new Map<string, string>([
   ["micro sd", "Micro SD"],
 ])
 
-// ========== PUBLIC API ==========
 
-/**
- * Get the commercial display name for a storefront category
- * Strips variant information (like MP count, channels) and normalizes
- */
+
+
+
+
+
 export function getStorefrontCommercialCategoryName(name: string): string {
   const cleanedName = cleanStorefrontCategoryName(name)
   const strippedName = stripStorefrontCategoryVariants(cleanedName)
@@ -73,10 +73,10 @@ export function getStorefrontCommercialCategoryName(name: string): string {
   return storefrontCategoryAliases.get(comparableName) ?? toStorefrontCategoryTitleCase(strippedName || cleanedName)
 }
 
-/**
- * Get a comparable key for a storefront category
- * Used for grouping/deduplication of categories
- */
+
+
+
+
 export function getStorefrontCommercialCategoryKey(name: string): string {
   return normalizeStorefrontCategoryComparable(
     getStorefrontCommercialCategoryName(name),

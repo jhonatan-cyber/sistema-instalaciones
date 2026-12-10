@@ -11,7 +11,7 @@ export default function Home() {
   const hasRedirected = useRef(false)
 
   useEffect(() => {
-    // Evitar múltiples redirecciones
+
     if (!isLoading && !hasRedirected.current) {
       hasRedirected.current = true
       if (user) {

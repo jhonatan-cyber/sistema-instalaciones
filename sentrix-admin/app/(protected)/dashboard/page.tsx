@@ -8,7 +8,7 @@ import { DashboardView } from "@/components/dashboard/dashboard-view";
 import { getDashboardInitialData } from "@/lib/server/dashboard-data";
 import { getDashboardSession } from "@/lib/server/dashboard-session";
 
-// Depende de la cookie de sesión: siempre se renderiza por petición.
+
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
@@ -36,7 +36,7 @@ export default async function DashboardPage() {
     );
   }
 
-  // Los usuarios con dashboard adaptativo no usan las consultas completas.
+
   if (!session.isAdmin) {
     return (
       <div className="space-y-4 md:space-y-6">

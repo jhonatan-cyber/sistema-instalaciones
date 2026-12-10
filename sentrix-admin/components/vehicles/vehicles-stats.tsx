@@ -24,7 +24,7 @@ export function VehiclesStats({
 
     return (
         <div className="grid grid-cols-2 gap-2 md:gap-3 md:grid-cols-4">
-            {/* Total vehículos */}
+
             <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0.5 sm:pb-1 md:pb-1 relative z-10 p-1.5 sm:p-1 md:p-1">
@@ -48,7 +48,7 @@ export function VehiclesStats({
                 </CardContent>
             </Card>
 
-            {/* Activos */}
+
             <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10 hover:-translate-y-0.5">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-1 md:pb-1 relative z-10 p-1 sm:p-1 md:p-1">
@@ -81,7 +81,7 @@ export function VehiclesStats({
                 </CardContent>
             </Card>
 
-            {/* Inactivos */}
+
             <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10 hover:-translate-y-0.5">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-1 md:pb-1 relative z-10 p-1 sm:p-1 md:p-1">
@@ -114,7 +114,7 @@ export function VehiclesStats({
                 </CardContent>
             </Card>
 
-            {/* Con Operadores */}
+
             <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10 hover:-translate-y-0.5">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-1 md:pb-1 relative z-10 p-1 sm:p-1 md:p-1">

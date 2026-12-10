@@ -36,7 +36,7 @@ describe("ExpensesStats", () => {
 
   it("formats zero values", () => {
     renderStats({ totalExpenses: 0, totalAmount: 0, categoriesCount: 0, topCategory: "N/A" });
-    // "0" aparece en Total Gastos y en Categorías
+
     expect(screen.getAllByText("0").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Bs 0")).toBeInTheDocument();
     expect(screen.getByText("N/A")).toBeInTheDocument();

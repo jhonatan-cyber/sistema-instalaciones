@@ -1,4 +1,4 @@
-// ProductCatalogRepository port - Interface for catalog product data access
+
 
 export interface CreateCatalogProductData {
   code?: string
@@ -40,7 +40,7 @@ export interface UpdateCatalogProductData {
   saleEndDate?: Date
 }
 
-// Raw Prisma entity type
+
 export interface ProductCatalogEntity {
   id: string
   code: string | null

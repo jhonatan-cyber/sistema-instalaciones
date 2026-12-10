@@ -254,7 +254,7 @@ async function onSubmit(data: QuotationFormData) {
       notes: data.notes || null,
       total: total,
       validUntil: (() => {
-        // Serialize the date as Bolivia midnight (UTC-4) to avoid UTC shift
+
         const d = data.validUntil
         const yyyy = d.getFullYear()
         const mm = String(d.getMonth() + 1).padStart(2, "0")

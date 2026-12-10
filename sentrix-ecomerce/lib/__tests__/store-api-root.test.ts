@@ -41,8 +41,8 @@ describe("resolveStoreApiRoot", () => {
   })
 
   it("keeps the server-side path (clientFallback: false) unaffected by the browser change", () => {
-    // Solo NEXT_PUBLIC_API_URL configurada (caso del CI): el servidor deriva
-    // /store, el navegador mantiene el proxy.
+
+
     process.env.NEXT_PUBLIC_API_URL = "https://api.example.com"
     delete process.env.NEXT_PUBLIC_STORE_API_URL
     expect(resolveStoreApiRoot({ clientFallback: false })).toBe("https://api.example.com/store")
@@ -243,14 +243,14 @@ describe("contract: fetchStoreRemote returns the raw Response while fetchStoreJs
     const upstream = { ok: false, status: 422, json: () => Promise.resolve({ error: "x" }) }
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(upstream))
 
-    // El transporte devuelve la Response cruda sin interpretarla: necesaria
-    // para que proxyStoreGet reenvíe el status 422 al cliente.
+
+
     const raw = await fetchStoreRemote("https://api.example.com/store/orders")
     expect(raw).toBe(upstream)
     expect(raw.status).toBe(422)
 
-    // fetchStoreJson aplica degradación sobre el mismo upstream: !ok -> null
-    // (las rutas de catálogo responden { data: [] }).
+
+
     expect(await fetchStoreJson("https://api.example.com/store/orders")).toBeNull()
   })
 

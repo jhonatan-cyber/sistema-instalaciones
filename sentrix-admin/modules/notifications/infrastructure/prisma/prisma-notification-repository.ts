@@ -91,7 +91,7 @@ export class PrismaGetNotificationRepository implements GetNotificationRepositor
 
 export class PrismaCreateNotificationRepository implements CreateNotificationRepository {
   async create(input: NotificationInput): Promise<NotificationResponse> {
-    // Create the notification in the database
+
     const notification = await prisma.notification.create({
       data: {
         userId: input.userId,
@@ -103,7 +103,7 @@ export class PrismaCreateNotificationRepository implements CreateNotificationRep
       },
     })
 
-    // Emit realtime event FIRST so the badge updates even if push fails
+
     try {
       await pusherServer.trigger(getUserChannel(input.userId), "new-notification", {
         id: notification.id,
@@ -117,10 +117,10 @@ export class PrismaCreateNotificationRepository implements CreateNotificationRep
         createdAt: notification.createdAt.toISOString(),
       })
     } catch {
-      // Non-blocking: DB notification is the authoritative source.
+
     }
 
-    // Send push notification as side effect (best-effort, non-blocking)
+
     await sendPushNotification(input.userId, {
       title: input.title,
       body: input.body,
@@ -143,7 +143,7 @@ export class PrismaCreateNotificationRepository implements CreateNotificationRep
 
 export class PrismaMarkReadRepository implements MarkReadRepository {
   async markAsRead(id: string, userId: string): Promise<void> {
-    // Check if notification exists and belongs to user
+
     const notification = await prisma.notification.findUnique({
       where: { id },
     })
@@ -174,7 +174,7 @@ export class PrismaMarkAllAsReadRepository implements MarkAllAsReadRepository {
 
 export class PrismaDeleteNotificationRepository implements DeleteNotificationRepository {
   async delete(id: string, userId: string): Promise<void> {
-    // Check if notification exists and belongs to user
+
     const notification = await prisma.notification.findUnique({
       where: { id },
     })
@@ -291,7 +291,7 @@ export class PrismaSendTestNotificationRepository implements SendTestNotificatio
         createdAt: notification.createdAt.toISOString(),
       })
     } catch {
-      // Keep behavior non-blocking: DB notification remains authoritative.
+
     }
 
     return {

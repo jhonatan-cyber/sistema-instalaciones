@@ -9,7 +9,7 @@ import type { Product } from "@/lib/types"
 
 type RecentItem = ReturnType<typeof useRecentlyViewedStore.getState>["items"][number]
 
-// Reescribe URLs con localhost/127.0.0.1/IP privada a la IP configurada (client-side)
+
 function rewriteClientImageUrl(url: string | null | undefined): string | null {
   if (!url) return null
   const uploadsBase = process.env.NEXT_PUBLIC_UPLOADS_URL?.trim()

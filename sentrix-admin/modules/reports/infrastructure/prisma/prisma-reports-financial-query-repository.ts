@@ -252,21 +252,21 @@ export class PrismaReportsFinancialQueryRepository implements ReportsFinancialQu
   }
 
   private async buildComparison(filters: ReportsFinancialFilters) {
-    // Use Bolivia-aware day boundaries to compute the diff so the comparison
-    // period stays aligned to local calendar days and doesn't drift by the
-    // UTC-4 offset on each end.
+
+
+
     const { startOfDayBolivia, endOfDayBolivia } =
       await import("@/lib/server/date-utils");
     const currentStart = startOfDayBolivia(filters.startDate as string);
     const currentEnd = endOfDayBolivia(filters.endDate as string);
     const diff = currentEnd.getTime() - currentStart.getTime();
 
-    // Shift the current window back by exactly one period length, staying
-    // in whole-day Bolivia boundaries.
-    const prevStartMs = currentStart.getTime() - diff - 1; // step back by diff (minus 1 ms to land inside previous day)
-    const prevEndMs = currentStart.getTime() - 1; // 1 ms before current period starts
 
-    // Extract YYYY-MM-DD in Bolivia time for the boundary helpers
+
+    const prevStartMs = currentStart.getTime() - diff - 1;
+    const prevEndMs = currentStart.getTime() - 1;
+
+
     const toBoliviaDateStr = (ms: number) =>
       new Intl.DateTimeFormat("sv-SE", { timeZone: "America/La_Paz" }).format(
         new Date(ms),

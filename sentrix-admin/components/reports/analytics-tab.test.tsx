@@ -37,7 +37,7 @@ describe("AnalyticsTab", () => {
   it("muestra guiones en los KPIs antes de cargar", () => {
     render(<AnalyticsTab branches={branches} isLoading={false} />);
     expect(screen.getByText("Retención de Clientes")).toBeInTheDocument();
-    // isLoading inicial = false y sin datos → guiones
+
     expect(screen.getAllByText("-").length).toBeGreaterThanOrEqual(3);
   });
 
@@ -51,24 +51,24 @@ describe("AnalyticsTab", () => {
     );
     await waitFor(() => expect(screen.getByText("45.6%")).toBeInTheDocument());
 
-    // KPIs formateados
+
     expect(screen.getByText(/Bs\s*250/)).toBeInTheDocument();
     expect(screen.getByText("12.3%")).toBeInTheDocument();
 
-    // Resumen de salidas
+
     expect(screen.getByText("Motivos de Retiro")).toBeInTheDocument();
     expect(screen.getByText("Total de Retiros")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
     expect(screen.getByText("Items Retirados")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
 
-    // Gráficos
+
     expect(screen.getAllByTestId("chart-stub").length).toBeGreaterThan(0);
 
-    // Rendimiento por sucursal (selectedBranch === "all")
+
     expect(screen.getByText("Rendimiento por Sucursal")).toBeInTheDocument();
 
-    // Insights
+
     expect(screen.getByText("Insight Clave")).toBeInTheDocument();
     expect(screen.getByText("Oportunidad")).toBeInTheDocument();
     expect(screen.getByText("Recomendación")).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("AnalyticsTab", () => {
     vi.mocked(apiFetchJson).mockRejectedValue(new Error("network"));
     render(<AnalyticsTab branches={branches} isLoading={false} />);
     await waitFor(() => expect(apiFetchJson).toHaveBeenCalled());
-    // Se queda con guiones, sin crash
+
     expect(screen.getByText("Retención de Clientes")).toBeInTheDocument();
     expect(screen.getAllByText("-").length).toBeGreaterThanOrEqual(3);
   });
@@ -98,7 +98,7 @@ describe("AnalyticsTab", () => {
     await waitFor(() =>
       expect(apiFetchJson).toHaveBeenCalledWith(expect.stringContaining("branchId=2"))
     );
-    // Con sucursal específica no se muestra el radar por sucursal
+
     expect(screen.queryByText("Rendimiento por Sucursal")).not.toBeInTheDocument();
   });
 });

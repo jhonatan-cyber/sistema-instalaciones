@@ -1,19 +1,19 @@
-/**
- * Vocabulario de estados de instalación unificado.
- *
- * El dominio define 4 estados canónicos en español: pendiente, en-progreso,
- * completada, cancelada. La UI además distingue programada (estado previo a
- * pendiente, legacy del módulo de ventas) y sin_instalacion.
- *
- * Históricamente convivieron 3 vocabularios:
- *  - Español del dominio: pendiente | en-progreso | completada | cancelada
- *  - Inglés legado (Sale.installationStatus del módulo de ventas):
- *    pending | scheduled | in-progress | completed | cancelled
- *  - Especiales: sin_instalacion | programada
- *
- * Todo el código de UI debe pasar por normalizeInstallationStatus() y usar
- * estos helpers — nunca comparar strings de estado literalmente.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import {
   AlertCircle,
   CalendarDays,
@@ -23,7 +23,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-/** Estados de visualización canónicos (vocabulario español del dominio). */
+
 export type InstallationDisplayStatus =
   | "pendiente"
   | "programada"
@@ -33,24 +33,24 @@ export type InstallationDisplayStatus =
   | "sin_instalacion";
 
 const STATUS_ALIASES: Record<string, InstallationDisplayStatus> = {
-  // Español canónico
+
   pendiente: "pendiente",
   programada: "programada",
   "en-progreso": "en-progreso",
   completada: "completada",
   cancelada: "cancelada",
   sin_instalacion: "sin_instalacion",
-  // Inglés legado (Sale.installationStatus del módulo de ventas)
+
   pending: "pendiente",
   scheduled: "programada",
   "in-progress": "en-progreso",
   completed: "completada",
   cancelled: "cancelada",
-  // Variante con guion bajo que aparecía en el statusConfig de [id]/page.tsx
+
   in_progress: "en-progreso",
 };
 
-/** Normaliza cualquier valor de estado (inglés, legacy, null) al vocabulario español. */
+
 export function normalizeInstallationStatus(
   status?: string | null,
 ): InstallationDisplayStatus {
@@ -89,7 +89,7 @@ export function getInstallationStatusLabel(status?: string | null): string {
   return INSTALLATION_STATUS_LABELS[normalizeInstallationStatus(status)];
 }
 
-/** Devuelve el componente de icono; el caller decide el tamaño (h-3, h-3.5...). */
+
 export function getInstallationStatusIcon(status?: string | null): LucideIcon {
   return INSTALLATION_STATUS_ICONS[normalizeInstallationStatus(status)];
 }
@@ -98,13 +98,13 @@ export function getInstallationStatusColor(status?: string | null): string {
   return INSTALLATION_STATUS_COLORS[normalizeInstallationStatus(status)];
 }
 
-/** ¿Pendiente / programada / sin instalación? (estados previos a iniciar). */
+
 export function isInstallationPendingLike(status?: string | null): boolean {
   const s = normalizeInstallationStatus(status);
   return s === "pendiente" || s === "programada" || s === "sin_instalacion";
 }
 
-/** ¿Pendiente o sin instalación? (excluye programada — usado en stats/detalle). */
+
 export function isInstallationInfoPending(status?: string | null): boolean {
   const s = normalizeInstallationStatus(status);
   return s === "pendiente" || s === "sin_instalacion";
@@ -114,13 +114,13 @@ export function isInstallationInProgress(status?: string | null): boolean {
   return normalizeInstallationStatus(status) === "en-progreso";
 }
 
-/** ¿Completada o cancelada? (estados terminales). */
+
 export function isInstallationTerminal(status?: string | null): boolean {
   const s = normalizeInstallationStatus(status);
   return s === "completada" || s === "cancelada";
 }
 
-/** ¿Se puede reprogramar? Todo excepto en-progreso y completada (coincide con la UI actual). */
+
 export function canRescheduleInstallation(status?: string | null): boolean {
   const s = normalizeInstallationStatus(status);
   return s !== "en-progreso" && s !== "completada";

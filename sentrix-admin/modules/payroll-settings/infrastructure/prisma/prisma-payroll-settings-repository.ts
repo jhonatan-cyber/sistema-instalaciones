@@ -95,7 +95,7 @@ export class PrismaCreatePayrollSettingsRepository
   implements CreatePayrollSettingsRepository
 {
   async create(input: PayrollSettingsInput): Promise<PayrollSettingsResponse> {
-    // Verify user exists
+
     const user = await prisma.user.findUnique({
       where: { id: input.userId },
     })
@@ -103,7 +103,7 @@ export class PrismaCreatePayrollSettingsRepository
       throw new UserNotFoundError()
     }
 
-    // Check if already exists
+
     const existing = await prisma.payrollSettings.findUnique({
       where: { userId: input.userId },
     })
@@ -151,7 +151,7 @@ export class PrismaUpdatePayrollSettingsRepository
     userId: string,
     input: PayrollSettingsUpdateInput,
   ): Promise<PayrollSettingsResponse> {
-    // Verify user exists
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
     })
@@ -159,7 +159,7 @@ export class PrismaUpdatePayrollSettingsRepository
       throw new UserNotFoundError()
     }
 
-    // Check if exists to update or create
+
     const existing = await prisma.payrollSettings.findUnique({
       where: { userId },
     })
@@ -190,7 +190,7 @@ export class PrismaUpdatePayrollSettingsRepository
 
     let payrollSettings
     if (existing) {
-      // Update existing
+
       payrollSettings = await prisma.payrollSettings.update({
         where: { userId },
         data: updateData,
@@ -206,7 +206,7 @@ export class PrismaUpdatePayrollSettingsRepository
         },
       })
     } else {
-      // Create new with defaults merged from input
+
       payrollSettings = await prisma.payrollSettings.create({
         data: {
           userId,

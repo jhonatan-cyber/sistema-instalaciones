@@ -88,8 +88,8 @@ export interface StorefrontCatalogProductWhereParams {
   search?: string | null
 }
 
-// Re-export commercial category functions from domain service
-// Pure logic migrated to modules/storefront-products/domain/services/StorefrontCategoryDomainService.ts
+
+
 export {
   getStorefrontCommercialCategoryName,
   getStorefrontCommercialCategoryKey,

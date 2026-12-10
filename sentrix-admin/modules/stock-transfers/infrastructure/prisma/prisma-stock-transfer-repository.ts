@@ -10,10 +10,10 @@ import type {
 
 export type InventoryTx = Prisma.TransactionClient | PrismaClient
 
-/**
- * Prisma repository for Stock Transfers.
- * Thin adapter that delegates to Prisma operations.
- */
+
+
+
+
 export class PrismaStockTransferRepository implements StockTransferRepository {
   constructor(private readonly tx: InventoryTx) {}
 
@@ -63,7 +63,7 @@ export class PrismaStockTransferRepository implements StockTransferRepository {
     branchId: string
     preferredProductId?: string | null
   }) {
-    // Reuse existing logic pattern
+
     if (preferredProductId) {
       const preferred = await this.tx.product.findFirst({
         where: {
@@ -149,9 +149,9 @@ export class PrismaStockTransferRepository implements StockTransferRepository {
   }
 }
 
-/**
- * Query repository for reading stock transfers.
- */
+
+
+
 export class PrismaStockTransferQueryRepository implements StockTransferQueryRepository {
   constructor(private readonly tx: InventoryTx) {}
 

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server"
 
-// CSP en modo Report-Only: observa violaciones sin romper nada.
-// next-themes inyecta un script inline sin nonce y el registro del SW también
-// es inline (app/layout.tsx), así que un CSP enforcing los tumbaría.
-// Endurecer cuando los reportes confirmen 0 violaciones: quitar
-// 'unsafe-inline'/'unsafe-eval', agregar nonces y pasar a
-// Content-Security-Policy.
+
+
+
+
+
+
 function buildReportOnlyCsp(): string {
   return [
     "default-src 'self'",
@@ -28,6 +28,6 @@ export default function proxy() {
 }
 
 export const config = {
-  // Fuera: API, estáticos, SW e imágenes optimizadas (ruido en reportes).
-  matcher: ["/((?!api|_next/static|_next/image|sw.js|workbox-.*|manifest.json|icons|img).*)"],
+
+  matcher: ["/((?!api|_next/static|_next/image|sw.js|serwist/|workbox-.*|manifest.json|icons|img).*)"],
 }

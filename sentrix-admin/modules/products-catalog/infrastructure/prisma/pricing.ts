@@ -1,7 +1,7 @@
-/**
- * Pricing Repository - Infrastructure layer
- * Migrated from lib/products/pricing.ts
- */
+
+
+
+
 
 import { prisma } from "@/lib/prisma";
 
@@ -18,19 +18,19 @@ export type TransactionProductRef = {
 };
 
 export type TransactionItemRef = TransactionProductRef & {
-  /** Snapshot de costo unitario congelado al momento de la venta. */
+
   unitCost?: unknown;
-  /** Snapshot del nombre congelado al momento de la venta. */
+
   productName?: string | null;
 };
 
-/**
- * Nombre de la linea de venta.
- *
- * Prefiere el snapshot congelado en `sale_items.product_name` para que
- * renombrar el producto no reescriba los reportes ni el detalle de ventas ya
- * realizadas. Solo si la linea no lo tiene cae al nombre vigente.
- */
+
+
+
+
+
+
+
 export function resolveItemName(
   ref: TransactionItemRef,
   catalogPricingMap: Map<string, ResolvedProductPricing>,
@@ -144,13 +144,13 @@ export async function getCatalogPricingMap(productCatalogIds: string[]) {
   );
 }
 
-/**
- * Costo unitario de una linea de venta.
- *
- * Prefiere el snapshot congelado en `sale_items.unit_cost` al momento de la
- * venta. Solo si la linea no lo tiene (ventas anteriores a la migracion) cae
- * al precio de compra vigente, que es la mejor aproximacion disponible.
- */
+
+
+
+
+
+
+
 export function resolveItemUnitCost(
   ref: TransactionItemRef,
   catalogPricingMap: Map<string, ResolvedProductPricing>,

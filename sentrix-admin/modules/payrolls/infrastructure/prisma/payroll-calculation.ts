@@ -1,7 +1,7 @@
-/**
- * Payroll Calculation Infrastructure
- * Handlers for payroll calculations using Prisma
- */
+
+
+
+
 
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -14,8 +14,8 @@ import type {
   PayrollGenerateResult,
 } from "../../domain/calculation"
 
-// Money/rate fields were migrated from Float to Decimal; Prisma returns
-// Prisma.Decimal instances. Convert to plain numbers for payroll math.
+
+
 function toNumber(value: number | Prisma.Decimal | null | undefined): number {
   return Number(value ?? 0)
 }
@@ -44,7 +44,7 @@ function toSettingsConfig(
   }
 }
 
-// Default configuration when user has no settings
+
 const DEFAULT_CONFIG: PayrollSettingsConfig = {
   salaryType: "monthly",
   baseSalary: 0,
@@ -61,16 +61,16 @@ const DEFAULT_CONFIG: PayrollSettingsConfig = {
   foodAllowance: 0,
 }
 
-/**
- * Calculate payroll based on user config
- */
+
+
+
 export class PrismaPayrollCalculator {
   async calculate(input: PayrollCalculationInput): Promise<PayrollCalculation> {
     const { userId, periodStart, periodEnd } = input
     const startDate = new Date(periodStart)
     const endDate = new Date(periodEnd)
 
-    // Get user
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
     })
@@ -78,7 +78,7 @@ export class PrismaPayrollCalculator {
       throw new Error("User not found")
     }
 
-    // Get settings or use defaults
+
     const settings = await prisma.payrollSettings.findUnique({
       where: { userId },
     })
@@ -86,7 +86,7 @@ export class PrismaPayrollCalculator {
       ? toSettingsConfig(settings)
       : DEFAULT_CONFIG
 
-    // Get attendances
+
     const attendances = await prisma.attendance.findMany({
       where: {
         userId,
@@ -96,14 +96,14 @@ export class PrismaPayrollCalculator {
 
     const totalHours = attendances.reduce((sum, a) => sum + a.hoursWorked, 0)
 
-    // Calculate hours
+
     const standardHoursPerPeriod = config.standardHoursPerDay * config.standardDaysPerWeek * 4
     const overtimeHours = config.overtimeEnabled
       ? Math.max(0, totalHours - standardHoursPerPeriod)
       : 0
     const regularHours = totalHours - overtimeHours
 
-    // Get commissions
+
     const commissions = await prisma.commission.findMany({
       where: {
         userId,
@@ -120,7 +120,7 @@ export class PrismaPayrollCalculator {
       .filter((c) => c.type === "installation")
       .reduce((sum, c) => sum + toNumber(c.installerCommission), 0)
 
-    // Calculate base salary
+
     let baseSalary = 0
     if (config.salaryType === "monthly") {
       baseSalary = config.baseSalary
@@ -128,7 +128,7 @@ export class PrismaPayrollCalculator {
       baseSalary = regularHours * config.hourlyRate
     }
 
-    // Calculate payments
+
     const hoursPay = regularHours * config.hourlyRate
     const overtimePay =
       overtimeHours * config.hourlyRate * config.overtimeMultiplier
@@ -143,7 +143,7 @@ export class PrismaPayrollCalculator {
       installCommissions +
       bonuses
 
-    // Deductions
+
     const taxDeduction = grossPay * (config.taxRate / 100)
     const socialSecurityDeduction = grossPay * (config.socialSecurityRate / 100)
     const totalDeductions = taxDeduction + socialSecurityDeduction
@@ -179,9 +179,9 @@ export class PrismaPayrollCalculator {
   }
 }
 
-/**
- * Calculate payroll from actual attendance records
- */
+
+
+
 export class PrismaPayrollAttendanceCalculator {
   async calculate(input: PayrollCalculationInput): Promise<PayrollCalculation> {
     const { userId, periodStart, periodEnd } = input
@@ -189,7 +189,7 @@ export class PrismaPayrollAttendanceCalculator {
     const endDate = new Date(periodEnd)
     endDate.setHours(23, 59, 59, 999)
 
-    // Get user with settings
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       include: { payrollSettings: true },
@@ -204,7 +204,7 @@ export class PrismaPayrollAttendanceCalculator {
     const settings = user.payrollSettings
     const standardHoursPerDay = settings.standardHoursPerDay || 8
     const overtimeMultiplier = settings.overtimeMultiplier || 1.5
-    const toConfigNum = (value: number | Prisma.Decimal | null | undefined) => toNumber(value)    // Get attendances
+    const toConfigNum = (value: number | Prisma.Decimal | null | undefined) => toNumber(value)
     const attendances = await prisma.attendance.findMany({
       where: {
         userId,
@@ -213,7 +213,7 @@ export class PrismaPayrollAttendanceCalculator {
       orderBy: { date: "asc" },
     })
 
-    // Calculate attendance summary
+
     let totalHoursWorked = 0
     let regularHours = 0
     let overtimeHours = 0
@@ -254,7 +254,7 @@ export class PrismaPayrollAttendanceCalculator {
       }
     })
 
-    // Calculate salary based on type
+
     let baseSalary = 0
     let hoursPay = 0
     let overtimePay = 0
@@ -287,7 +287,7 @@ export class PrismaPayrollAttendanceCalculator {
       }
     }
 
-    // Get commissions
+
     const commissions = await prisma.commission.findMany({
       where: {
         userId,
@@ -355,16 +355,16 @@ export class PrismaPayrollAttendanceCalculator {
   }
 }
 
-/**
- * Generate payrolls for users
- */
+
+
+
 export class PrismaPayrollGenerator {
   async generate(input: PayrollGenerateInput): Promise<PayrollGenerateResult[]> {
     const { periodStart, periodEnd, userIds, bonuses = 0, deductions = 0 } = input
     const startDate = new Date(periodStart)
     const endDate = new Date(periodEnd)
 
-    // Get users
+
     const users = userIds && userIds.length > 0
       ? await prisma.user.findMany({
           where: { id: { in: userIds }, status: "active" },
@@ -380,7 +380,7 @@ export class PrismaPayrollGenerator {
     const results: PayrollGenerateResult[] = []
 
     for (const user of users) {
-      // Get settings or defaults
+
       const settings = await prisma.payrollSettings.findUnique({
         where: { userId: user.id },
       })
@@ -388,7 +388,7 @@ export class PrismaPayrollGenerator {
       ? toSettingsConfig(settings)
       : DEFAULT_CONFIG
 
-    // Get attendances
+
     const attendances = await prisma.attendance.findMany({
       where: {
         userId: user.id,
@@ -405,7 +405,7 @@ export class PrismaPayrollGenerator {
         : 0
       const regularHours = totalHours - overtimeHours
 
-      // Get commissions
+
       const commissions = await prisma.commission.findMany({
         where: {
           userId: user.id,
@@ -422,7 +422,7 @@ export class PrismaPayrollGenerator {
         .filter((c) => c.type === "installation")
         .reduce((sum, c) => sum + toNumber(c.installerCommission), 0)
 
-      // Calculate salary
+
       let baseSalary = 0
       if (config.salaryType === "monthly") {
         baseSalary = config.baseSalary
@@ -450,7 +450,7 @@ export class PrismaPayrollGenerator {
 
       const netPay = grossPay - totalDeductions
 
-      // Check existing payroll
+
       const existing = await prisma.payroll.findFirst({
         where: {
           userId: user.id,

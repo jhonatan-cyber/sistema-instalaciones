@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-// Public reset-to-CI did not verify ownership. Recovery is administrative.
+
 export async function POST() {
   return NextResponse.json(
     {

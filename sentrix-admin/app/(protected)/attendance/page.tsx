@@ -37,13 +37,13 @@ export default function AttendancePage() {
 
   const { user: currentUser } = useAuth();
 
-  // Verificar si es administrador para permisos de edición/eliminación
-  const isAdmin = currentUser?.role?.toLowerCase() === "admin" || 
+
+  const isAdmin = currentUser?.role?.toLowerCase() === "admin" ||
                   currentUser?.role?.toLowerCase() === "administrador";
 
   useEffect(() => {
     fetchAttendances();
-  }, [userFilter]); // Add userFilter as dependency
+  }, [userFilter]);
 
   useEffect(() => {
     fetchAttendances();
@@ -59,7 +59,7 @@ export default function AttendancePage() {
     try {
       let url = "/api/attendances?";
 
-      // Solo los administradores pueden filtrar por usuario específico
+
       if (isAdmin && userFilter !== "all") {
         url += `userId=${userFilter}&`;
       }
@@ -123,9 +123,9 @@ export default function AttendancePage() {
   };
 
   const fetchUsers = async () => {
-    // Solo cargar usuarios si es administrador
+
     if (!isAdmin) return;
-    
+
     try {
       const data = await apiFetchJson<User[]>("/api/users");
       setUsers(Array.isArray(data) ? data : []);
@@ -161,7 +161,7 @@ export default function AttendancePage() {
   const stats = useMemo(() => {
     const total = filteredAttendances.length;
     const present = filteredAttendances.filter(
-      (a) => a.status === "present" || a.status === "late" // Incluir tardanzas como presentes
+      (a) => a.status === "present" || a.status === "late"
     ).length;
     const absent = filteredAttendances.filter(
       (a) => a.status === "absent"
@@ -206,8 +206,8 @@ export default function AttendancePage() {
     setDetailsOpen(true);
   };
 
-  // El módulo de asistencia es visible para todos los roles
-  // Los permisos específicos se manejan a nivel de acciones individuales
+
+
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -215,14 +215,14 @@ export default function AttendancePage() {
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Asistencia</h1>
           <p className="text-sm text-muted-foreground">
-            {isAdmin 
+            {isAdmin
               ? "Gestiona los registros de asistencia de todos los empleados"
               : "Consulta tus registros de asistencia personal"
             }
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto lg:shrink-0">
-          {/* Botones solo para administradores */}
+
           {isAdmin && (
             <>
               <Button
@@ -245,10 +245,10 @@ export default function AttendancePage() {
         </div>
       </div>
 
-      {/* Estadísticas */}
+
       <AttendanceStats {...stats} />
 
-      {/* Filtros */}
+
       <AttendanceFilters
         search={search}
         onSearchChange={setSearch}
@@ -264,42 +264,42 @@ export default function AttendancePage() {
         isAdmin={isAdmin}
       />
 
-      {/* Vista de Cards para móvil - solo mostrar si hay datos */}
+
       {paginatedAttendances.length > 0 && (
         <AttendanceCards
           attendances={paginatedAttendances}
           isLoading={isLoading}
-          onEdit={() => {}} // Función vacía ya que no se usa
-          onDelete={() => {}} // Función vacía ya que no se usa
+          onEdit={() => {}}
+          onDelete={() => {}}
           onView={handleView}
           onQuickCheckOut={handleQuickCheckOut}
-          canEdit={false} // Deshabilitado
-          canDelete={false} // Deshabilitado
+          canEdit={false}
+          canDelete={false}
           canViewDetails={true}
           canQuickCheckOut={isAdmin}
           showTimeColumns={isAdmin}
         />
       )}
 
-      {/* Vista de Tabla para desktop - solo mostrar si hay datos */}
+
       {paginatedAttendances.length > 0 && (
         <AttendanceTable
           attendances={paginatedAttendances}
           isLoading={isLoading}
-          onEdit={() => {}} // Función vacía ya que no se usa
-          onDelete={() => {}} // Función vacía ya que no se usa
+          onEdit={() => {}}
+          onDelete={() => {}}
           onView={handleView}
           onQuickCheckOut={handleQuickCheckOut}
-          canEdit={false} // Deshabilitado
-          canDelete={false} // Deshabilitado
+          canEdit={false}
+          canDelete={false}
           canViewDetails={true}
-          canToggleStatus={false} // Deshabilitado
+          canToggleStatus={false}
           canQuickCheckOut={isAdmin}
           showTimeColumns={isAdmin}
         />
       )}
 
-      {/* Mensaje vacío cuando no hay datos */}
+
       {!isLoading && paginatedAttendances.length === 0 && (
         <div className="text-center py-12">
           <div className="mx-auto w-16 h-16 bg-muted/30 rounded-full flex items-center justify-center mb-4">
@@ -311,7 +311,7 @@ export default function AttendancePage() {
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
             {search || statusFilter !== "all" || dateFilter !== "all" || userFilter !== "all"
               ? "No se encontraron registros con los filtros aplicados. Intenta ajustar los filtros para ver más resultados."
-              : isAdmin 
+              : isAdmin
                 ? "No hay registros de asistencia registrados. Comienza registrando entradas y salidas de los empleados."
                 : "No tienes registros de asistencia. Los registros aparecerán aquí cuando se registren tus entradas y salidas."
             }
@@ -319,7 +319,7 @@ export default function AttendancePage() {
         </div>
       )}
 
-      {/* Paginación - solo mostrar si hay datos */}
+
       {!isLoading && paginatedAttendances.length > 0 && (
         <AttendancePagination
           totalPages={totalPages}

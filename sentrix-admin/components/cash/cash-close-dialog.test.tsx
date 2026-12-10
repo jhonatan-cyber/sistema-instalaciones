@@ -134,7 +134,7 @@ describe("CashCloseDialog", () => {
     expect(screen.getByText("Conteo Físico")).toBeInTheDocument()
     expect(screen.getByLabelText("Efectivo Contado *")).toBeInTheDocument()
     expect(screen.getByLabelText("Notas del Cierre")).toHaveValue("Nota previa")
-    // Sin conteo el botón está deshabilitado
+
     expect(screen.getByRole("button", { name: "Cerrar Caja" })).toBeDisabled()
   })
 
@@ -142,7 +142,7 @@ describe("CashCloseDialog", () => {
     const user = userEvent.setup()
     renderDialog()
 
-    // Sin ventas, expectedCash = openingBalance = 100
+
     await user.type(screen.getByLabelText("Efectivo Contado *"), "100")
     expect(screen.getByText("Caja Cuadrada Perfectamente")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Cerrar Caja" })).toBeEnabled()
@@ -153,7 +153,7 @@ describe("CashCloseDialog", () => {
     renderDialog()
 
     await user.type(screen.getByLabelText("Efectivo Contado *"), "130")
-    // Aparece en la conciliación y en la alerta inferior
+
     expect(screen.getAllByText("Discrepancia Detectada").length).toBeGreaterThan(0)
     expect(screen.getByText(/Diferencia entre efectivo esperado/)).toBeInTheDocument()
   })
@@ -169,7 +169,7 @@ describe("CashCloseDialog", () => {
 
     await waitFor(() => expect(screen.getByText("Ventas")).toBeInTheDocument())
     expect(screen.getByText("Anuladas")).toBeInTheDocument()
-    // "Gastos" aparece en Resumen del Día y en Egresos de Efectivo
+
     expect(screen.getAllByText("Gastos").length).toBeGreaterThan(0)
     expect(screen.getAllByText("Compras").length).toBeGreaterThan(0)
   })
@@ -202,7 +202,7 @@ describe("CashCloseDialog", () => {
     await waitFor(() =>
       expect(screen.getByText(/Desglose de pagos por método/)).toBeInTheDocument(),
     )
-    // Efectivo: 25 + 10 = 35; QR: 15; sin bucket "mixto"
+
     expect(screen.getByText("Bs 35")).toBeInTheDocument()
     expect(screen.getByText("Bs 15")).toBeInTheDocument()
     expect(screen.queryByText(/Mixto/)).not.toBeInTheDocument()
@@ -250,7 +250,7 @@ describe("CashCloseDialog", () => {
     mockDetails.isClosing = true
     renderDialog()
 
-    // ModalLayout reemplaza el label por "Cargando..." cuando loading=true
+
     const closeButton = screen.getByRole("button", { name: "Cargando..." })
     expect(closeButton).toBeDisabled()
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled()

@@ -9,7 +9,7 @@ import { NoPermission } from "@/components/common/no-permission";
 
 export default function CashPage() {
   const { canView, canCreate, canEdit, canDelete, canViewDetails } = usePermissions();
-  
+
   const {
     cashRecords,
     isLoading,
@@ -38,8 +38,8 @@ export default function CashPage() {
     setCurrentPage,
     setFormOpen,
     setDeleteDialogOpen,
-    
-    
+
+
     setDetailsOpen,
     setCloseDialogOpen,
     handleNew,
@@ -51,16 +51,16 @@ export default function CashPage() {
     handleFormSuccess,
   } = useCashManagement();
 
-  // Verificar permisos
+
   if (!canView("cash")) {
     return <NoPermission />;
   }
 
   return (
     <div className="min-w-0 space-y-4 overflow-x-clip md:space-y-6">
-      <CashHeader 
-        onCreateNew={handleNew} 
-        canCreate={canCreate("cash")} 
+      <CashHeader
+        onCreateNew={handleNew}
+        canCreate={canCreate("cash")}
       />
 
       <CashContent

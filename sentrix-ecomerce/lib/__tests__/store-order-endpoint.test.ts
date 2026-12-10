@@ -13,9 +13,9 @@ describe("getStoreOrdersUrl", () => {
     process.env = ORIGINAL_ENV
   })
 
-  // resolveStoreApiRoot checks typeof window first — in jsdom it returns "/api/store"
-  // These tests run in jsdom, so they test the client-side branch (window exists).
-  // The server-side branch is tested via server-store-api.test.ts.
+
+
+
 
   it("returns /api/store/orders in client context (jsdom)", () => {
     const url = getStoreOrdersUrl()
@@ -40,8 +40,8 @@ describe("getStoreOrdersUrl", () => {
   })
 
   it("is consistent with the buildStoreApiUrl path used by checkout fetches", () => {
-    // checkout/page.tsx resuelve branches/settings con buildStoreApiUrl("/...")
-    // y createOrder con getStoreOrdersUrl(); ambos deben resolver la misma raíz.
+
+
     process.env.NEXT_PUBLIC_STORE_API_URL = "https://remote.store/api/store"
     expect(getStoreOrdersUrl()).toBe(buildStoreApiUrl("/orders"))
     expect(buildStoreApiUrl("/branches")).toBe("https://remote.store/api/store/branches")

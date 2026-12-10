@@ -52,7 +52,7 @@ export function useCommissionsManagement() {
   const filteredCommissions = useMemo(() => {
     let filtered = commissions;
 
-    // Apply additional client-side filtering if needed
+
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
       filtered = filtered.filter((commission) =>
@@ -62,7 +62,7 @@ export function useCommissionsManagement() {
       );
     }
 
-    // Filter by status
+
     if (statusFilter !== "all") {
       filtered = filtered.filter((commission) =>
         commission.status === statusFilter
@@ -124,7 +124,7 @@ export function useCommissionsManagement() {
     : "No hay comisiones registradas";
 
   return {
-    // Data
+
     commissions,
     loading,
     searchTerm,
@@ -139,8 +139,8 @@ export function useCommissionsManagement() {
     totalPages,
     stats,
     emptyMessage,
-    
-    // Setters
+
+
     setSearchTerm,
     setTypeFilter,
     setStatusFilter,
@@ -149,8 +149,8 @@ export function useCommissionsManagement() {
     setPaymentDialogOpen,
     setSelectedCommission,
     setCreateDialogOpen,
-    
-    // Handlers
+
+
     handleNew,
     handlePayment,
     handleCreateSuccess,

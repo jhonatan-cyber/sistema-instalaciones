@@ -27,7 +27,7 @@ import {
   ArrowUp,
   ArrowLeftRight,
   Search,
-  
+
   Package,
   TrendingDown,
   RefreshCw,
@@ -38,7 +38,7 @@ import type { Branch } from "@/lib/types"
 import { useDebounce } from "@/hooks/use-debounce"
 import type { KardexMovement, LowStockAlert } from "@/modules/inventory/domain/kardex"
 
-// ─── Types ──────────────────────────────────────────────────────────────────
+
 
 interface KardexResponse {
   movements: KardexMovement[]
@@ -54,7 +54,7 @@ function readKardexParam(name: string, fallback: string) {
   return new URL(window.location.href).searchParams.get(name) || fallback
 }
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
+
 
 function getTypeBadge(type: KardexMovement["type"]) {
   switch (type) {
@@ -101,7 +101,7 @@ function getSourceLabel(source: string): string {
   return labels[source] || source
 }
 
-// ─── Component ──────────────────────────────────────────────────────────────
+
 
 export function KardexContent() {
   const [movements, setMovements] = useState<KardexMovement[]>([])
@@ -113,7 +113,7 @@ export function KardexContent() {
   const [alertsError, setAlertsError] = useState<string | null>(null)
   const [branches, setBranches] = useState<Branch[]>([])
 
-  // Filters
+
   const [branchFilter, setBranchFilter] = useState(() => readKardexParam("branch", "all"))
   const [typeFilter, setTypeFilter] = useState(() => readKardexParam("movementType", "all"))
   const [sourceFilter, setSourceFilter] = useState(() => readKardexParam("source", "all"))
@@ -149,14 +149,14 @@ export function KardexContent() {
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
   }, [activeTab, search, branchFilter, typeFilter, sourceFilter, startDate, endDate, page])
 
-  // Fetch branches
+
   useEffect(() => {
     apiFetchJson<Branch[]>("/api/branches")
       .then((data) => setBranches(Array.isArray(data) ? data.filter((b) => b.active) : []))
       .catch(() => {})
   }, [])
 
-  // Fetch movements
+
   const fetchMovements = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -183,7 +183,7 @@ export function KardexContent() {
     }
   }, [branchFilter, typeFilter, sourceFilter, startDate, endDate, page, debouncedSearch])
 
-  // Fetch alerts
+
   const fetchAlerts = useCallback(async () => {
     try {
       setIsLoadingAlerts(true)
@@ -216,7 +216,7 @@ export function KardexContent() {
 
   return (
     <div className="space-y-4 md:space-y-6">
-      {/* Header */}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Kardex de Inventario</h1>
@@ -235,7 +235,7 @@ export function KardexContent() {
         </Button>
       </div>
 
-      {/* Tabs */}
+
       <div className="flex gap-2">
         <Button
           variant={activeTab === "movements" ? "default" : "outline"}
@@ -257,7 +257,7 @@ export function KardexContent() {
         </Button>
       </div>
 
-      {/* Filters */}
+
       <Card>
         <CardContent className="p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-end">
@@ -356,7 +356,7 @@ export function KardexContent() {
         </CardContent>
       </Card>
 
-      {/* Content */}
+
       {activeTab === "movements" ? (
         <Card>
           <CardHeader className="pb-3">
@@ -383,7 +383,7 @@ export function KardexContent() {
               </div>
             ) : (
               <>
-                {/* Desktop table */}
+
                 <div className="hidden md:block overflow-x-auto">
                   <Table>
                     <TableHeader>
@@ -432,7 +432,7 @@ export function KardexContent() {
                   </Table>
                 </div>
 
-                {/* Mobile cards */}
+
                 <div className="md:hidden space-y-3">
                   {movements.map((m) => (
                     <div key={m.id} className="rounded-xl border bg-card p-3 space-y-2">
@@ -460,7 +460,7 @@ export function KardexContent() {
                   ))}
                 </div>
 
-                {/* Pagination */}
+
                 {totalPages > 1 && (
                   <div className="flex items-center justify-between mt-4 pt-4 border-t">
                     <p className="text-sm text-muted-foreground">
@@ -496,7 +496,7 @@ export function KardexContent() {
           </CardContent>
         </Card>
       ) : (
-        /* Low Stock Alerts */
+
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
@@ -522,7 +522,7 @@ export function KardexContent() {
               </div>
             ) : (
               <>
-                {/* Desktop table */}
+
                 <div className="hidden md:block overflow-x-auto">
                   <Table>
                     <TableHeader>
@@ -565,7 +565,7 @@ export function KardexContent() {
                   </Table>
                 </div>
 
-                {/* Mobile cards */}
+
                 <div className="md:hidden space-y-3">
                   {alerts.map((a) => (
                     <div key={`${a.productId}-${a.branchId}`} className="rounded-xl border bg-card p-3 space-y-2">

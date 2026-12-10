@@ -1,7 +1,7 @@
-/**
- * Order Domain Errors
- * Business logic errors for store orders
- */
+
+
+
+
 
 export class OrderValidationError extends Error {
   constructor(public code: string, public message: string) {

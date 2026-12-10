@@ -33,7 +33,7 @@ export function CommissionPaymentDialog({
     if (!commission) return;
 
     try {
-      // Aquí iría la lógica para procesar el pago
+
       onSuccess();
       onOpenChange(false);
     } catch  {

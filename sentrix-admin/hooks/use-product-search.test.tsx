@@ -34,7 +34,7 @@ describe("useProductSearch", () => {
   it("busca con debounce y arma los parámetros correctos", async () => {
     const { result } = renderHook(() => useProductSearch({ branchId: "b1", limit: 5 }))
 
-    // El mount agenda un debounce con query vacía
+
     await act(async () => {
       vi.advanceTimersByTime(300)
     })
@@ -54,7 +54,7 @@ describe("useProductSearch", () => {
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
     expect(result.current.products).toHaveLength(3)
-    expect(result.current.hasMore).toBe(false) // 3 < limit 5
+    expect(result.current.hasMore).toBe(false)
     expect(result.current.isLoading).toBe(false)
   })
 
@@ -133,7 +133,7 @@ describe("useProductSearch", () => {
         firstCall = false
         firstSignal = (options?.signal as AbortSignal) ?? null
         return new Promise((_, reject) => {
-          // jsdom: DOMException no es instanceof Error, usamos un Error real
+
           firstSignal?.addEventListener("abort", () =>
             reject(Object.assign(new Error("Aborted"), { name: "AbortError" })),
           )
@@ -147,15 +147,15 @@ describe("useProductSearch", () => {
 
     const { result } = renderHook(() => useProductSearch({ branchId: "b1" }))
     await act(async () => {
-      vi.advanceTimersByTime(300) // primera búsqueda queda en vuelo
+      vi.advanceTimersByTime(300)
     })
 
     act(() => result.current.setSearchQuery("ab"))
     await act(async () => {
-      vi.advanceTimersByTime(300) // aborta la primera y resuelve la segunda
+      vi.advanceTimersByTime(300)
     })
 
-    // La búsqueda abortada no limpió el estado; la segunda pobló productos
+
     expect(result.current.products).toHaveLength(3)
     expect(result.current.isLoading).toBe(false)
   })

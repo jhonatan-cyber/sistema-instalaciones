@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     const customerAddress = body.customer?.address?.trim()
     const products = Array.isArray(body.products) ? body.products : []
 
-    // Validación mejorada del nombre
+
     if (!customerName || !validateStringLength(customerName, 2, 100)) {
       return NextResponse.json(
         { error: "El nombre debe tener entre 2 y 100 caracteres." },
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validación mejorada del email
+
     if (!customerEmail || !validateEmail(customerEmail)) {
       return NextResponse.json(
         { error: "El email no es válido." },
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validación mejorada de la dirección
+
     if (!customerAddress || !validateStringLength(customerAddress, 10, 500)) {
       return NextResponse.json(
         { error: "La dirección debe tener entre 10 y 500 caracteres." },
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validación del teléfono (si se proporciona)
+
     const customerPhone = body.customer?.phone?.trim()
     if (customerPhone && !validatePhone(customerPhone)) {
       return NextResponse.json(
@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validación de la empresa (si se proporciona)
+
     const customerCompany = body.customer?.company?.trim()
     if (customerCompany && !validateStringLength(customerCompany, 2, 100)) {
       return NextResponse.json(
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validación del tipo de proyecto
+
     const projectType = body.project_type?.trim()
     const validProjectTypes = ["residential", "commercial", "industrial"]
     if (projectType && !validProjectTypes.includes(projectType)) {
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validación de notas (si se proporcionan)
+
     const notes = body.notes?.trim()
     if (notes && notes.length > 1000) {
       return NextResponse.json(
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      // Validación de notas por producto
+
       if (item.notes && item.notes.length > 200) {
         return NextResponse.json(
           {
@@ -218,8 +218,8 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     )
   } catch  {
-    // Log error without console.error for production
-   
+
+
     return NextResponse.json(
       { error: "No se pudo registrar la solicitud de cotizacion." },
       { status: 500 },

@@ -5,7 +5,7 @@ import {
   updateProductVehicleWithPrisma,
   deleteProductVehicleWithPrisma,
 } from "@/modules/products-vehicles/interface/api/products-vehicles"
-// PUT /api/products-vehicles/[id]
+
 export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -33,7 +33,7 @@ export async function PUT(
   }
 }
 
-// DELETE /api/products-vehicles/[id]
+
 export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },

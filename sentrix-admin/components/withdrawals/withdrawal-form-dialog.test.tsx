@@ -67,8 +67,8 @@ const groupedProducts = [
 function mockFormData() {
   const mocked = vi.mocked(apiFetchJson);
   mocked.mockReset();
-  mocked.mockResolvedValueOnce(users); // /api/users
-  mocked.mockResolvedValueOnce(branches); // /api/branches
+  mocked.mockResolvedValueOnce(users);
+  mocked.mockResolvedValueOnce(branches);
   return mocked;
 }
 
@@ -76,13 +76,13 @@ async function submitForm() {
   fireEvent.submit(document.getElementById("withdrawal-form")!);
 }
 
-/** Selecciona sucursal + usuario + producto del catálogo */
+
 async function fillWithdrawal(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getAllByRole("combobox")[0]); // sucursal
+  await user.click(screen.getAllByRole("combobox")[0]);
   await user.click(await screen.findByRole("option", { name: "Sucursal Centro" }));
-  await user.click(screen.getAllByRole("combobox")[1]); // quién recibe
+  await user.click(screen.getAllByRole("combobox")[1]);
   await user.click(await screen.findByRole("option", { name: "Ana Gómez" }));
-  await user.click(screen.getAllByRole("combobox")[2]); // producto
+  await user.click(screen.getAllByRole("combobox")[2]);
   await user.click(await screen.findByRole("option", { name: /Cámara HD/ }));
   await waitFor(() =>
     expect(screen.getByText("Stock disponible: 5")).toBeInTheDocument()
@@ -113,7 +113,7 @@ describe("WithdrawalFormDialog", () => {
       screen.getByRole("button", { name: "Confirmar Retiro" })
     ).toBeInTheDocument();
     expect(screen.getByText("Productos a Retirar")).toBeInTheDocument();
-    // Los datos se cargan al abrir
+
     await waitFor(() => expect(mocked).toHaveBeenCalledWith("/api/users"));
     expect(mocked).toHaveBeenCalledWith("/api/branches");
   });
@@ -154,17 +154,17 @@ describe("WithdrawalFormDialog", () => {
         "Garantía"
       )
     );
-    // Las notas se limpian de marcadores internos (uuid, registered_by_*)
+
     await waitFor(() =>
       expect(
         screen.getByLabelText("Observaciones adicionales (Opcional)")
       ).toHaveValue("Nota de prueba extra")
     );
-    // Sucursal y usuario precargados (los options solo existen al abrir el select)
+
     const user = userEvent.setup();
     await user.click(screen.getAllByRole("combobox")[0]);
     await user.click(await screen.findByRole("option", { name: "Sucursal Centro" }));
-    // El trigger del producto muestra el nombre porque bp-1 está en el catálogo
+
     expect(screen.getByText("Cámara HD")).toBeInTheDocument();
   });
 
@@ -227,10 +227,10 @@ describe("WithdrawalFormDialog", () => {
     await screen.findByText("Registrar Retiro de Producto");
 
     await fillWithdrawal(user);
-    // Los inactivos no aparecen en el selector de quién recibe
+
     expect(screen.queryByText("Inactivo User")).not.toBeInTheDocument();
 
-    // Cantidad y razón
+
     fireEvent.change(screen.getByLabelText("Cantidad a retirar"), {
       target: { value: "3" },
     });
@@ -310,7 +310,7 @@ describe("WithdrawalFormDialog", () => {
     );
     await screen.findByText("Registrar Retiro de Producto");
 
-    // El botón de agregar está deshabilitado sin sucursal
+
     expect(
       screen.getByRole("button", { name: /Agregar otro ítem/ })
     ).toBeDisabled();
@@ -321,8 +321,8 @@ describe("WithdrawalFormDialog", () => {
     await user.click(screen.getByRole("button", { name: /Agregar otro ítem/ }));
     expect(screen.getByText("Producto #2")).toBeInTheDocument();
 
-    // Quitar el segundo producto. El diálogo vive en un portal de Radix, así
-    // que se consulta document.body (Trash2 -> clase lucide-trash2 en 0.454)
+
+
     const trash = document.body.querySelector("svg.lucide-trash2")!.closest("button")!;
     await user.click(trash);
     expect(screen.queryByText("Producto #2")).not.toBeInTheDocument();
@@ -344,7 +344,7 @@ describe("WithdrawalFormDialog", () => {
 
     await fillWithdrawal(user);
 
-    // Cambiar de sucursal: la selección de producto se reinicia
+
     await user.click(screen.getAllByRole("combobox")[0]);
     await user.click(await screen.findByRole("option", { name: "Sucursal Norte" }));
     await waitFor(() =>

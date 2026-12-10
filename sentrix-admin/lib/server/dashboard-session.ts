@@ -8,11 +8,11 @@ export type DashboardSession = {
   canViewDashboard: boolean
 }
 
-/**
- * Resuelve la sesión actual desde la cookie httpOnly `sessionId` para usarla en
- * Server Components. Replica las comprobaciones de `lib/auth.ts` (sesión
- * activa, no expirada, usuario activo y rol activo).
- */
+
+
+
+
+
 export async function getDashboardSession(): Promise<DashboardSession | null> {
   const sessionId = (await cookies()).get("sessionId")?.value
   if (!sessionId) return null

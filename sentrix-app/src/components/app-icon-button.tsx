@@ -31,8 +31,8 @@ export function AppIconButton({
   const toneStyle = resolvedTone === "default" ? undefined : styles[resolvedTone]
   const hasFilledTone = mode === "light" && resolvedTone !== "default"
   const filledToneStyle = hasFilledTone ? styles[`${resolvedTone}Filled`] : undefined
-  // El acento voltio es claro, así que su ícono va en negro; el resto de rellenos
-  // (info, danger, warning) son oscuros y llevan ícono blanco.
+
+
   const filledIconColor = resolvedTone === "accent" ? colors.accentText : "#FFFFFF"
 
   return (

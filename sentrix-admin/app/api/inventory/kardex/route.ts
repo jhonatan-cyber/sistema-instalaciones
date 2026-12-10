@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     if (isPermissionError(permission)) return permission
 
     const { searchParams } = new URL(request.url)
-    const type = searchParams.get("type") // "movements" or "alerts"
+    const type = searchParams.get("type")
 
     if (type === "alerts") {
       const branchId = searchParams.get("branchId")
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ alerts })
     }
 
-    // Default: kardex movements
+
     const productId = searchParams.get("productId")
     const search = searchParams.get("search")?.trim() || null
     const branchId = searchParams.get("branchId")

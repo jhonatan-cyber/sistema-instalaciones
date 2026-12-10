@@ -23,7 +23,7 @@ app/
 ## Step 1: Root Layout with Slot
 
 ```tsx
-// app/layout.tsx
+
 export default function RootLayout({
   children,
   modal,
@@ -47,7 +47,7 @@ export default function RootLayout({
 **Every parallel route slot MUST have a `default.tsx`** to prevent 404s on hard navigation.
 
 ```tsx
-// app/@modal/default.tsx
+
 export default function Default() {
   return null;
 }
@@ -60,7 +60,7 @@ Without this file, refreshing any page will 404 because Next.js can't determine 
 The `(.)` prefix intercepts routes at the same level.
 
 ```tsx
-// app/@modal/(.)photos/[id]/page.tsx
+
 import { Modal } from '@/components/modal';
 
 export default async function PhotoModal({
@@ -82,7 +82,7 @@ export default async function PhotoModal({
 ## Step 4: Full Page (Direct Access)
 
 ```tsx
-// app/photos/[id]/page.tsx
+
 export default async function PhotoPage({
   params
 }: {
@@ -105,7 +105,7 @@ export default async function PhotoPage({
 **Critical: Use `router.back()` to close modals, NOT `router.push()` or `<Link>`.**
 
 ```tsx
-// components/modal.tsx
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -115,21 +115,21 @@ export function Modal({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // Close on escape key
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
-        router.back(); // Correct
+        router.back();
       }
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [router]);
 
-  // Close on overlay click
+
   const handleOverlayClick = useCallback((e: React.MouseEvent) => {
     if (e.target === overlayRef.current) {
-      router.back(); // Correct
+      router.back();
     }
   }, [router]);
 
@@ -141,7 +141,7 @@ export function Modal({ children }: { children: React.ReactNode }) {
     >
       <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4">
         <button
-          onClick={() => router.back()} // Correct!
+          onClick={() => router.back()}
           className="absolute top-4 right-4"
         >
           Close
@@ -188,14 +188,14 @@ When users directly visit `/photos/123` (bookmark, refresh, shared link):
 If you want the modal to appear on direct access too, you need additional logic:
 
 ```tsx
-// app/photos/[id]/page.tsx
+
 import { Modal } from '@/components/modal';
 
 export default async function PhotoPage({ params }) {
   const { id } = await params;
   const photo = await getPhoto(id);
 
-  // Option: Render as modal on direct access too
+
   return (
     <Modal>
       <img src={photo.url} alt={photo.title} />
@@ -238,7 +238,7 @@ Check your matcher:
 In Next.js 15+, `params` is a Promise:
 
 ```tsx
-// Correct
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 }
@@ -264,7 +264,7 @@ app/
 Links in the gallery:
 
 ```tsx
-// app/photos/page.tsx
+
 import Link from 'next/link';
 
 export default async function Gallery() {

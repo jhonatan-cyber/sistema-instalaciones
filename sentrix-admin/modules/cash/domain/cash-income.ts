@@ -107,11 +107,11 @@ export interface SaleForPaymentAllocation {
   total: number
 }
 
-/**
- * Reparte el total de una venta entre sus métodos de pago. Si la venta tiene
- * pagos divididos (`Sale.payments`), cada método recibe SOLO su monto; si no,
- * cae todo al método legacy (backward compat con ventas pre-feature).
- */
+
+
+
+
+
 export function allocateSalePayments(sale: SaleForPaymentAllocation): Record<string, number> {
   if (Array.isArray(sale.payments) && sale.payments.length > 0) {
     const totals: Record<string, number> = {}
@@ -133,13 +133,13 @@ export interface RegisterSalePaymentsInMetadataInput {
   timestamp: string
 }
 
-/**
- * Registra una venta con pagos divididos (varios métodos, cada uno con su
- * monto) en el metadata de métodos de pago del cashRecord. A diferencia de
- * `registerSaleIncomeInMetadata` (que mete el total en un solo bucket), aquí
- * cada método recibe SOLO su monto, y se devuelven los incrementos por campo
- * de ingreso (cashIncome / qrIncome / cardIncome / transferIncome).
- */
+
+
+
+
+
+
+
 export function registerSalePaymentsInMetadata(
   input: RegisterSalePaymentsInMetadataInput,
 ): {
@@ -200,12 +200,12 @@ export interface RecordPaymentMethodReclassificationInput {
   timestamp?: string
 }
 
-/**
- * Records an explicit payment method reclassification in the cash metadata.
- * This provides traceability when a sale's payment method is changed after
- * the original sale was recorded, explaining discrepancies between
- * cashIncome totals and physical cash during closure.
- */
+
+
+
+
+
+
 export function recordPaymentMethodReclassification(
   input: RecordPaymentMethodReclassificationInput,
 ): { metadata: CashMetadata; reclassification: PaymentMethodReclassification } {

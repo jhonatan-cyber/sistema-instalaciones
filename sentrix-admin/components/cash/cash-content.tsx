@@ -44,10 +44,10 @@ interface CashContentProps {
 }
 
 export function CashContent({
-  
+
   paginatedCashRecords,
   isLoading,
-  
+
   search,
   selectedDates,
   branchFilter,
@@ -63,17 +63,17 @@ export function CashContent({
   onMonthFilterChange,
   onItemsPerPageChange,
   onPageChange,
-  
+
   onView,
-  
+
   onCloseCash,
-  
-  
-  
+
+
+
 }: CashContentProps) {
   return (
     <div className="min-w-0 space-y-4 md:space-y-6">
-      {/* Estadísticas - Versión completa para desktop */}
+
       <div className="hidden md:block">
         <CashStats
           totalRecords={stats.totalRecords}
@@ -89,7 +89,7 @@ export function CashContent({
         />
       </div>
 
-      {/* Estadísticas - Versión móvil (solo las más importantes) */}
+
       <div className="block md:hidden">
         <CashStats
           totalRecords={stats.totalRecords}

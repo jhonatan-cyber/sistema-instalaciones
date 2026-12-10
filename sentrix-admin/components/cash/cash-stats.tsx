@@ -47,7 +47,7 @@ export function CashStats({
 
     return (
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-            {/* Total Registros */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Total</div>
@@ -57,7 +57,7 @@ export function CashStats({
                 <div className="text-xs text-muted-foreground">registros</div>
             </Card>
 
-            {/* Cajas Abiertas */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Abiertas</div>
@@ -67,7 +67,7 @@ export function CashStats({
                 <div className="text-xs text-muted-foreground">{closedCashes} cerradas</div>
             </Card>
 
-            {/* Total Ventas */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Ventas</div>
@@ -77,7 +77,7 @@ export function CashStats({
                 <div className="text-xs text-muted-foreground">registradas</div>
             </Card>
 
-            {/* Ventas Canceladas */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Canceladas</div>
@@ -87,7 +87,7 @@ export function CashStats({
                 <div className="text-xs text-muted-foreground">cancelaciones</div>
             </Card>
 
-            {/* Ingresos Totales */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Ingresos</div>
@@ -97,7 +97,7 @@ export function CashStats({
                 <div className="text-xs text-muted-foreground">totales</div>
             </Card>
 
-            {/* Egresos Totales */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Egresos</div>
@@ -107,7 +107,7 @@ export function CashStats({
                 <div className="text-xs text-muted-foreground">totales</div>
             </Card>
 
-            {/* Registros Gastos */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Gastos</div>
@@ -117,7 +117,7 @@ export function CashStats({
                 <div className="text-xs text-muted-foreground">registros</div>
             </Card>
 
-            {/* Balance Neto */}
+
             <Card className="p-2 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-1">
                     <div className="text-xs font-medium text-muted-foreground">Balance</div>

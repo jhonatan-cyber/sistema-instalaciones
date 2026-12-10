@@ -7,7 +7,7 @@ import { sanitizePdfText as s } from "@/lib/pdf-utils";
 export function exportWithdrawalsPDF(withdrawals: Withdrawal[]) {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
-  // Header
+
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
   doc.text(s("Reporte de Retiros de Productos"), 14, 16);

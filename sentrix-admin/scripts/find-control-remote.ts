@@ -47,7 +47,7 @@ async function main() {
     console.log(`  - "${p.name}" | stock: ${p.stock} | id: ${p.id}`);
   });
 
-  // También buscar sin filtro de sucursal
+
   console.log("\n\nBuscando en TODAS las sucursales...");
   const allProducts = await prisma.product.findMany({
     where: {

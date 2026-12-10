@@ -1,7 +1,7 @@
-/**
- * VehicleStockService - Infrastructure-level vehicle stock operations
- * Migrated from lib/services/inventory/vehicle-stock.ts
- */
+
+
+
+
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 type InventoryTx = Prisma.TransactionClient | PrismaClient;
@@ -30,14 +30,14 @@ interface SyncVehicleStockParams extends VehicleStockParams {
   reason?: string | null;
 }
 
-/**
- * Nombre a congelar en un movimiento de vehiculo.
- *
- * Los movimientos son historial: si el producto se renombra, el movimiento ya
- * registrado debe seguir mostrando el nombre que tenia. Se usa el nombre del
- * catalogo (la fuente canonica que ya usan reportes y kardex) y se cae al del
- * producto legacy.
- */
+
+
+
+
+
+
+
+
 export async function resolveVehicleProductName(
   tx: InventoryTx,
   productId: string,
@@ -133,10 +133,10 @@ export async function supplyVehicleStock({
   const stockBefore = currentAssignment?.stock ?? 0;
   const stockAfter = stockBefore + quantity;
 
-  // NOTA: se evita `upsert` porque en algunas bases el índice único
-  // vehicle_products(vehicleId, productId) falta y Postgres devuelve 42P10
-  // (no hay restricción única que coincida con ON CONFLICT).
-  // Hacemos find + update/create para que el retiro siempre registre al receptor.
+
+
+
+
   let assignment;
   if (currentAssignment) {
     assignment = await tx.vehicleProduct.update({
@@ -246,8 +246,8 @@ export async function syncVehicleStockFromWarehouse({
     },
   });
 
-  // NOTA: se evita `upsert` por el mismo motivo que en supplyVehicleStock
-  // (Postgres 42P10 cuando falta el índice único en la DB).
+
+
   const assignmentBase = currentAssignment
     ? await tx.vehicleProduct.update({
         where: { id: currentAssignment.id },

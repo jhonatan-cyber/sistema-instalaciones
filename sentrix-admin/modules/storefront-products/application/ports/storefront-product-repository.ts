@@ -1,7 +1,7 @@
-/**
- * Storefront Product Repository Ports
- * Interface definitions for storefront product data access
- */
+
+
+
+
 
 import type {
   StorefrontProductDto,
@@ -12,23 +12,23 @@ import type {
   ListStorefrontCategoriesResult,
 } from "../../domain/storefront-product"
 
-/* ============================================================================
- * Repository Interfaces
- * ============================================================================ */
+
+
+
 
 export interface ListStorefrontProductsRepository {
   list(params: ListStorefrontProductsParams): Promise<{
-    products: unknown[] // Raw Prisma result before mapping
+    products: unknown[]
     total: number
   }>
 }
 
 export interface GetStorefrontProductRepository {
-  getById(id: string): Promise<unknown | null> // Raw Prisma result
+  getById(id: string): Promise<unknown | null>
 }
 
 export interface ListOnSaleProductsRepository {
-  listOnSale(): Promise<unknown[]> // Raw Prisma result
+  listOnSale(): Promise<unknown[]>
 }
 
 export interface ListStorefrontBrandsRepository {
@@ -39,9 +39,9 @@ export interface ListStorefrontCategoriesRepository {
   listCategories(): Promise<unknown[]>
 }
 
-/* ============================================================================
- * Response Types (Mapped)
- * ============================================================================ */
+
+
+
 
 export type StorefrontProductResponse = StorefrontProductDto
 

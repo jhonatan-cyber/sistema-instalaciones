@@ -51,7 +51,7 @@ export default async function OrderConfirmationPage({
       <StoreHeader />
       <main className="container mx-auto px-4 py-10 sm:py-16">
         <div className="mx-auto max-w-3xl">
-          {/* Hero header */}
+
           <div className="border-b border-border pb-6 sm:pb-8">
             <CheckCircle2 className="h-10 w-10 text-emerald-700 sm:h-12 sm:w-12" />
             <h1 className="mt-4 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -62,9 +62,9 @@ export default async function OrderConfirmationPage({
             </p>
           </div>
 
-          {/* Body */}
+
           <div className="pt-6 sm:pt-8">
-            {/* Order number */}
+
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
               Número de pedido
             </p>
@@ -75,7 +75,7 @@ export default async function OrderConfirmationPage({
               Recibirás el detalle de tu pedido y el equipo de SENTRIX se comunicará contigo por WhatsApp para coordinar la atención.
             </p>
 
-            {/* Info cards */}
+
             <div className="mt-5 grid gap-4 border-y border-border py-4 sm:grid-cols-2 sm:divide-x sm:divide-border">
               <div className="text-sm sm:pr-4">
                 <p className="flex items-center gap-2 font-semibold text-foreground">
@@ -91,7 +91,7 @@ export default async function OrderConfirmationPage({
               </div>
             </div>
 
-            {/* Order detail */}
+
             {order && (
               <div className="mt-6 border-t border-border pt-5">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
@@ -147,7 +147,7 @@ export default async function OrderConfirmationPage({
               </div>
             )}
 
-            {/* CTAs */}
+
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <Button asChild className="h-11 flex-1 rounded-xl">
                 <Link href="/catalog">Seguir comprando</Link>

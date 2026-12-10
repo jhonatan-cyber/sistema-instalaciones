@@ -89,7 +89,7 @@ export async function GET(
           const hostedImage = await fetch(hostedImageFallbackUrl.toString(), { cache: "no-store" })
           if (hostedImage.status !== 404) upstream = hostedImage
         } catch {
-          // Keep the original 404 when the hosted image service is unavailable.
+
         }
       }
     }

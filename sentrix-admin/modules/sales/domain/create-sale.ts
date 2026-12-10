@@ -31,7 +31,7 @@ export function assertValidSerialNumbers(
       400,
     );
   }
-  // Duplicados ya eliminados en normalización, pero validar si vienen pre-normalizados
+
   const seen = new Set<string>();
   for (const sn of serialNumbers) {
     if (!sn || !sn.trim()) {

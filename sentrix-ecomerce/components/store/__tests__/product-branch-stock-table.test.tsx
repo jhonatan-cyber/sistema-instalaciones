@@ -49,8 +49,8 @@ describe("ProductBranchStockTable", () => {
       "/api/store/deposits",
       "/api/store/warehouses",
     ])
-    // El transporte es el compartido (fetchStoreRemote): los tres fetches llevan
-    // los headers ngrok/Accept y cache no-store default.
+
+
     for (const [, init] of fetchMock.mock.calls) {
       expect(init).toEqual(
         expect.objectContaining({

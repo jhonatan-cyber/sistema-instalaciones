@@ -9,10 +9,10 @@ import type {
 } from "@/modules/inventory/application/ports/stock-transfer-repository"
 import type { StockAdjustmentReason } from "@/modules/inventory/domain/types/stock-movement"
 
-/**
- * Application-layer port for stock movement operations.
- * Implementation lives in infrastructure.
- */
+
+
+
+
 export interface StockMovementService {
   validateStockAvailability(
     catalogProductId: string,

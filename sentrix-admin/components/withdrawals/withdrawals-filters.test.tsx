@@ -43,7 +43,7 @@ function renderFilters(overrides: Partial<Parameters<typeof WithdrawalsFilters>[
 describe("WithdrawalsFilters", () => {
   it("busca por texto", () => {
     const callbacks = renderFilters();
-    // Input controlado (searchQuery es prop): disparar el cambio con el valor completo
+
     fireEvent.change(screen.getByLabelText("Buscar:"), {
       target: { value: "cámara" },
     });
@@ -71,17 +71,17 @@ describe("WithdrawalsFilters", () => {
   });
 
   it("muestra las fechas formateadas y permite limpiarlas", async () => {
-    
+
     const callbacks = renderFilters({
-      // Constructor local para evitar el desfase de TZ del parseo de strings
+
       dateFrom: new Date(2026, 7, 5),
       dateTo: new Date(2026, 7, 10),
     });
     expect(screen.getByText("05/08/2026")).toBeInTheDocument();
     expect(screen.getByText("10/08/2026")).toBeInTheDocument();
 
-    // La X de limpieza vive dentro del botón de fecha (stopPropagation);
-    // fireEvent.click porque userEvent hace hit-testing sobre el botón padre
+
+
     const fromButton = screen.getByRole("button", { name: /05\/08\/2026/ });
     fireEvent.click(fromButton.querySelector("svg.lucide-x")!);
     expect(callbacks.setDateFrom).toHaveBeenCalledWith(undefined);
@@ -115,7 +115,7 @@ describe("WithdrawalsFilters", () => {
     const user = userEvent.setup();
     const callbacks = renderFilters();
     await user.click(screen.getByText("Fecha inicio"));
-    // Los días del mes actual no tienen data-outside en su <td> padre
+
     await waitFor(() => expect(document.querySelector("button[data-day]")).not.toBeNull());
     const dayButton = Array.from(document.querySelectorAll("button[data-day]")).find(
       (b) => b.closest("td")?.getAttribute("data-outside") !== "true"

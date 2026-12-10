@@ -3,13 +3,23 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { StoreImage } from "@/components/store/store-image"
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/product-images"
 
-vi.mock("next/image", () => ({
-  default: (props: any) => {
-    const { onLoad, onError, src, alt, ...rest } = props
-    // eslint-disable-next-line @next/next/no-img-element -- keep native image error events in this Next/Image test double
-    return <img {...rest} src={src} alt={alt} onLoad={onLoad} onError={onError} data-testid="next-image" />
-  },
-}))
+vi.mock("next/image", async () => {
+  const React = await import("react")
+  return {
+    default: (props: any) => {
+      const { onLoad, onError, src, alt, ...rest } = props
+
+      return React.createElement("img", {
+        ...rest,
+        src,
+        alt,
+        onLoad,
+        onError,
+        "data-testid": "next-image",
+      })
+    },
+  }
+})
 
 describe("StoreImage", () => {
   it("shows the default product image when src is null", () => {

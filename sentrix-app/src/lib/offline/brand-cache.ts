@@ -14,7 +14,7 @@ function parseBrand(row: BrandCacheRow): MobileBrand {
     const brand = JSON.parse(row.brand_json) as MobileBrand
     if (brand && typeof brand.id === "string" && typeof brand.name === "string") return brand
   } catch {
-    // Ignore damaged legacy cache entries.
+
   }
   return { id: row.brand_id, name: row.brand_name, logo: null, active: true, createdAt: "" }
 }
@@ -55,7 +55,7 @@ export async function cacheManagedBrands(ownerId: string, brands: MobileBrand[])
         const brandId = typeof payload.brandId === "string" ? payload.brandId : payload.id
         if (typeof brandId === "string") protectedBrandIds.add(brandId)
       } catch {
-        // Keep processing valid pending operations when a legacy payload is malformed.
+
       }
     }
 

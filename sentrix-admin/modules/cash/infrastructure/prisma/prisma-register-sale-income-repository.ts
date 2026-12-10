@@ -90,8 +90,8 @@ export class PrismaRegisterSaleIncomeRepository implements RegisterSaleIncomeRep
       });
     };
 
-    // A sale already runs inside a Prisma transaction. TransactionClient does
-    // not expose `$transaction`, so reuse it instead of attempting to nest one.
+
+
     if ("$transaction" in this.prisma) {
       await this.prisma.$transaction(registerWithinTransaction);
       return;

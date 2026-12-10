@@ -24,9 +24,9 @@ const subcategoryInclude = {
   },
 } as const
 
-// ============================================
-// PRISMA LIST SUBCATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaListSubcategoryRepository implements ListSubcategoryRepository {
   async list(params: { active?: boolean; parentId?: string; search?: string }): Promise<SubcategoryResponse[]> {
@@ -55,14 +55,14 @@ export class PrismaListSubcategoryRepository implements ListSubcategoryRepositor
       include: subcategoryInclude,
     })
 
-    // ponytail: port tipa fechas como string; Prisma devuelve Date
+
     return subcategories as unknown as SubcategoryResponse[]
   }
 }
 
-// ============================================
-// PRISMA GET SUBCATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaGetSubcategoryRepository implements GetSubcategoryRepository {
   async getById(id: string): Promise<SubcategoryResponse | null> {
@@ -77,9 +77,9 @@ export class PrismaGetSubcategoryRepository implements GetSubcategoryRepository 
   }
 }
 
-// ============================================
-// PRISMA CREATE SUBCATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaCreateSubcategoryRepository implements CreateSubcategoryRepository {
   async create(input: SubcategoryInput): Promise<SubcategoryResponse> {
@@ -119,9 +119,9 @@ export class PrismaCreateSubcategoryRepository implements CreateSubcategoryRepos
   }
 }
 
-// ============================================
-// PRISMA UPDATE SUBCATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaUpdateSubcategoryRepository implements UpdateSubcategoryRepository {
   async getById(id: string): Promise<SubcategoryResponse | null> {
@@ -185,9 +185,9 @@ export class PrismaUpdateSubcategoryRepository implements UpdateSubcategoryRepos
   }
 }
 
-// ============================================
-// PRISMA DELETE SUBCATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaDeleteSubcategoryRepository implements DeleteSubcategoryRepository {
   async getByIdWithCount(
@@ -217,7 +217,7 @@ export class PrismaDeleteSubcategoryRepository implements DeleteSubcategoryRepos
     }
 
     if (existing._count.subProducts > 0) {
-      // Deactivate instead of delete - cascade to products
+
       await prisma.$transaction([
         prisma.category.update({
           where: { id },
@@ -244,9 +244,9 @@ export class PrismaDeleteSubcategoryRepository implements DeleteSubcategoryRepos
   }
 }
 
-// ============================================
-// PRISMA TOGGLE SUBCATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaToggleSubcategoryRepository implements ToggleSubcategoryRepository {
   async findById(id: string): Promise<SubcategoryResponse | null> {
@@ -270,7 +270,7 @@ export class PrismaToggleSubcategoryRepository implements ToggleSubcategoryRepos
       include: subcategoryInclude,
     })
 
-    // Cascade deactivate products if subcategory is being deactivated
+
     if (!input.active) {
       await prisma.product.updateMany({
         where: { categoryId: id },

@@ -13,7 +13,7 @@ export function useEnableNotificationsDialog() {
     setIsOpen(false)
   }, [])
 
-  // Register global function
+
   globalShowDialog = showDialog
 
   return {
@@ -23,7 +23,7 @@ export function useEnableNotificationsDialog() {
   }
 }
 
-// Global function to show dialog from anywhere
+
 export function showEnableNotificationsDialog() {
   if (globalShowDialog) {
     globalShowDialog()

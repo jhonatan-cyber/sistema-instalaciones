@@ -1,14 +1,14 @@
 import type { PrismaClient } from "@prisma/client"
 import bcrypt from "bcryptjs"
 
-/**
- * Fixtures e2e. Todos los datos creados usan marcadores únicos (email, código,
- * nombres) para que el cleanup solo borre lo que crean los tests y nunca toque
- * datos reales de la base de desarrollo.
- */
+
+
+
+
+
 export const E2E = {
   branchName: "Sucursal E2E",
-  roleName: "admin", // admin => permisos completos (checkPermission / hasPermission)
+  roleName: "admin",
   userEmail: "e2e.vendedor@test.local",
   userPassword: "E2E-Password-123!",
   userFirstName: "Vendedor",
@@ -26,10 +26,10 @@ export const E2E = {
   openingBalance: 100,
 }
 
-/**
- * Elimina los datos creados por los tests e2e (identificados por los marcadores
- * de E2E). El rol "admin" se deja intacto (find-or-create en el seed).
- */
+
+
+
+
 export async function cleanupE2EData(prisma: PrismaClient) {
   const branch = await prisma.branch.findUnique({
     where: { name: E2E.branchName },
@@ -37,7 +37,7 @@ export async function cleanupE2EData(prisma: PrismaClient) {
   const branchId = branch?.id ?? null
 
   if (branchId) {
-    // Orden seguro por dependencias (FK)
+
     await prisma.stockEntry.deleteMany({ where: { product: { branchId } } })
     await prisma.saleItem.deleteMany({ where: { sale: { branchId } } })
     await prisma.installationInstaller.deleteMany({
@@ -53,7 +53,7 @@ export async function cleanupE2EData(prisma: PrismaClient) {
     await prisma.product.deleteMany({ where: { branchId } })
   }
 
-  // Clean up supplier by name marker
+
   await prisma.supplier.deleteMany({ where: { name: E2E.supplierName } })
   await prisma.user.deleteMany({ where: { email: E2E.userEmail } })
   await prisma.category.deleteMany({ where: { name: E2E.categoryName } })
@@ -64,10 +64,10 @@ export async function cleanupE2EData(prisma: PrismaClient) {
   })
 }
 
-/**
- * Crea el estado base: rol admin (find-or-create), sucursal, usuario vendedor,
- * categoría, producto con stock y una caja abierta para la sucursal.
- */
+
+
+
+
 export async function seedE2EState(prisma: PrismaClient) {
   const role = await prisma.role.upsert({
     where: { name: E2E.roleName },

@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     const installerId = searchParams.get("installerId")
     let branchId = searchParams.get("branchId")
     const date = searchParams.get("date")
-    // Fase 9: paginación real validada desde PostgreSQL
+
     const pageParam = searchParams.get("page")
     const limitParam = searchParams.get("limit")
     const page = pageParam
@@ -50,8 +50,8 @@ export async function GET(request: NextRequest) {
     if (page !== undefined) filters.page = page
     if (limit !== undefined) filters.limit = limit
     const sales = await listSalesWithPrisma(prisma, filters as Parameters<typeof listSalesWithPrisma>[1])
-    // Mantener compatibilidad: si se pidió paginación, devolver estructura { data, pagination }
-    // Si no, devolver array legacy
+
+
     return NextResponse.json(sales)
   } catch (error) {
     if (error instanceof BranchAccessError)
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json()
     const { prisma } = await import("@/lib/prisma")
-    // Fase 3: sellerUserId exclusivamente desde sesión autenticada, ignorar valor del form
+
     const sellerUserId = permissionCheck.userId
     if (
       typeof body.branchId !== "string" ||

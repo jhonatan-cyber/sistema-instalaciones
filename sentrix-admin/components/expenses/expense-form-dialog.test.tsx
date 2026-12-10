@@ -37,7 +37,7 @@ const branch = { id: "b1", name: "Sucursal Centro", active: true };
 function mockFetch() {
   const mocked = vi.mocked(apiFetchJson);
   mocked.mockReset();
-  mocked.mockResolvedValueOnce([branch]); // /api/branches
+  mocked.mockResolvedValueOnce([branch]);
   return mocked;
 }
 
@@ -56,9 +56,9 @@ const expenseFixture = {
 async function fillForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Descripción *"), "Pago de internet");
   await user.type(screen.getByLabelText("Monto *"), "150");
-  await user.click(screen.getAllByRole("combobox")[0]); // categoría
+  await user.click(screen.getAllByRole("combobox")[0]);
   await user.click(await screen.findByRole("option", { name: "Servicios" }));
-  await user.click(screen.getAllByRole("combobox")[1]); // sucursal
+  await user.click(screen.getAllByRole("combobox")[1]);
   await user.click(await screen.findByRole("option", { name: "Sucursal Centro" }));
 }
 
@@ -117,7 +117,7 @@ describe("ExpenseFormDialog", () => {
   it("crea un gasto y cierra el diálogo", async () => {
     const user = userEvent.setup();
     const mocked = mockFetch();
-    mocked.mockResolvedValueOnce({ cashRecordUpdated: true }); // POST /api/expenses
+    mocked.mockResolvedValueOnce({ cashRecordUpdated: true });
 
     const onSuccess = vi.fn();
     const onOpenChange = vi.fn();
@@ -207,13 +207,13 @@ describe("ExpenseFormDialog", () => {
     render(<ExpenseFormDialog open onOpenChange={vi.fn()} onSuccess={onSuccess} />);
 
     await waitFor(() => expect(screen.getByText("Nuevo Gasto")).toBeInTheDocument());
-    // Sin selector de sucursal: muestra la asignada
+
     expect(screen.getByText(/Sucursal:/)).toBeInTheDocument();
     expect(screen.getByText("Sucursal Centro")).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Descripción *"), "Pago de internet");
     await user.type(screen.getByLabelText("Monto *"), "150");
-    await user.click(screen.getAllByRole("combobox")[0]); // categoría
+    await user.click(screen.getAllByRole("combobox")[0]);
     await user.click(await screen.findByRole("option", { name: "Servicios" }));
 
     const { fireEvent } = await import("@testing-library/react");

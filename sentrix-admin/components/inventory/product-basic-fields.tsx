@@ -61,7 +61,7 @@ export function ProductBasicFields({
 }: ProductBasicFieldsProps) {
   return (
 <>
-    {/* Fila 1: Código + Nombre */}
+
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
     <FormField
       control={form.control}
@@ -115,7 +115,7 @@ export function ProductBasicFields({
     />
   </div>
 
-  {/* Categoría */}
+
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
     <FormField
       control={form.control}
@@ -150,7 +150,7 @@ export function ProductBasicFields({
       )}
     />
 
-    {/* Subcategorías - opcionales */}
+
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <FormLabel>Subcategoría</FormLabel>
@@ -216,7 +216,7 @@ export function ProductBasicFields({
     </div>
   </div>
 
-  {/* Fila 3: Marca + Modelo */}
+
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
     <FormField
       control={form.control}

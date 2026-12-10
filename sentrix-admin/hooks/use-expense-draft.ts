@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
-// ─── Constants ───────────────────────────────────────────────────────────────
+
 
 const DRAFT_KEY_PREFIX = "somme-expense-draft"
-const DRAFT_TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
+const DRAFT_TTL_MS = 24 * 60 * 60 * 1000
 const DEBOUNCE_MS = 1500
 
-// ─── Draft shape ─────────────────────────────────────────────────────────────
+
 
 export interface ExpenseDraftData {
   date: string
@@ -28,7 +28,7 @@ export interface ExpenseDraft {
   label?: string
 }
 
-// ─── Pure helpers (exported for testing) ─────────────────────────────────────
+
 
 export function getDraftStorageKey(userId: string): string {
   return `${DRAFT_KEY_PREFIX}-${userId}`
@@ -40,36 +40,36 @@ export function isDraftValid(draft: ExpenseDraft | null): boolean {
   return true
 }
 
-/**
- * Determine whether the form data is "dirty enough" to persist as a draft.
- * Skips saving when the form is essentially empty (default state).
- */
+
+
+
+
 export function isDraftWorthSaving(data: ExpenseDraftData): boolean {
-  // Must have a non-empty description or a positive amount
+
   const hasDescription = !!data.description && data.description.trim().length >= 3
   const hasAmount = typeof data.amount === "number" && data.amount > 0
   return hasDescription || hasAmount
 }
 
-// ─── Hook ────────────────────────────────────────────────────────────────────
+
 
 export interface UseExpenseDraftOptions {
   userId: string | undefined | null
-  /** Whether we're editing an existing expense (drafts are only for new ones) */
+
   isEditing: boolean
 }
 
 export interface UseExpenseDraftReturn {
   hasDraft: boolean
   draft: ExpenseDraft | null
-  /** Manually trigger loading a draft from storage */
+
   loadDraft: () => void
-  /** Signal to the consumer that restore was requested */
+
   restoreDraft: () => void
   discardDraft: () => void
   saveDraft: (data: ExpenseDraftData) => void
   clearDraft: () => void
-  /** Incremented each time restore is requested (consumer watches this) */
+
   _restoreSignal: number
 }
 
@@ -85,7 +85,7 @@ export function useExpenseDraft({
 
   const storageKey = userId ? getDraftStorageKey(userId) : null
 
-  // ─── Load draft (call manually when dialog opens) ────────────────────────
+
 
   const loadDraft = useCallback(() => {
     if (isEditing || !storageKey) return
@@ -114,7 +114,7 @@ export function useExpenseDraft({
     }
   }, [storageKey, isEditing])
 
-  // ─── Save with debounce ──────────────────────────────────────────────────
+
 
   const saveDraft = useCallback(
     (data: ExpenseDraftData) => {
@@ -143,40 +143,40 @@ export function useExpenseDraft({
           setDraft(draftToSave)
           setHasDraft(true)
         } catch {
-          // Storage full or not available — silently ignore
+
         }
       }, DEBOUNCE_MS)
     },
     [storageKey, isEditing, userId],
   )
 
-  // ─── Restore ─────────────────────────────────────────────────────────────
+
 
   const restoreDraft = useCallback(() => {
     setRestoreSignal((n) => n + 1)
   }, [])
 
-  // ─── Discard ─────────────────────────────────────────────────────────────
+
 
   const discardDraft = useCallback(() => {
     if (storageKey) {
       try {
         localStorage.removeItem(storageKey)
       } catch {
-        // ignore
+
       }
     }
     setDraft(null)
     setHasDraft(false)
   }, [storageKey])
 
-  // ─── Clear (alias for discard) ───────────────────────────────────────────
+
 
   const clearDraft = useCallback(() => {
     discardDraft()
   }, [discardDraft])
 
-  // ─── Cleanup debounce on unmount ──────────────────────────────────────────
+
 
   useEffect(() => {
     return () => {

@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect, createContext, useContext } from "react";
 
-// Definir breakpoints
+
 export const BREAKPOINTS = {
   mobile: 0,
-  tablet: 640, // sm
-  desktop: 1280, // xl
+  tablet: 640,
+  desktop: 1280,
 } as const;
 
 export type ViewportMode = "mobile" | "tablet" | "desktop";
@@ -23,7 +23,7 @@ export interface ViewportConfig {
   showStats: boolean;
 }
 
-// Hook para detectar el viewport actual
+
 export function useViewport(): ViewportConfig {
   const [viewport, setViewport] = useState<ViewportConfig>({
     mode: "desktop",
@@ -41,7 +41,7 @@ export function useViewport(): ViewportConfig {
     const updateViewport = () => {
       const width = window.innerWidth;
       const height = window.innerHeight;
-      
+
       let mode: ViewportMode = "desktop";
       if (width < BREAKPOINTS.tablet) {
         mode = "mobile";
@@ -62,28 +62,28 @@ export function useViewport(): ViewportConfig {
         isDesktop,
         showTable: isDesktop,
         showCards: isMobile || isTablet,
-        showStats: !isMobile, // Estadísticas en tablet y desktop
+        showStats: !isMobile,
       });
     };
 
-    // Ejecutar al montar
+
     updateViewport();
 
-    // Escuchar cambios de tamaño
+
     window.addEventListener("resize", updateViewport);
-    
+
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
 
   return viewport;
 }
 
-// Context para compartir viewport globalmente
+
 const ViewportContext = createContext<ViewportConfig | null>(null);
 
 export function ViewportProvider({ children }: { children: React.ReactNode }) {
   const viewport = useViewport();
-  
+
   return (
     <ViewportContext.Provider value={viewport}>
       {children}
@@ -99,22 +99,22 @@ export function useViewportContext(): ViewportConfig {
   return context;
 }
 
-// Hook simplificado para casos comunes
+
 export function useResponsiveLayout() {
   const viewport = useViewport();
-  
+
   return {
-    // Clases CSS para mostrar/ocultar elementos
+
     tableClasses: viewport.showTable ? "block" : "hidden",
     cardsClasses: viewport.showCards ? "block" : "hidden",
     statsClasses: viewport.showStats ? "block" : "hidden",
-    
-    // Clases Tailwind completas
+
+
     tableResponsive: viewport.showTable ? "hidden xl:block" : "hidden",
     cardsResponsive: viewport.showCards ? "xl:hidden" : "hidden",
     statsResponsive: viewport.showStats ? "hidden sm:block" : "hidden",
-    
-    // Estados booleanos
+
+
     ...viewport,
   };
 }

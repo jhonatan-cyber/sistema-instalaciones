@@ -16,11 +16,11 @@ export interface CashMovementInput {
   metadata?: Prisma.InputJsonValue;
 }
 
-/**
- * Posts one immutable event. A duplicate key is a successful no-op, which
- * makes retries safe even when the caller cannot tell whether the first
- * request committed.
- */
+
+
+
+
+
 export async function postCashMovement(
   tx: CashMovementTransaction,
   input: CashMovementInput,
@@ -53,10 +53,10 @@ export async function postCashMovement(
   }
 }
 
-/**
- * Marks every posted movement of a reference as `reversed`, so it stops
- * contributing to the ledger summary. Idempotent: running it twice is a no-op.
- */
+
+
+
+
 export async function reverseCashMovements(
   tx: CashMovementTransaction,
   referenceType: string,
@@ -68,14 +68,14 @@ export async function reverseCashMovements(
   });
 }
 
-/**
- * Atomically replaces the movements of a reference. Existing posted movements
- * are reversed, then the provided movements are (re)activated or created.
- *
- * A movement is reactivated when its `idempotencyKey` already exists, which
- * makes retries and subsequent edits of the same reference idempotent without
- * duplicating ledger rows.
- */
+
+
+
+
+
+
+
+
 export async function replaceCashMovements(
   tx: CashMovementTransaction,
   referenceType: string,
@@ -104,8 +104,8 @@ export async function replaceCashMovements(
       });
 
       if (!archivedMovement) {
-        // Preserve the original event the first time this canonical key is
-        // replaced. The key remains available for the current projection.
+
+
         await tx.cashMovement.update({
           where: { id: existing.id },
           data: {
@@ -128,8 +128,8 @@ export async function replaceCashMovements(
           },
         });
       } else {
-        // Later edits update the current projection while the immutable
-        // original stays archived for audit purposes.
+
+
         await tx.cashMovement.update({
           where: { id: existing.id },
           data: {

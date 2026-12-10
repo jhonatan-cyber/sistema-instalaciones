@@ -58,7 +58,7 @@ describe("PrismaDashboardFinancialQueryRepository", () => {
 
   it("mantiene la ganancia congelada al editar el precio de compra del producto", async () => {
     const prisma = buildPrisma([{ quantity: 2, unitCost: 15 }]);
-    // El costo congelado de la linea manda; el precio vigente ya subio a 90.
+
     resolveItemUnitCostMock.mockReturnValue(15);
 
     const repository = new PrismaDashboardFinancialQueryRepository(

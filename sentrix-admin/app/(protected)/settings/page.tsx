@@ -30,7 +30,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Header */}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Configuraciones</h1>
@@ -40,7 +40,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Tabs para configuraciones */}
+
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
@@ -79,27 +79,27 @@ export default function SettingsPage() {
           </TabsList>
         </div>
 
-        {/* Apariencia y Tema */}
+
         <TabsContent value="appearance" className="space-y-4">
           <ThemeAppearanceSettings />
         </TabsContent>
 
-        {/* Notificaciones */}
+
         <TabsContent value="notifications" className="space-y-4">
           <NotificationSettings />
         </TabsContent>
 
-        {/* Privacidad y Seguridad */}
+
         <TabsContent value="privacy" className="space-y-4">
           <PrivacySecuritySettings />
         </TabsContent>
 
-        {/* Configuración Offline y PWA */}
+
         <TabsContent value="offline" className="space-y-4">
           <PWASettings />
         </TabsContent>
 
-        {/* Backup y Restore de Base de Datos */}
+
         <TabsContent value="backup" className="space-y-4">
           <DatabaseBackupSettings />
         </TabsContent>
@@ -112,7 +112,7 @@ export default function SettingsPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Información del Sistema */}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

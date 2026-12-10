@@ -1,4 +1,4 @@
-// Use cases for Role module
+
 
 import {
   assertValidRoleInput,
@@ -11,9 +11,9 @@ import {
   RoleInUseError,
   RoleAlreadyExistsError,
   isRoleValidationError,
-  
-  
-  
+
+
+
 } from "../../domain/role"
 import {
   isAdministratorRoleName,
@@ -73,7 +73,7 @@ export class CreateRoleUseCase {
       )
     }
 
-    // Check if role with same name exists
+
     const existingByName = await this.getRepository.getByName(input.name.toLowerCase())
     if (existingByName) {
       throw new RoleAlreadyExistsError(input.name)
@@ -104,13 +104,13 @@ export class UpdateRoleUseCase {
       )
     }
 
-    // Check that role exists first
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new RoleNotFoundError(id)
     }
 
-    // Check name conflict if name is being changed
+
     const updateInput = input as RoleUpdateInput
     if (isAdministratorRoleName(existing.name)) {
       if (updateInput.permissions !== undefined) {
@@ -140,18 +140,18 @@ export class DeleteRoleUseCase {
   async execute(id: string): Promise<{ deleted: boolean; affectedUsers: number }> {
     assertValidRoleId(id)
 
-    // Check that role exists
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new RoleNotFoundError(id)
     }
 
-    // Prevent deletion of admin role
+
     if (isAdministratorRoleName(existing.name)) {
       throw new RoleValidationError("FORBIDDEN", "No se puede eliminar el rol Administrador")
     }
 
-    // Check if role is in use
+
     const userCount = await this.repository.countUsersByRoleId(id)
     if (userCount > 0) {
       throw new RoleInUseError(existing.name, userCount)
@@ -170,7 +170,7 @@ export class ToggleRoleStatusUseCase {
   async execute(id: string): Promise<RoleResponse> {
     assertValidRoleId(id)
 
-    // Check that role exists
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new RoleNotFoundError(id)

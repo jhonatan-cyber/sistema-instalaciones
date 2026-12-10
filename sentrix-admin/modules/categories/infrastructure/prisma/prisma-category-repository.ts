@@ -37,9 +37,9 @@ const categoryInclude = {
   },
 } as const
 
-// ============================================
-// PRISMA LIST CATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaListCategoryRepository implements ListCategoryRepository {
   async list(params: { active?: boolean; search?: string; parentOnly?: boolean }): Promise<CategoryWithCatalogCount[]> {
@@ -56,7 +56,7 @@ export class PrismaListCategoryRepository implements ListCategoryRepository {
       }
     }
 
-    // Filter only parent categories if parentOnly is true
+
     if (params.parentOnly) {
       where.parentId = null
     }
@@ -67,7 +67,7 @@ export class PrismaListCategoryRepository implements ListCategoryRepository {
       include: categoryInclude,
     })
 
-    // Get catalog counts from raw SQL
+
     const catalogCountsRaw = await prisma.$queryRaw`
       SELECT p."categoryId", COUNT(DISTINCT p.catalog_product_id) as count
       FROM products p
@@ -97,14 +97,14 @@ export class PrismaListCategoryRepository implements ListCategoryRepository {
       })),
     }))
 
-    // ponytail: port tipa createdAt/updatedAt como string; Prisma devuelve Date
+
     return categoriesWithCount as unknown as CategoryWithCatalogCount[]
   }
 }
 
-// ============================================
-// PRISMA GET CATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaGetCategoryRepository implements GetCategoryRepository {
   async getById(id: string): Promise<CategoryResponse | null> {
@@ -119,9 +119,9 @@ export class PrismaGetCategoryRepository implements GetCategoryRepository {
   }
 }
 
-// ============================================
-// PRISMA CREATE CATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaCreateCategoryRepository implements CreateCategoryRepository {
   async create(input: CategoryInput): Promise<CategoryResponse> {
@@ -152,9 +152,9 @@ export class PrismaCreateCategoryRepository implements CreateCategoryRepository 
   }
 }
 
-// ============================================
-// PRISMA UPDATE CATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaUpdateCategoryRepository implements UpdateCategoryRepository {
   async getById(id: string): Promise<CategoryResponse | null> {
@@ -199,9 +199,9 @@ export class PrismaUpdateCategoryRepository implements UpdateCategoryRepository 
   }
 }
 
-// ============================================
-// PRISMA DELETE CATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaDeleteCategoryRepository implements DeleteCategoryRepository {
   async getByIdWithCount(
@@ -231,7 +231,7 @@ export class PrismaDeleteCategoryRepository implements DeleteCategoryRepository 
     }
 
     if (existing._count.products > 0) {
-      // Deactivate instead of delete - cascade to products
+
       await prisma.$transaction([
         prisma.category.update({
           where: { id },
@@ -258,9 +258,9 @@ export class PrismaDeleteCategoryRepository implements DeleteCategoryRepository 
   }
 }
 
-// ============================================
-// PRISMA TOGGLE CATEGORY REPOSITORY
-// ============================================
+
+
+
 
 export class PrismaToggleCategoryRepository implements ToggleCategoryRepository {
   async findById(id: string): Promise<CategoryResponse | null> {
@@ -283,7 +283,7 @@ export class PrismaToggleCategoryRepository implements ToggleCategoryRepository 
       data: { active: input.active },
     })
 
-    // Cascade deactivate products if category is being deactivated
+
     if (!input.active) {
       await prisma.product.updateMany({
         where: { categoryId: id },

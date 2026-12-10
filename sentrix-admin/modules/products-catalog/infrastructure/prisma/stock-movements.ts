@@ -1,7 +1,7 @@
-/**
- * Stock Movements - Infrastructure layer
- * Migrated from lib/products/stock-movements.ts
- */
+
+
+
+
 
 import { Prisma } from "@prisma/client"
 import { syncCatalogFromLegacyProduct } from "./catalog-sync"

@@ -7,11 +7,11 @@ function Textarea({ className, onChange, onBlur, ...props }: React.ComponentProp
   const handleBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
     if (e.target.value) {
       const capitalizedValue = capitalizeFirst(e.target.value)
-      
+
       if (capitalizedValue !== e.target.value) {
         e.target.value = capitalizedValue
-        
-        // Disparar onChange con el valor capitalizado
+
+
         const changeEvent = {
           ...e,
           target: {
@@ -19,11 +19,11 @@ function Textarea({ className, onChange, onBlur, ...props }: React.ComponentProp
             value: capitalizedValue,
           },
         } as React.ChangeEvent<HTMLTextAreaElement>
-        
+
         onChange?.(changeEvent)
       }
     }
-    
+
     onBlur?.(e)
   }
 

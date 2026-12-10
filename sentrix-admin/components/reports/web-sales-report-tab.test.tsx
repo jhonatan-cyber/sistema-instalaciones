@@ -84,24 +84,24 @@ describe("WebSalesReportTab", () => {
     );
     await waitFor(() => expect(screen.getByText("WEB-001")).toBeInTheDocument());
 
-    // KPIs
+
     expect(screen.getByText("Ventas Web")).toBeInTheDocument();
     expect(screen.getByText(/Bs\s*15\.000/)).toBeInTheDocument();
-    expect(screen.getByText("6.7%")).toBeInTheDocument(); // cancelación
+    expect(screen.getByText("6.7%")).toBeInTheDocument();
     expect(screen.getByText("Completados")).toBeInTheDocument();
     expect(screen.getByText("50")).toBeInTheDocument();
     expect(screen.getByText("Pendientes")).toBeInTheDocument();
     expect(screen.getByText("6")).toBeInTheDocument();
-    // Gráficos
+
     expect(screen.getAllByTestId("chart-stub").length).toBeGreaterThan(0);
-    // Top productos
+
     expect(screen.getByText("Cámara HD")).toBeInTheDocument();
-    // Listado con badges de estado y métodos de entrega
+
     expect(screen.getByText("María Pérez")).toBeInTheDocument();
     expect(screen.getByText("Completado")).toBeInTheDocument();
     expect(screen.getByText("Cancelado")).toBeInTheDocument();
     expect(screen.getByText("Pendiente")).toBeInTheDocument();
-    // 2 pedidos con pickup y 1 con envío
+
     expect(screen.getAllByText("Recojo")).toHaveLength(2);
     expect(screen.getAllByText("Envío")).toHaveLength(1);
     expect(screen.queryByText("No hay pedidos web en este período.")).not.toBeInTheDocument();

@@ -51,7 +51,7 @@ export default function LoginPage() {
     }
   };
 
-  
+
 
   return (
     <motion.div
@@ -77,7 +77,7 @@ export default function LoginPage() {
         transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
         className="w-full max-w-6xl grid lg:grid-cols-2 gap-8 items-center"
       >
-        {/* Left Side - Branding */}
+
         <div className="hidden lg:flex flex-col justify-center space-y-6 px-8">
           <div className="space-y-4">
             <div className="flex items-center gap-4">
@@ -141,7 +141,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Right Side - Login Form */}
+
         <motion.div
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}

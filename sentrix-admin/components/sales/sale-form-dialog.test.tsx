@@ -52,9 +52,9 @@ function mockFetchSequence() {
   const mocked = vi.mocked(apiFetchJson)
   mocked.mockReset()
   mocked
-    .mockResolvedValueOnce([]) // /api/clients
-    .mockResolvedValueOnce([branch]) // /api/branches
-    .mockResolvedValueOnce([{ branchId: "b1" }]) // /api/cash-records?status=open
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([branch])
+    .mockResolvedValueOnce([{ branchId: "b1" }])
   return mocked
 }
 
@@ -119,7 +119,7 @@ describe("SaleFormDialog", () => {
 
   it("muestra el modo edición con los datos de la venta", async () => {
     const mocked = mockFetchSequence()
-    // Al cargar la venta con sucursal se consultan los productos
+
     mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } })
     render(
       <SaleFormDialog
@@ -132,7 +132,7 @@ describe("SaleFormDialog", () => {
 
     await waitFor(() => expect(screen.getByText("Editar Venta")).toBeInTheDocument())
     expect(screen.getByRole("button", { name: "Actualizar Venta" })).toBeInTheDocument()
-    // Venta manual: aparece el campo de nombre del cliente con su valor
+
     await waitFor(() => expect(screen.getByLabelText("Nombre Completo")).toHaveValue("Ana Gómez"))
     await waitFor(() => expect(screen.getByText("Cámara HD")).toBeInTheDocument())
   })
@@ -165,8 +165,8 @@ describe("SaleFormDialog", () => {
       />,
     )
 
-    // El botón de envío está fuera del <form> (footer del modal), así que
-    // disparamos el submit directamente sobre el formulario.
+
+
     const form = document.getElementById("sale-form")!
     const { fireEvent } = await import("@testing-library/react")
     fireEvent.submit(form)
@@ -195,12 +195,12 @@ describe("SaleFormDialog", () => {
 
   it("agrega producto por scanner de código de barras", async () => {
     const mocked = mockFetchSequence()
-    mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } }) // /api/products?limit=1000&branchId=b1
+    mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } })
     render(
       <SaleFormDialog open sale={null} onOpenChange={vi.fn()} onSuccess={vi.fn()} />,
     )
 
-    // Seleccionar la sucursal (combobox [1] = sucursal)
+
     const user = userEvent.setup()
     await user.click((await screen.findAllByRole("combobox"))[1])
     await user.click(await screen.findByRole("option", { name: "Sucursal Centro" }))
@@ -247,14 +247,14 @@ describe("SaleFormDialog", () => {
     await waitFor(() => expect(screen.getByText("Cámara HD")).toBeInTheDocument())
     mockedToast.success.mockClear()
 
-    // Segundo escaneo: incrementa a 2
+
     window.dispatchEvent(
       new CustomEvent("barcode-add-to-cart", { detail: { ficha } }),
     )
     await waitFor(() =>
       expect(mockedToast.success).toHaveBeenCalledWith("Cantidad incrementada: Cámara HD (2)"),
     )
-    // El primer spinbutton de la fila es la cantidad
+
     const quantity = screen.getAllByRole("spinbutton")[0] as HTMLInputElement
     expect(quantity.value).toBe("2")
   })
@@ -276,9 +276,9 @@ describe("SaleFormDialog", () => {
 
   it("envía la venta completa y cierra el diálogo", async () => {
     const mocked = mockFetchSequence()
-    mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } }) // productos
-    mocked.mockResolvedValueOnce({ isOpen: true }) // /api/cash-records/open
-    mocked.mockResolvedValueOnce({ id: "NEW-001" }) // POST /api/sales
+    mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } })
+    mocked.mockResolvedValueOnce({ isOpen: true })
+    mocked.mockResolvedValueOnce({ id: "NEW-001" })
 
     const onSuccess = vi.fn()
     const onOpenChange = vi.fn()
@@ -327,7 +327,7 @@ describe("SaleFormDialog", () => {
   it("bloquea el envío cuando no hay caja abierta", async () => {
     const mocked = mockFetchSequence()
     mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } })
-    mocked.mockResolvedValueOnce({ isOpen: false }) // caja cerrada
+    mocked.mockResolvedValueOnce({ isOpen: false })
     render(
       <SaleFormDialog open sale={null} onOpenChange={vi.fn()} onSuccess={vi.fn()} />,
     )
@@ -424,7 +424,7 @@ describe("SaleFormDialog", () => {
       }),
     )
     await waitFor(() => expect(screen.getByText("Cámara HD")).toBeInTheDocument())
-    mockedToast.success.mockClear() // limpiar el toast del agregado por scanner
+    mockedToast.success.mockClear()
 
     const { fireEvent } = await import("@testing-library/react")
     fireEvent.submit(document.getElementById("sale-form")!)
@@ -475,11 +475,11 @@ describe("SaleFormDialog", () => {
     }
     const mocked = vi.mocked(apiFetchJson)
     mocked.mockReset()
-    mocked.mockResolvedValueOnce([]) // clientes
-    mocked.mockResolvedValueOnce([branch]) // sucursales
-    mocked.mockResolvedValueOnce({ isOpen: true }) // caja asignada
-    mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } }) // productos
-    mocked.mockResolvedValueOnce({ isOpen: true }) // validación al enviar
+    mocked.mockResolvedValueOnce([])
+    mocked.mockResolvedValueOnce([branch])
+    mocked.mockResolvedValueOnce({ isOpen: true })
+    mocked.mockResolvedValueOnce({ data: [product], pagination: { total: 1 } })
+    mocked.mockResolvedValueOnce({ isOpen: true })
     mocked.mockResolvedValueOnce({ id: "NEW-002" })
 
     const onSuccess = vi.fn()
@@ -487,16 +487,16 @@ describe("SaleFormDialog", () => {
       <SaleFormDialog open sale={null} onOpenChange={vi.fn()} onSuccess={onSuccess} />,
     )
 
-    // Sin selector de sucursal: muestra la asignada (FormField oculto, solo div)
+
     await waitFor(() => expect(screen.getByText("Sucursal asignada")).toBeInTheDocument())
     await waitFor(() => expect(screen.getByText("Sucursal Centro")).toBeInTheDocument())
 
-    // El campo branchId se establece en el form state via useSaleFormLogic,
-    // no renderiza un input oculto para no-admins (BranchSection usa div estático)
-    // Esperar a que se carguen los productos de la sucursal antes de escanear
+
+
+
     await new Promise((r) => setTimeout(r, 200))
 
-    // Agregar producto por scanner (usa user.branchId)
+
     window.dispatchEvent(
       new CustomEvent("barcode-add-to-cart", {
         detail: {
@@ -519,7 +519,7 @@ describe("SaleFormDialog", () => {
     expect(postCall).toBeDefined()
     const body = JSON.parse(postCall![1]!.body as string)
     expect(body.sellerUserId).toBe("u2")
-    // branchId is set from user.branchId for non-admin vendors
+
     expect(body.branchId).toBe("b1")
     mockUser = {
       id: "u1",

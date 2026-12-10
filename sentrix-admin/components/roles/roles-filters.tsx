@@ -26,14 +26,14 @@ export function RolesFilters({
     <Card>
       <CardContent className="p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-          {/* Buscador - fila completa en móvil, flex-1 en desktop */}
+
           <SearchInput
             value={searchQuery}
             onChange={setSearchQuery}
             placeholder="Buscar por nombre o descripción..."
           />
 
-          {/* Filtros en fila de dos para móvil, en línea para desktop */}
+
           <div className="grid grid-cols-2 gap-4 lg:flex lg:gap-4 lg:flex-shrink-0">
             <StatusFilter
               value={statusFilter}

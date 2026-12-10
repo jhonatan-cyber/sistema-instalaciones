@@ -69,8 +69,8 @@ export class PrismaDashboardChartsQueryRepository implements DashboardChartsQuer
       const productKey = item.productCatalogId || item.productId;
       if (!acc[productKey]) {
         acc[productKey] = {
-          // El nombre congelado gana: renombrar el producto no debe reescribir
-          // como aparecen las ventas ya realizadas en el dashboard.
+
+
           name:
             item.productName || item.productCatalog?.name || item.product.name,
           quantity: 0,
@@ -96,9 +96,9 @@ export class PrismaDashboardChartsQueryRepository implements DashboardChartsQuer
       {},
     );
 
-    // Contar transacciones y sumar montos por método, repartiendo los pagos
-    // divididos: una venta pagada en efectivo + QR cuenta una transacción en
-    // cada método con SU monto (en vez de caer completa en un bucket "mixto").
+
+
+
     const paymentMethods = sales.reduce<
       Record<string, { count: number; total: number }>
     >((acc, sale) => {

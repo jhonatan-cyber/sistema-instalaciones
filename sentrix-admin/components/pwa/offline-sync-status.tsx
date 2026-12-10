@@ -1,12 +1,12 @@
-/**
- * OfflineSyncStatus
- *
- * Global indicator that shows:
- * - Online/offline pill (green/amber/red) in the nav
- * - Pending operations count badge
- * - Toast notifications for sync events
- * - Retry button for failed operations
- */
+
+
+
+
+
+
+
+
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -28,9 +28,9 @@ import {
   Loader2,
 } from "lucide-react"
 
-/**
- * Compact online/offline pill — use in nav/header
- */
+
+
+
 export function OnlineStatusPill() {
   const [status, setStatus] = useState<NetworkStatus>(() =>
     getNetworkManager().getStatus()
@@ -60,15 +60,15 @@ export function OnlineStatusPill() {
   )
 }
 
-/**
- * Sync queue badge — shows count of pending items
- */
+
+
+
 export function SyncQueueBadge() {
   const pendingItems = useLiveQuery(() => db.syncQueue.toArray())
 
   if (!pendingItems || pendingItems.length === 0) return null
 
-  
+
 
   return (
     <Badge
@@ -81,9 +81,9 @@ export function SyncQueueBadge() {
   )
 }
 
-/**
- * Full sync status panel — for settings or debug panel
- */
+
+
+
 export function SyncStatusPanel() {
   const [networkStatus, setNetworkStatus] = useState<NetworkStatus>(() =>
     getNetworkManager().getStatus()
@@ -100,7 +100,7 @@ export function SyncStatusPanel() {
   const handleForceSync = async () => {
     setIsSyncing(true)
     try {
-      // Import dynamically to avoid SSR issues
+
       const mod = await import("@/lib/pwa-background-sync")
       const sync = mod.default.getInstance()
       await sync.forceSync()
@@ -128,7 +128,7 @@ export function SyncStatusPanel() {
         <OnlineStatusPill />
       </div>
 
-      {/* Status summary */}
+
       <div className="grid grid-cols-3 gap-2">
         <div className="text-center p-2 rounded-lg bg-muted/50">
           <p className="text-lg font-bold">
@@ -154,7 +154,7 @@ export function SyncStatusPanel() {
         </div>
       </div>
 
-      {/* Pending items by type */}
+
       {pending > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">
@@ -182,7 +182,7 @@ export function SyncStatusPanel() {
         </div>
       )}
 
-      {/* Force sync button */}
+
       {networkStatus.isOnline && pending > 0 && (
         <Button
           onClick={handleForceSync}
@@ -200,7 +200,7 @@ export function SyncStatusPanel() {
         </Button>
       )}
 
-      {/* Offline warning */}
+
       {!networkStatus.isOnline && (
         <div className="flex items-start gap-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs">
           <CloudOff className="h-4 w-4 mt-0.5 shrink-0" />

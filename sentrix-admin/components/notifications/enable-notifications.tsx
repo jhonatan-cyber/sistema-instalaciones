@@ -22,33 +22,33 @@ export function EnableNotificationsDialog() {
   const [showDialog, setShowDialog] = useState(false)
   const { requestPermission, subscribeToPush } = usePWANotifications()
   const { refresh: refreshNotificationStatus } = useNotificationStatus()
-  const { attempts, maxRetries } = useAutoNotifications({ enabled: false }) // Desactivado
+  const { attempts, maxRetries } = useAutoNotifications({ enabled: false })
   const [hasSubscribed, setHasSubscribed] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Combine automatic showing with manual trigger
+
   const shouldShow = showDialog || isOpen
 
   useEffect(() => {
-    // Verificar si ya tiene permisos o suscripciÃ³n
+
     const checkNotificationStatus = async () => {
       if (typeof window === "undefined" || !("Notification" in window)) return
 
-      // Verificar localStorage para estado persistente
+
       const hasSubscribedBefore = typeof window !== "undefined" && localStorage.getItem('notifications-subscribed') === 'true'
       if (hasSubscribedBefore) {
         setHasSubscribed(true)
         return
       }
 
-      // Si ya dio permisos, verificar si tiene suscripciÃ³n activa
+
       if (Notification.permission === "granted") {
         try {
           const registration = await navigator.serviceWorker.ready
           const subscription = await registration.pushManager.getSubscription()
           if (subscription) {
-           
+
             setHasSubscribed(true)
             if (typeof window !== "undefined") {
               localStorage.setItem('notifications-subscribed', 'true')
@@ -56,20 +56,20 @@ export function EnableNotificationsDialog() {
             return
           }
         } catch  {
-         
+
         }
       }
 
-      // Si nunca ha respondido, mostrar dialogo despuÃ©s de 10 segundos
-      // SOLO si la activaciÃ³n automÃ¡tica fallÃ³
+
+
       if (Notification.permission === "default") {
         const wasAutoActivated = localStorage.getItem('notifications-auto-activated') === 'true'
         const autoActivationFailed = attempts >= maxRetries && !wasAutoActivated
-        
+
         if (autoActivationFailed) {
           const timer = setTimeout(() => {
             setShowDialog(true)
-          }, 10000) // MÃ¡s tiempo para dar oportunidad a la activaciÃ³n automÃ¡tica
+          }, 10000)
           return () => clearTimeout(timer)
         }
       }
@@ -81,11 +81,11 @@ export function EnableNotificationsDialog() {
   const handleEnable = async () => {
     setIsLoading(true)
     setError(null)
-    
+
     try {
-    
-      
-      // Verificar soporte del navegador
+
+
+
       if (!('Notification' in window)) {
         throw new Error('Este navegador no soporta notificaciones')
       }
@@ -94,54 +94,54 @@ export function EnableNotificationsDialog() {
         throw new Error('Este navegador no soporta service workers')
       }
 
-    
-      
-      // Verificar si hay service workers registrados
+
+
+
       try {
         const registrations = await navigator.serviceWorker.getRegistrations()
-      
-        
+
+
         if (registrations.length === 0) {
-        
+
           try {
             const registration = await navigator.serviceWorker.register('/sw.js', {
               scope: '/'
             })
-           
-            
-            // Esperar a que se active
+
+
+
             if (registration.installing) {
-            
+
               await Promise.race([
                 new Promise((resolve) => {
                   const worker = registration.installing
                   const checkState = () => {
                     if (worker && worker.state === 'activated') {
-                    
+
                       resolve(true)
                     } else if (worker && worker.state === 'redundant') {
-                    
+
                       resolve(true)
                     }
                   }
-                  
+
                   if (worker) {
                     worker.addEventListener('statechange', checkState)
-                    checkState() // Verificar estado actual
+                    checkState()
                   } else {
                     resolve(true)
                   }
                 }),
                 new Promise((resolve) => setTimeout(() => {
-            
+
                   resolve(true)
                 }, 5000))
               ])
             } else if (registration.waiting) {
-           
-              // Si hay uno esperando, activarlo
+
+
               registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-            } 
+            }
           } catch (registerError) {
             logger.error('Error registrando service worker', { error: registerError })
             const errorMessage = registerError instanceof Error ? registerError.message : 'Error desconocido'
@@ -150,41 +150,41 @@ export function EnableNotificationsDialog() {
             })
           }
         }
-        
-        // Verificar que el service worker estÃ© registrado con timeout mÃ¡s largo para mÃ³viles
+
+
         const registration = await Promise.race([
           navigator.serviceWorker.ready,
-          new Promise((_, reject) => 
+          new Promise((_, reject) =>
             setTimeout(() => reject(new Error('Service Worker timeout - tardÃ³ mÃ¡s de 10 segundos')), 10000)
           )
         ]) as ServiceWorkerRegistration
-        
-     
-        // Primero solicitar permisos
+
+
+
         const permission = await requestPermission()
-   
-        
+
+
         if (permission !== "granted") {
           setError("Permisos de notificaciÃ³n denegados. Puedes habilitarlos desde la configuraciÃ³n del navegador.")
           return
         }
 
-  
-        // Verificar si ya existe una suscripciÃ³n
+
+
         const existingSubscription = await registration.pushManager.getSubscription()
         if (existingSubscription) {
-        
+
           setHasSubscribed(true)
           setShowDialog(false)
           hideDialog()
           if (typeof window !== "undefined") {
             localStorage.setItem('notifications-subscribed', 'true')
           }
-          
-          // Actualizar el estado del indicador
+
+
           refreshNotificationStatus()
-          
-          // Mostrar notificaciÃ³n de Ã©xito
+
+
           new Notification('Â¡Notificaciones ya estaban activas!', {
             body: 'Las notificaciones push ya estaban configuradas.',
             icon: '/icons/manifest-icon-192.maskable.png'
@@ -192,8 +192,8 @@ export function EnableNotificationsDialog() {
           return
         }
 
-        
-        // Luego suscribirse a push notifications
+
+
         let subscribed;
         try {
           subscribed = await subscribeToPush()
@@ -201,34 +201,34 @@ export function EnableNotificationsDialog() {
           logger.error('subscribeToPush lanzó error', { error: subscribeError })
           subscribed = false
         }
-      
-        
+
+
         if (subscribed) {
 
           setHasSubscribed(true)
-          setError(null) // Limpiar cualquier error previo
+          setError(null)
           setShowDialog(false)
           hideDialog()
           if (typeof window !== "undefined") {
             localStorage.setItem('notifications-subscribed', 'true')
           }
-          
-          // Actualizar el estado del indicador
+
+
           refreshNotificationStatus()
-          
-          // Mostrar notificaciÃ³n de Ã©xito
+
+
           new Notification('Â¡Notificaciones activadas!', {
             body: 'Ahora recibirÃ¡s alertas importantes en tiempo real.',
             icon: '/icons/manifest-icon-192.maskable.png'
           })
         } else {
 
-          // Limpiar localStorage para que el indicador no muestre verde
+
           if (typeof window !== "undefined") {
             localStorage.removeItem('notifications-subscribed')
           }
           setError("No se pudo completar la suscripciÃ³n. Verifica tu conexiÃ³n e intÃ©ntalo de nuevo.")
-          // Forzar actualizaciÃ³n del estado para que el icono no quede verde
+
           refreshNotificationStatus()
         }
       } catch (swError) {
@@ -251,19 +251,19 @@ export function EnableNotificationsDialog() {
   const handleDismiss = () => {
     setShowDialog(false)
     hideDialog()
-    // Marcar como rechazado temporalmente (por 24 horas) - solo en el cliente
+
     if (typeof window !== "undefined") {
-      const dismissedUntil = Date.now() + (24 * 60 * 60 * 1000) // 24 horas
+      const dismissedUntil = Date.now() + (24 * 60 * 60 * 1000)
       localStorage.setItem('notifications-dismissed-until', dismissedUntil.toString())
     }
   }
 
-  // No mostrar si ya estÃ¡ suscrito o si fue rechazado recientemente
+
   if (hasSubscribed) {
     return null
   }
 
-  // Verificar si fue rechazado recientemente (solo en el cliente)
+
   if (typeof window !== "undefined") {
     const dismissedUntil = localStorage.getItem('notifications-dismissed-until')
     if (dismissedUntil && Date.now() < parseInt(dismissedUntil)) {
@@ -271,7 +271,7 @@ export function EnableNotificationsDialog() {
     }
   }
 
-  // No mostrar si los permisos fueron denegados permanentemente
+
   if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "denied") {
     return null
   }
@@ -296,9 +296,9 @@ export function EnableNotificationsDialog() {
           {error && (
             <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg">
               <p className="text-sm text-destructive mb-2">{error}</p>
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setError(null)}
                 className="text-xs"
               >

@@ -3,7 +3,7 @@ import { fetchFirstStoreData, resolveStoreApiRootOrNull } from "@/lib/store-api-
 
 export const dynamic = "force-dynamic"
 
-// URLs candidatas de la API del storefront, en orden de preferencia.
+
 const candidates = (root: string) => [
   `${root}/branches?type=branch`,
   `${root}/branches`,

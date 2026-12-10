@@ -14,11 +14,11 @@ interface ProductCardProps {
   isComparisonEnabled?: boolean
   brands?: Brand[]
   isNew?: boolean
-  /** Compatibilidad: ya no se usa, todas las cards ocultan "Ver producto". */
+
   showViewButton?: boolean
-  /** Ocultar la marca / categoría en la card */
+
   showBrand?: boolean
-  /** Versión compacta para contenedores angostos (ej. RecentlyViewed) */
+
   compact?: boolean
 }
 
@@ -44,10 +44,10 @@ function formatStockLabel(product: Product): string {
   return `${product.stock} en stock`
 }
 
-export function ProductCard({ 
-  product, 
+export function ProductCard({
+  product,
   priority = false,
-  onComparisonToggle, 
+  onComparisonToggle,
   isComparisonEnabled = false,
   brands = [],
   isNew = false,
@@ -58,7 +58,7 @@ export function ProductCard({
   const inStock = product.stock > 0
   const lowStock = inStock && product.stock <= (product.minimumStock ?? 3)
 
-  // Resolve brand logo: prefer product-level brandLogo, fallback to brands array lookup
+
   const resolvedBrandLogo = product.brandLogo
     ?? (brands && product.brandId
       ? brands.find((b) => b.id === product.brandId)?.logo ?? null
@@ -74,7 +74,7 @@ export function ProductCard({
         }
       `}
     >
-      {/* Image */}
+
       <Link
         href={`/product/${encodeURIComponent(product.id)}`}
         scroll
@@ -95,9 +95,9 @@ export function ProductCard({
         />
       </Link>
 
-      {/* Content */}
+
       <div className={`flex min-w-0 flex-1 flex-col gap-1.5 ${compact ? "p-2" : "p-3.5"}`}>
-        {/* Brand / category row */}
+
         {showBrand && (
           <div className="flex items-center gap-1.5">
             {isComparisonEnabled && onComparisonToggle && (
@@ -122,7 +122,7 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Name */}
+
         <Link href={`/product/${encodeURIComponent(product.id)}`} scroll className="block min-w-0">
           <h3
             className="line-clamp-2 break-words text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary"
@@ -131,7 +131,7 @@ export function ProductCard({
           </h3>
         </Link>
 
-        {/* Price row */}
+
         <div className="mt-auto pt-0.5">
           {product.onSale && product.originalPrice && (
             <p className="text-xs font-semibold text-muted-foreground line-through">
@@ -155,7 +155,7 @@ export function ProductCard({
         </div>
       </div>
 
-      {/* Footer actions */}
+
       <div className={`flex flex-nowrap items-center justify-between gap-2 border-t border-border/60 ${compact ? "px-1.5 py-1.5" : "px-3 py-2.5"}`}>
         <ProductCardActions product={product} />
       </div>

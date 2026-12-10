@@ -35,7 +35,7 @@ export default function WithdrawalsPage() {
   const [selectedWithdrawal, setSelectedWithdrawal] = useState<Withdrawal | null>(null);
   const [withdrawalToCancel, setWithdrawalToCancel] = useState<Withdrawal | null>(null);
 
-  // Filter state
+
   const [searchQuery, setSearchQuery] = useState("");
   const [userFilter, setUserFilter] = useState("all");
   const [branchFilter, setBranchFilter] = useState("all");
@@ -44,7 +44,7 @@ export default function WithdrawalsPage() {
   const [itemsPerPage, setItemsPerPage] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Filter data
+
   const [users, setUsers] = useState<User[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
 
@@ -58,7 +58,7 @@ export default function WithdrawalsPage() {
     );
   }, [fetchWithdrawals]);
 
-  // Reset page when filters change
+
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, userFilter, branchFilter, dateFrom, dateTo, itemsPerPage]);

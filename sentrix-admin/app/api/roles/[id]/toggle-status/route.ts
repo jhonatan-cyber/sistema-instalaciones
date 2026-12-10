@@ -43,7 +43,7 @@ export async function PATCH(
         ? (error as Error & { code?: string }).code
         : "UNKNOWN_ERROR";
 
-    // If the error is because the field doesn't exist
+
     if (errorCode === "P2009" || errorMessage.includes("Unknown field")) {
       return NextResponse.json(
         {

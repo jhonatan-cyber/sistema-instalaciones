@@ -47,8 +47,8 @@ async function ensureBranchProductForPurchase(
     throw new Error(`Producto no encontrado: ${productId}`);
   }
 
-  // El nombre se congela aqui: renombrar el producto despues no debe reescribir
-  // las compras ya realizadas.
+
+
   const frozenName = source.catalogProduct?.name ?? source.name;
 
   if (!source.catalogProductId) {

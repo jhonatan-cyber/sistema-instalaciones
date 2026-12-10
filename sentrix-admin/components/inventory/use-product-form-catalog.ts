@@ -77,7 +77,7 @@ const form = useForm<ProductInput>({
         fetchBrands()
     }, [])
 
-// Cargar subcategorías cuando cambian las categorías o el producto
+
 useEffect(() => {
   if (categories.length > 0 && product) {
     loadSubcategoriesForEdit(
@@ -127,7 +127,7 @@ useEffect(() => {
               photo: product.photo ?? normalizedPhotos[0] ?? undefined,
               photos: normalizedPhotos,
           })
-    // Cargar subcategorías si hay una categoría asignada
+
     if (selectedParentCategoryId) {
               const parentCat = categories.find((c) => c.id === selectedParentCategoryId)
               if (parentCat && parentCat.children) {
@@ -229,7 +229,7 @@ function updateSubcategories(categoryId: string) {
     shouldValidate: true,
   });
 
-  // Buscar las subcategorías de la categoría seleccionada
+
   const parentCategory = categories.find((c) => c.id === categoryId)
   if (
     parentCategory &&
@@ -243,7 +243,7 @@ function updateSubcategories(categoryId: string) {
 }
 
 function loadSubcategoriesForEdit(categoryId: string) {
-  // Cargar subcategorías para modo edición (solo activas)
+
   const parentCategory = categories.find((c) => c.id === categoryId)
   if (
     parentCategory &&

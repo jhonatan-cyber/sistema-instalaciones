@@ -62,7 +62,7 @@ export async function GET(
       return NextResponse.json({ error: "Cliente no encontrado" }, { status: 404 });
     }
 
-    // Compute summary stats
+
     const totalSales = client.sales.length;
     const totalQuotations = client.quotations.length;
     const convertedQuotations = client.quotations.filter((q) => q.convertedToSaleId).length;

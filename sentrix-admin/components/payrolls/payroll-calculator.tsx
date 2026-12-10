@@ -159,7 +159,7 @@ export function PayrollCalculator({ onCreated }: PayrollCalculatorProps) {
 
   return (
     <Card className="border-primary/20 bg-primary/5">
-      <CardHeader 
+      <CardHeader
         className="flex flex-col sm:flex-row items-start sm:items-center justify-between py-3 cursor-pointer hover:bg-primary/10 transition-colors gap-3"
         onClick={() => setIsExpanded(!isExpanded)}
       >
@@ -176,14 +176,14 @@ export function PayrollCalculator({ onCreated }: PayrollCalculatorProps) {
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           {isExpanded && (
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               className="flex-1 sm:flex-none rounded-full"
               onClick={(e) => {
                 e.stopPropagation();
                 handleCalculate();
-              }} 
+              }}
               disabled={isCalculating}
             >
               {isCalculating ? (
@@ -211,7 +211,7 @@ export function PayrollCalculator({ onCreated }: PayrollCalculatorProps) {
       {isExpanded && (
         <CardContent className="space-y-3 pt-3">
         <div className="space-y-3">
-          {/* Employee selector - full width */}
+
           <div>
             <Select value={userId} onValueChange={setUserId}>
               <SelectTrigger className="rounded-full">
@@ -226,8 +226,8 @@ export function PayrollCalculator({ onCreated }: PayrollCalculatorProps) {
               </SelectContent>
             </Select>
           </div>
-          
-          {/* Date inputs - 2 columns on mobile */}
+
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Input
@@ -256,7 +256,7 @@ export function PayrollCalculator({ onCreated }: PayrollCalculatorProps) {
               <span className="text-sm font-medium">{result.userName}</span>
               <span className="text-xs text-muted-foreground capitalize">{result.calculation.salaryType}</span>
             </div>
-            
+
             <div className="flex items-center justify-between pb-3 border-b">
               <span className="text-sm text-muted-foreground">Pago neto</span>
               <span className="text-2xl font-bold text-green-600">
@@ -277,7 +277,7 @@ export function PayrollCalculator({ onCreated }: PayrollCalculatorProps) {
               </div>
             </div>
 
-            {/* Desglose de Cálculo */}
+
             {result.calculation.salaryType === "monthly" && result.calculation.baseSalary > 0 && result.calculation.monthlySalaryConfig && (
               <div className="rounded-lg bg-green-50 dark:bg-green-950/30 p-3 space-y-2 text-sm border border-green-200 dark:border-green-800">
                 <p className="font-semibold text-green-900 dark:text-green-100">Cálculo de Salario Base</p>
@@ -332,7 +332,7 @@ export function PayrollCalculator({ onCreated }: PayrollCalculatorProps) {
               )}
             </div>
 
-            {/* Desglose de Ingresos */}
+
             {(result.calculation.overtimePay > 0 || result.calculation.salesCommissions > 0 || result.calculation.installCommissions > 0 || result.calculation.bonuses > 0) && (
               <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 p-3 space-y-2 text-sm">
                 <p className="font-semibold text-amber-900 dark:text-amber-100">Ingresos Adicionales</p>

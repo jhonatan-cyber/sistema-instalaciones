@@ -59,7 +59,7 @@ export function useVehiclesManagement() {
   const filteredVehicles = useMemo(() => {
     let filtered = vehicles;
 
-    // Apply additional client-side filtering if needed
+
     if (search) {
       const term = search.toLowerCase();
       filtered = filtered.filter((vehicle) =>
@@ -71,7 +71,7 @@ export function useVehiclesManagement() {
       );
     }
 
-    // Filter by status
+
     if (statusFilter !== "all") {
       filtered = filtered.filter((vehicle) => {
         switch (statusFilter) {
@@ -136,12 +136,12 @@ export function useVehiclesManagement() {
       await apiFetchJson(`/api/vehicles/${vehicleToDelete.id}`, {
         method: "DELETE",
       });
-      
-      // Remover el vehículo del estado local
-      setVehicles(prevVehicles => 
+
+
+      setVehicles(prevVehicles =>
         prevVehicles.filter(vehicle => vehicle.id !== vehicleToDelete.id)
       );
-      
+
       toast.success("Vehículo eliminado correctamente");
     } catch (error) {
       toast.error(
@@ -172,14 +172,14 @@ export function useVehiclesManagement() {
         method: "PATCH",
         body: JSON.stringify({ active: nextActive }),
       });
-      
-      // Actualizar solo el vehículo específico en el estado local
-      setVehicles(prevVehicles => 
-        prevVehicles.map(vehicle => 
+
+
+      setVehicles(prevVehicles =>
+        prevVehicles.map(vehicle =>
           vehicle.id === vehicleToToggle.id ? updatedVehicle : vehicle
         )
       );
-      
+
       toast.success(
         `Vehículo ${nextActive ? "activado" : "desactivado"} correctamente`
       );
@@ -197,18 +197,18 @@ export function useVehiclesManagement() {
   const handleFormSuccess = useCallback((updatedVehicle?: Vehicle) => {
     if (updatedVehicle) {
       if (selectedVehicle) {
-        // Actualizar vehículo existente
-        setVehicles(prevVehicles => 
-          prevVehicles.map(vehicle => 
+
+        setVehicles(prevVehicles =>
+          prevVehicles.map(vehicle =>
             vehicle.id === updatedVehicle.id ? updatedVehicle : vehicle
           )
         );
       } else {
-        // Agregar nuevo vehículo
+
         setVehicles(prevVehicles => [updatedVehicle, ...prevVehicles]);
       }
     } else {
-      // Fallback: recargar datos si no se proporciona el vehículo actualizado
+
       setRefreshKey((prev) => prev + 1);
     }
     setSelectedVehicle(null);
@@ -216,9 +216,9 @@ export function useVehiclesManagement() {
   }, [selectedVehicle]);
 
   const handleAssignSuccess = useCallback((updatedVehicle: Vehicle) => {
-    // Actualizar solo el vehículo específico en el estado local
-    setVehicles(prevVehicles => 
-      prevVehicles.map(vehicle => 
+
+    setVehicles(prevVehicles =>
+      prevVehicles.map(vehicle =>
         vehicle.id === updatedVehicle.id ? updatedVehicle : vehicle
       )
     );
@@ -231,7 +231,7 @@ export function useVehiclesManagement() {
     : "No hay vehículos registrados";
 
   return {
-    // Data
+
     vehicles,
     isLoading,
     search,
@@ -252,8 +252,8 @@ export function useVehiclesManagement() {
     totalPages,
     stats,
     emptyMessage,
-    
-    // Setters
+
+
     setSearch,
     setStatusFilter,
     setItemsPerPage,
@@ -267,8 +267,8 @@ export function useVehiclesManagement() {
     setNextActive,
     setAssignOperatorsOpen,
     setVehicleToAssign,
-    
-    // Handlers
+
+
     handleNew,
     handleEdit,
     handleDelete,

@@ -78,13 +78,13 @@ export function TaskCenter({ alerts }: TaskCenterProps) {
     )
   }
 
-  // Sort by severity: high → medium → info
+
   const severityOrder = { high: 0, medium: 1, info: 2 }
   const sorted = [...alerts].sort(
     (a, b) => severityOrder[a.severity] - severityOrder[b.severity]
   )
 
-  // Group counts by severity
+
   const highCount = sorted.filter((a) => a.severity === "high").length
   const mediumCount = sorted.filter((a) => a.severity === "medium").length
 

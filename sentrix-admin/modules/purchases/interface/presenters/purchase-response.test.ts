@@ -39,8 +39,8 @@ describe("presentPurchase", () => {
       ],
     });
 
-    // Dialogos y exports leen `item.product.name`, asi que el objeto producto
-    // tambien debe llevar el nombre congelado.
+
+
     expect(result.items[0].productName).toBe("Nombre Al Momento De La Compra");
     expect(result.items[0].product?.name).toBe(
       "Nombre Al Momento De La Compra",

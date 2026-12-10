@@ -132,8 +132,8 @@ export class PrismaRegisterSaleRefundRepository
         refund,
       )
 
-      // El reembolso es una salida de caja: se registra en el ledger con la
-      // misma idempotencia por monto que usan ventas y compras.
+
+
       await postCashMovement(tx, {
         idempotencyKey: movementKey,
         type: "refund",

@@ -6,12 +6,12 @@ import nextPlugin from "@next/eslint-plugin-next";
 
 export default tseslint.config(
   {
-    ignores: [".next/**", "node_modules/**", "dist/**", "build/**", "*.sql", "scratch/**", "scripts/**", "public/swe-worker-*.js", "public/clear-sw-cache.js", "public/sw.js"],
+    ignores: [".next/**", "node_modules/**", "dist/**", "build/**", "*.sql", "scratch/**", "scripts/**", "public/swe-worker-*.js", "public/sw.js"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["**/*.{js,jsx,ts,tsx,mjs,cjs}"],
+    files: ["**/*.{ts,tsx}"],
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "module",

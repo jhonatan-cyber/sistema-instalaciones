@@ -1,7 +1,7 @@
-/**
- * Stock Movement Domain Types
- * Pure domain types - NO framework imports
- */
+
+
+
+
 
 export type StockAdjustmentReason = "withdrawal" | "transfer" | "adjustment" | "sale"
 

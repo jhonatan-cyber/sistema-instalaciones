@@ -19,7 +19,7 @@ interface SubcategoryFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   subcategory?: SubcategoryResponse | null;
-  categories: Category[]; // categorías padre disponibles
+  categories: Category[];
   onSuccess: () => void;
 }
 
@@ -104,7 +104,7 @@ export function SubcategoryFormDialog({
     >
       <Form {...form}>
         <form id="subcategory-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          {/* Categoría padre */}
+
           <FormField
             control={form.control}
             name="parentId"
@@ -128,7 +128,7 @@ export function SubcategoryFormDialog({
             )}
           />
 
-          {/* Nombre */}
+
           <FormField
             control={form.control}
             name="name"
@@ -143,7 +143,7 @@ export function SubcategoryFormDialog({
             )}
           />
 
-          {/* Descripción */}
+
           <FormField
             control={form.control}
             name="description"

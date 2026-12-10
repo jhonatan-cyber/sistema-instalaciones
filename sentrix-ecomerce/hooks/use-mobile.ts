@@ -3,8 +3,8 @@ import * as React from 'react'
 const MOBILE_BREAKPOINT = 768
 
 export function useIsMobile() {
-  // Init perezoso: evita el setState síncrono en el efecto (cascada de
-  // renders) y el parpadeo inicial. El efecto solo suscribe cambios.
+
+
   const [isMobile, setIsMobile] = React.useState<boolean>(
     () => typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT,
   )

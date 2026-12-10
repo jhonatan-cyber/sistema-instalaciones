@@ -128,8 +128,8 @@ export async function getProducts(
     categoryId?: string | null
     subcategoryId?: string | null
     brandId?: string | null
-    categories?: Category[] // Pass categories for related category logic
-    limit?: number // Optional limit for pagination
+    categories?: Category[]
+    limit?: number
   } = {},
 ): Promise<CatalogLoadResult> {
   const normalizedSearch = toText(options.search)
@@ -198,8 +198,8 @@ export async function getProducts(
       .map(normalizeProduct)
       .filter((product): product is Product => product !== null)
 
-    // Fallback: If brandId filter is used, also get products by brand name
-    // to catch products that might not have brandId properly set
+
+
     let finalProducts = products
     if (normalizedBrandId) {
       try {
@@ -220,7 +220,7 @@ export async function getProducts(
             const allProducts = allRawProducts
               .map(normalizeProduct)
               .filter((p): p is Product => p !== null)
-            // Get brand name from brands API or use a simple mapping
+
             const brandsResponse = await fetch(buildStoreApiUrl("/brands"), {
               next: { revalidate: STATIC_REVALIDATE },
               headers: { Accept: "application/json" },
@@ -245,7 +245,7 @@ export async function getProducts(
                   const productsByBrandId = allProducts.filter(
                     (p) => p.brandId === targetBrand.id,
                   )
-                  // Combine products from brandId filter and brand name filter, removing duplicates
+
                   const combinedProducts = [
                     ...finalProducts,
                     ...productsByBrandId,
@@ -261,7 +261,7 @@ export async function getProducts(
           }
         }
       } catch (error) {
-        // If fallback fails, continue with empty results
+
         console.warn("Fallback brand search failed:", error)
       }
     }

@@ -96,8 +96,8 @@ export function PayrollSettingsDialog({
 
   const selectedUserId = form.watch("userId");
 
-  // Watch for salary calculation fields
-  
+
+
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -141,7 +141,7 @@ export function PayrollSettingsDialog({
 
       toast.success("Configuración guardada correctamente");
       onOpenChange(false);
-      onSuccess?.(); // Llamar a onSuccess si existe
+      onSuccess?.();
     } catch (error) {
       toast.error("No se pudo guardar la configuración", {
         description: (error as { error?: string })?.error || "Intenta nuevamente",
@@ -208,7 +208,7 @@ export function PayrollSettingsDialog({
                               : parseFloat(e.target.value);
                           field.onChange(val);
 
-                          // Calcular tarifa por hora
+
                           if (!isNaN(val)) {
                             const hours =
                               form.getValues("standardHoursPerDay") || 8;
@@ -247,7 +247,7 @@ export function PayrollSettingsDialog({
                                 : parseFloat(e.target.value);
                             field.onChange(val);
 
-                            // Calcular salario base
+
                             if (!isNaN(val)) {
                               const hours =
                                 form.getValues("standardHoursPerDay") || 8;
@@ -280,7 +280,7 @@ export function PayrollSettingsDialog({
                           onChange={(e) => {
                             const val = parseFloat(e.target.value) || 0;
                             field.onChange(val);
-                            // Recalcular tarifa por hora si hay salario base
+
                             const baseSalary = form.getValues("baseSalary");
                             if (baseSalary > 0 && val > 0) {
                               const rate = baseSalary / 30 / val;
@@ -341,132 +341,132 @@ export function PayrollSettingsDialog({
                 )}
               />
 
-              {/* <FormField
-                control={form.control}
-                name="salesCommissionRate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>% comisión ventas</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        className="rounded-full"
-                        value={field.value}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
-              {/* <FormField
-                control={form.control}
-                name="installCommissionRate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>% comisión instalaciones</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        className="rounded-full"
-                        value={field.value}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
-              {/* <FormField
-                control={form.control}
-                name="taxRate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>% impuestos</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        className="rounded-full"
-                        value={field.value}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
-              {/* <FormField
-                control={form.control}
-                name="socialSecurityRate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>% seguro social</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        className="rounded-full"
-                        value={field.value}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
-              {/* <FormField
-                control={form.control}
-                name="transportAllowance"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Asignación transporte</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        className="rounded-full"
-                        value={field.value}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
-              {/* <FormField
-                control={form.control}
-                name="foodAllowance"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Asignación alimentación</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        className="rounded-full"
-                        value={field.value}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             </div>
 
             <div className="flex flex-row justify-center gap-3 pt-4 border-t">

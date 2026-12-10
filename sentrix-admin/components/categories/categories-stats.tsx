@@ -24,7 +24,7 @@ export function CategoriesStats({
 
   return (
     <div className="grid grid-cols-2 gap-2 md:gap-3 md:grid-cols-4">
-      {/* Total categorías */}
+
       <Card className="group p-3 relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-card to-primary/5 transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0.5 sm:pb-1 md:pb-1 relative z-10 p-1.5 sm:p-1 md:p-1">
@@ -48,7 +48,7 @@ export function CategoriesStats({
         </CardContent>
       </Card>
 
-      {/* Activas */}
+
       <Card className="group p-3 relative overflow-hidden border-2 border-emerald-500/20 bg-gradient-to-br from-card to-emerald-500/5 transition-all duration-300 hover:border-emerald-500/40 hover:shadow-md hover:shadow-emerald-500/10 hover:-translate-y-0.5">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-1 md:pb-1 relative z-10 p-1 sm:p-1 md:p-1">
@@ -81,7 +81,7 @@ export function CategoriesStats({
         </CardContent>
       </Card>
 
-      {/* Inactivas */}
+
       <Card className="group p-3 relative overflow-hidden border-2 border-slate-500/20 bg-gradient-to-br from-card to-slate-500/5 transition-all duration-300 hover:border-slate-500/40 hover:shadow-md hover:shadow-slate-500/10 hover:-translate-y-0.5">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-1 md:pb-1 relative z-10 p-1 sm:p-1 md:p-1">
@@ -114,7 +114,7 @@ export function CategoriesStats({
         </CardContent>
       </Card>
 
-      {/* Con Descripción */}
+
       <Card className="group p-3 relative overflow-hidden border-2 border-blue-500/20 bg-gradient-to-br from-card to-blue-500/5 transition-all duration-300 hover:border-blue-500/40 hover:shadow-md hover:shadow-blue-500/10 hover:-translate-y-0.5">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-1 md:pb-1 relative z-10 p-1 sm:p-1 md:p-1">

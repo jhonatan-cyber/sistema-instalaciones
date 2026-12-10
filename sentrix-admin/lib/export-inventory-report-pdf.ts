@@ -28,7 +28,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   let y = 0;
 
-  // ── Portada ───────────────────────────────────────────────────────────────
+
   doc.setFillColor(15, 15, 15);
   doc.rect(0, 0, PAGE_W, 42, "F");
   doc.setTextColor(255, 255, 255);
@@ -44,7 +44,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
 
   y = 52;
 
-  // ── KPIs ──────────────────────────────────────────────────────────────────
+
   y = sectionTitle(doc, "Resumen General", y);
   const colW = (CONTENT_W - 6) / 4;
   const kpis = [
@@ -60,7 +60,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
   });
   y += Math.ceil(kpis.length / 4) * 22 + 6;
 
-  // ── Inversión vs Venta potencial ──────────────────────────────────────────
+
   y = checkPage(doc, y, 20);
   const barTotal = data.totalValue + data.potentialProfit;
   if (barTotal > 0) {
@@ -74,7 +74,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
     y += 16;
   }
 
-  // ── Por categoría ─────────────────────────────────────────────────────────
+
   if (data.productsByCategory.length > 0) {
     y = checkPage(doc, y, 55);
     y = sectionTitle(doc, s("Inventario por Categoría"), y);
@@ -93,7 +93,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
     y = tableEndY(doc, y) + 8;
   }
 
-  // ── Por sucursal ──────────────────────────────────────────────────────────
+
   if (data.productsByBranch.length > 1) {
     y = checkPage(doc, y, 55);
     y = sectionTitle(doc, s("Inventario por Sucursal"), y);
@@ -112,7 +112,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
     y = tableEndY(doc, y) + 8;
   }
 
-  // ── Rotación (últimos 90 días) ────────────────────────────────────────────
+
   if (data.rotation.length > 0) {
     y = checkPage(doc, y, 55);
     y = sectionTitle(doc, s(`Rotación de Productos — Últimos 90 días`), y);
@@ -131,7 +131,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
     y = tableEndY(doc, y) + 8;
   }
 
-  // ── Stock bajo ────────────────────────────────────────────────────────────
+
   if (data.lowStockProducts.length > 0) {
     y = checkPage(doc, y, 40);
     y = sectionTitle(doc, s(`Productos con Stock Bajo (${data.lowStockProducts.length})`), y);
@@ -148,7 +148,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
     y = tableEndY(doc, y) + 8;
   }
 
-  // ── Sin stock ─────────────────────────────────────────────────────────────
+
   if (data.outOfStockProducts.length > 0) {
     y = checkPage(doc, y, 40);
     y = sectionTitle(doc, s(`Productos Agotados (${data.outOfStockProducts.length})`), y);
@@ -165,7 +165,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
     y = tableEndY(doc, y) + 8;
   }
 
-  // ── Listado completo (landscape) ──────────────────────────────────────────
+
   if (data.productList.length > 0) {
     doc.addPage("a4", "landscape");
     const LW = 297; const LM = 14;
@@ -205,7 +205,7 @@ export function exportInventoryReportPDF(data: InventoryData, opts: ExportOption
     });
   }
 
-  // ── Pie de página ─────────────────────────────────────────────────────────
+
   const totalPages = (doc as unknown as { internal: { getNumberOfPages: () => number } }).internal.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);

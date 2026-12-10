@@ -40,7 +40,7 @@ const makeProduct = (overrides: Partial<Product> = {}): Product => {
     category: "Cámaras",
     description: null,
   }
-  // Fijar `description` tras el spread para mantener el tipo requerido.
+
   return { ...base, ...overrides, description: overrides.description ?? base.description }
 }
 

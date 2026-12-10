@@ -4,10 +4,10 @@ import { useState } from "react"
 import { describe, it, expect, vi } from "vitest"
 import { SalesFilters } from "./sales-filters"
 
-// El contenido de filtros se renderiza dos veces (versión móvil y desktop) y
-// los ids de los triggers están duplicados (rompe la asociación label→select),
-// así que seleccionamos los combobox por posición dentro de la primera copia:
-// [0]=Estado, [1]=Método, [2]=Fecha, [3]=Sucursal, [4]=Registros.
+
+
+
+
 function combobox(index: number) {
   return screen.getAllByRole("combobox")[index]
 }
@@ -114,7 +114,7 @@ describe("SalesFilters", () => {
     const props = baseProps({ dateFilter: "custom" })
     render(<SalesFilters {...props} />)
 
-    // Aparecen los inputs de fecha (en ambas copias móvil/desktop)
+
     const desdeInputs = screen.getAllByLabelText("Desde:")
     expect(desdeInputs.length).toBeGreaterThan(0)
     fireEvent.change(desdeInputs[0], { target: { value: "2026-08-01" } })

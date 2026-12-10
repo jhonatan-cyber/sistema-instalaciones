@@ -34,7 +34,7 @@ export function useSalesManagement() {
   const [branchFilter, setBranchFilter] = useState(() => salesParam("branch", "all"));
   const [itemsPerPage, setItemsPerPage] = useState(() => Number(salesParam("size", "10")) || 10);
   const [currentPage, setCurrentPage] = useState(() => Number(salesParam("page", "1")) || 1);
-  // Fase 11: debounce búsqueda (64) para evitar fetch en cada tecla
+
   const debouncedSearch = useDebouncedValue(search, 300)
   const [formOpen, setFormOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -45,10 +45,10 @@ export function useSalesManagement() {
   const [saleToCancel, setSaleToCancel] = useState<Sale | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
-  // Fase 11: validar rango custom (68-69) — impedir end < start
+
   const isCustomRangeInvalid = dateFilter === "custom" && startDate && endDate && endDate < startDate
 
-  // Fase 9: paginación server-side (51-54) — no descargar todas, pedir solo la página
+
   const { data: paginatedResult, isLoading, refetch: refetchSales } = useSalesPaginated({
     search: debouncedSearch,
     status: statusFilter,
@@ -62,7 +62,7 @@ export function useSalesManagement() {
   });
   const sales = paginatedResult?.data ?? []
   const pagination = paginatedResult?.pagination
-  // Fase 10: estadísticas server-side con mismos filtros (no solo página visible)
+
   const { data: serverStats } = useSalesStats({
     search: debouncedSearch,
     status: statusFilter,
@@ -100,7 +100,7 @@ export function useSalesManagement() {
   const totalPages = pagination?.totalPages ?? Math.max(1, Math.ceil((pagination?.total ?? sales.length) / itemsPerPage))
   const paginatedSales = sales
 
-  // Si el servidor dice que hay menos páginas que current, corregir
+
   useEffect(() => {
     if (pagination && currentPage > pagination.totalPages) {
       setCurrentPage(Math.max(1, pagination.totalPages))
@@ -119,7 +119,7 @@ export function useSalesManagement() {
         cancelledAmount: serverStats.totalCancelled,
       }
     }
-    // Fallback mientras carga: calcular local (no ideal, pero evita flash vacío)
+
     return {
       total: sales.length,
       pending: sales.filter(s => s.status === "pendiente").length,
@@ -132,7 +132,7 @@ export function useSalesManagement() {
   }, [serverStats, sales])
 
   const handleNew = useCallback(() => {
-    // Navegar a la vista de nueva venta (página, no modal)
+
     setSelectedSale(null);
     router.push("/sales/new");
   }, [router]);
@@ -186,13 +186,13 @@ export function useSalesManagement() {
   }, [cancelSale, refetchSales, saleToCancel]);
 
   const handleFormSuccess = useCallback(() => {
-    // Invalidar lista y detalles para asegurar datos frescos
+
     queryClient.invalidateQueries({ queryKey: salesKeys.lists() });
     queryClient.invalidateQueries({ queryKey: salesKeys.details() });
-    // Las métricas del dashboard cambian con cada venta: invalidar también
-    // stats, charts y financial para que re-fetchen con datos frescos
+
+
     void invalidateDashboardQueries(queryClient);
-    // Cerrar el detalle si está abierto para forzar obtención de datos frescos
+
     setDetailsOpen(false);
     setSelectedSale(null);
     setFormOpen(false);
@@ -243,7 +243,7 @@ export function useSalesManagement() {
   });
 
   return {
-    // Data
+
     sales,
     branches,
     isLoading,
@@ -269,7 +269,7 @@ export function useSalesManagement() {
     emptyMessage,
     isExporting,
 
-    // Setters
+
     setSearch,
     setStatusFilter,
     setPaymentMethodFilter,
@@ -287,7 +287,7 @@ export function useSalesManagement() {
     setCancelDialogOpen,
     setSaleToCancel,
 
-    // Handlers
+
     handleNew,
     handleEdit,
     handleView,

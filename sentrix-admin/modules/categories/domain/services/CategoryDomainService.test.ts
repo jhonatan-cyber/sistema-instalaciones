@@ -36,7 +36,7 @@ describe("CategoryDomainService", () => {
     })
 
     it("keeps wifi uppercase by not singularizing", () => {
-      // wifi is invariable
+
       expect(getCategorySemanticKey("Repetidores de wifi")).toBe("repetidor de wifi")
     })
   })

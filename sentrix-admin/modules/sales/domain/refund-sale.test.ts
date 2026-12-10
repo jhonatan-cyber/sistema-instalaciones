@@ -71,7 +71,7 @@ describe("refund sale domain", () => {
       ],
     }
 
-    // 50 <= 200, pero excede la parte en efectivo
+
     expect(() => assertRefundAmountWithinSaleCash(50, sale)).not.toThrow()
     expect(() => assertRefundAmountWithinSaleCash(51, sale)).toThrow(
       "parte pagada en efectivo",

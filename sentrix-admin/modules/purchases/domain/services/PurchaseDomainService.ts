@@ -1,13 +1,13 @@
-/**
- * PurchaseDomainService - Pure domain logic for purchase operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 import type { CreatePurchaseItemInput, CreatePurchaseInput } from "../create-purchase"
 
-/**
- * Validate purchase items and return errors
- */
+
+
+
 export function validatePurchaseItems(
   items: CreatePurchaseItemInput[] | null | undefined,
 ): { valid: boolean; errors: string[] } {
@@ -38,9 +38,9 @@ export function validatePurchaseItems(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Calculate purchase subtotal from items
- */
+
+
+
 export function calculatePurchaseSubtotal(
   items: Array<{ quantity: number; price: number }>,
 ): number {
@@ -49,9 +49,9 @@ export function calculatePurchaseSubtotal(
   }, 0)
 }
 
-/**
- * Calculate purchase total including tax
- */
+
+
+
 export function calculatePurchaseTotal(input: {
   subtotal: number
   tax?: number | null
@@ -61,24 +61,24 @@ export function calculatePurchaseTotal(input: {
   return sub + tax
 }
 
-/**
- * Check if a UUID-like string is valid format
- */
+
+
+
 export function isValidUuid(value: string | null | undefined): boolean {
   if (!value || typeof value !== "string") return false
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 }
 
-/**
- * Determine if purchase status allows editing
- */
+
+
+
 export function canEditPurchaseStatus(status?: string | null): boolean {
   return status !== "cancelada"
 }
 
-/**
- * Calculate remaining payment for a purchase
- */
+
+
+
 export function calculatePurchaseRemainingAmount(input: {
   total: number
   paidAmount: number
@@ -86,9 +86,9 @@ export function calculatePurchaseRemainingAmount(input: {
   return Math.max(0, Number(input.total) - Number(input.paidAmount))
 }
 
-/**
- * Validate purchase input for creation
- */
+
+
+
 export function validateCreatePurchaseInput(
   input: Partial<CreatePurchaseInput>,
 ): { valid: boolean; errors: string[] } {

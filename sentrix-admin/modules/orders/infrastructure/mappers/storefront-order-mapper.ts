@@ -1,7 +1,7 @@
-/**
- * StorefrontOrderMapper - Infrastructure mapper for storefront orders
- * Migrated from lib/storefront/orders.ts
- */
+
+
+
+
 import { z } from "zod"
 import type { Prisma } from "@prisma/client"
 
@@ -203,8 +203,8 @@ export function normalizeStorefrontOrderPayload(body: unknown): {
   const source = isRecord(body) ? body : {}
   const customer = normalizeStorefrontOrderCustomer(source)
   const items = normalizeOrderItems(source.items)
-  // Storefront clients are never authoritative for financial adjustments.
-  // Shipping and promotions must be configured and calculated server-side.
+
+
   const tax = 0
   const discount = 0
   const idempotencyKey = readText(source.idempotencyKey)

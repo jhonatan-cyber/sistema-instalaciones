@@ -1,7 +1,7 @@
 import type { OrderRequest, OrderResponse } from "./types"
 import { getStoreOrdersUrl } from "./store-order-endpoint"
 
-// Almacenamiento local para pedidos cuando el backend no está disponible
+
 export interface LocalOrder extends OrderRequest {
   id: string
   createdAt: string
@@ -32,7 +32,7 @@ function persistOrders(orders: LocalOrder[]): void {
 }
 
 export class LocalOrderManager {
-  // Guardar pedido localmente
+
   static saveOrder(orderData: OrderRequest): OrderResponse {
     const existingOrder = orderData.idempotencyKey
       ? this.getStoredOrders().find((order) => order.idempotencyKey === orderData.idempotencyKey)
@@ -58,9 +58,9 @@ export class LocalOrderManager {
       const existingOrders = this.getStoredOrders()
       existingOrders.push(localOrder)
       persistOrders(existingOrders)
-      
+
       console.log('✅ Pedido guardado localmente:', orderId)
-      
+
       return {
         orderId,
         success: true,
@@ -76,7 +76,7 @@ export class LocalOrderManager {
     }
   }
 
-  // Obtener todos los pedidos guardados localmente
+
   static getStoredOrders(): LocalOrder[] {
     try {
       const migratedOrders = [
@@ -106,7 +106,7 @@ export class LocalOrderManager {
     }
   }
 
-  // Sincronizar pedidos pendientes con el backend
+
   static async syncPendingOrders(): Promise<void> {
     const orders = this.getStoredOrders()
     const pendingOrders = orders.filter(order => order.status === 'pending')
@@ -123,7 +123,7 @@ export class LocalOrderManager {
     }
   }
 
-  // Sincronizar un pedido individual
+
   private static async syncOrder(order: LocalOrder): Promise<void> {
     try {
       const response = await fetch(getStoreOrdersUrl(), {
@@ -170,11 +170,11 @@ export class LocalOrderManager {
     }
   }
 
-  // Actualizar estado de un pedido
+
   private static updateOrderStatus(orderId: string, status: 'pending' | 'synced' | 'error'): void {
     const orders = this.getStoredOrders()
     const orderIndex = orders.findIndex(order => order.id === orderId)
-    
+
     if (orderIndex !== -1) {
       const order = orders[orderIndex]
       if (!order) return
@@ -200,11 +200,11 @@ export class LocalOrderManager {
     }
   }
 
-  // Incrementar intentos de sincronización
+
   private static incrementSyncAttempts(orderId: string): void {
     const orders = this.getStoredOrders()
     const orderIndex = orders.findIndex(order => order.id === orderId)
-    
+
     if (orderIndex !== -1) {
       const order = orders[orderIndex]
       if (!order) return
@@ -214,14 +214,14 @@ export class LocalOrderManager {
     }
   }
 
-  // Generar ID de pedido único
+
   private static generateOrderId(): string {
     const timestamp = Date.now()
     const random = Math.random().toString(36).substring(2, 8)
     return `ORD-${timestamp}-${random}`.toUpperCase()
   }
 
-  // Limpiar pedidos antiguos (más de 30 días)
+
   static cleanupOldOrders(): void {
     const orders = this.getStoredOrders()
     const thirtyDaysAgo = new Date()
@@ -238,10 +238,10 @@ export class LocalOrderManager {
     }
   }
 
-  // Obtener estadísticas de pedidos locales
+
   static getOrderStats() {
     const orders = this.getStoredOrders()
-    
+
     return {
       total: orders.length,
       pending: orders.filter(o => o.status === 'pending').length,

@@ -39,7 +39,7 @@ const STATUS_LABELS: Record<string, string> = {
   convertida: "Convertida",
 };
 
-// Función para verificar si todos los productos de la cotización están en la base de datos
+
 const allProductsInDatabase = (quotation: Quotation): boolean => {
   return quotation.items.every(item => item.productId !== null);
 };
@@ -167,7 +167,7 @@ export function QuotationsCards({
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Montos */}
+
               <div className="grid grid-cols-3 gap-3 pb-3 border-b">
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Subtotal</p>
@@ -189,7 +189,7 @@ export function QuotationsCards({
                 </div>
               </div>
 
-              {/* Validez */}
+
               <div className="text-sm">
                 <p className="text-xs text-muted-foreground">Válida hasta</p>
                 <p className="font-medium">{formatDate(quotation.validUntil)}</p>

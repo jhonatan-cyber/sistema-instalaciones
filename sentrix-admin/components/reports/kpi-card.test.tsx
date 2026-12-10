@@ -46,7 +46,7 @@ describe("KPICard", () => {
     );
     expect(screen.getByText("15.5%")).toBeInTheDocument();
     expect(screen.getByText("vs período anterior")).toBeInTheDocument();
-    // Clase del icono lucide (TrendingUp → lucide-trending-up)
+
     expect(document.querySelector(".lucide-trending-up")).toBeInTheDocument();
     expect(document.querySelector(".lucide-trending-down")).not.toBeInTheDocument();
   });

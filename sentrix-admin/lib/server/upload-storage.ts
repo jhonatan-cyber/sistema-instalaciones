@@ -206,7 +206,7 @@ export async function saveOptimizedProductImage(input: {
       fit: "inside",
       withoutEnlargement: true,
     })
-    // Avoid alpha/compositor artifacts on some Android GPUs
+
     .flatten({ background: "#ffffff" })
     .webp({
       quality: 76,

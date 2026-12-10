@@ -8,7 +8,7 @@ import {
 } from "./use-expense-draft"
 import type { ExpenseDraftData, ExpenseDraft } from "./use-expense-draft"
 
-// ─── Mock localStorage ──────────────────────────────────────────────────────
+
 
 const localStorageMock = (() => {
   let store: Record<string, string> = {}
@@ -32,7 +32,7 @@ const localStorageMock = (() => {
 
 Object.defineProperty(globalThis, "localStorage", { value: localStorageMock })
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+
 
 const baseExpenseData: ExpenseDraftData = {
   date: "2026-08-19",
@@ -55,14 +55,14 @@ function makeExpenseData(overrides?: Partial<ExpenseDraftData>): ExpenseDraftDat
 function makeDraft(overrides?: Partial<ExpenseDraft>): ExpenseDraft {
   return {
     data: makeExpenseData({ description: "Servicio de limpieza", amount: 150 }),
-    savedAt: Date.now() - 1000 * 60, // 1 minute ago
+    savedAt: Date.now() - 1000 * 60,
     userId: "user-1",
     label: "Servicio de limpieza",
     ...overrides,
   }
 }
 
-// ─── Pure helper tests ───────────────────────────────────────────────────────
+
 
 describe("getDraftStorageKey", () => {
   it("returns a stable key for a given userId", () => {
@@ -120,7 +120,7 @@ describe("isDraftWorthSaving", () => {
   })
 })
 
-// ─── Hook tests ──────────────────────────────────────────────────────────────
+
 
 describe("useExpenseDraft", () => {
   beforeEach(() => {
@@ -136,7 +136,7 @@ describe("useExpenseDraft", () => {
       useExpenseDraft({ userId: "user-1", isEditing: false }),
     )
 
-    expect(result.current.hasDraft).toBe(false) // not loaded yet
+    expect(result.current.hasDraft).toBe(false)
 
     act(() => {
       result.current.loadDraft()
@@ -231,10 +231,10 @@ describe("useExpenseDraft", () => {
       result.current.saveDraft(data)
     })
 
-    // Not saved yet (debounced)
+
     expect(localStorageMock.setItem).not.toHaveBeenCalled()
 
-    // Advance past debounce
+
     act(() => {
       vi.advanceTimersByTime(2000)
     })

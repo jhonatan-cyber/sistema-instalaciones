@@ -24,15 +24,15 @@ export type {
   UsagePattern,
 } from "./pwa-db-types";
 
-/**
- * Wrapper de utilidades para PWA Database
- */
-class PWADBWrapper extends PWADBCacheOperations {
-  // ========== UTILITIES ==========
 
-  /**
-   * Obtiene información de almacenamiento
-   */
+
+
+class PWADBWrapper extends PWADBCacheOperations {
+
+
+
+
+
   async getStorageInfo(): Promise<{
     quota: number;
     usage: number;
@@ -58,9 +58,9 @@ class PWADBWrapper extends PWADBCacheOperations {
     }
   }
 
-  /**
-   * Limpia toda la base de datos
-   */
+
+
+
   async clearAll(): Promise<void> {
     try {
       await Promise.all([
@@ -76,7 +76,7 @@ class PWADBWrapper extends PWADBCacheOperations {
   }
 }
 
-/**
- * Instancia singleton del wrapper
- */
+
+
+
 export const pwaDB = new PWADBWrapper();

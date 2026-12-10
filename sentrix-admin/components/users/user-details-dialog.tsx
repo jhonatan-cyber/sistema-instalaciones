@@ -237,7 +237,7 @@ export function UserDetailsDialog({
         </div>
       ) : userDetails ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-4 pb-4">
-          {/* Columna Izquierda - Información Personal */}
+
           <div className="lg:col-span-1 space-y-6">
             <div className="space-y-3">
               <div className="flex items-center gap-2 mb-3">
@@ -315,7 +315,7 @@ export function UserDetailsDialog({
             </div>
           </div>
 
-          {/* Columna Derecha - Permisos */}
+
           <div className="lg:col-span-2">
             <div className="space-y-3">
               <div className="flex items-center gap-2 mb-3">

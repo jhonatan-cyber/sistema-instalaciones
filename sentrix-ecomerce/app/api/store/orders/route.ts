@@ -56,8 +56,8 @@ export async function POST(request: NextRequest) {
       body,
     })
 
-    // cacheControl explícito: las respuestas de escritura nunca deben cachearse,
-    // aunque el upstream envíe su propio cache-control.
+
+
     return buildForwardedResponse(response, { cacheControl: "no-store" })
   } catch (error) {
     console.error("Error proxying store order creation:", error)

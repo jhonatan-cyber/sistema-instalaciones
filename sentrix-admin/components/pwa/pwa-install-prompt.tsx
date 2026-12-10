@@ -40,22 +40,22 @@ export function PWAInstallPrompt() {
   });
 
   useEffect(() => {
-    // Detectar si estamos en móvil
+
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-    // Detectar iOS de forma más estricta - revisar plataforma también
+
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
     const isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
-  
-    // Verificar criterios PWA
+
+
     const isHttps = window.location.protocol === 'https:';
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const hasServiceWorker = 'serviceWorker' in navigator;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-    
-    // Verificar si el manifest está presente
+
+
     const manifestLink = document.querySelector('link[rel="manifest"]');
     const hasManifest = manifestLink !== null;
-    
+
     setPwaStatus({
       hasServiceWorker,
       hasManifest,
@@ -65,40 +65,40 @@ export function PWAInstallPrompt() {
       isIOS,
       isStandalone,
     });
-    
-    // Guardar info de localStorage
+
+
     const seenPrompt = localStorage.getItem('pwa-install-prompt-seen');
     const promptTime = localStorage.getItem('pwa-install-prompt-time');
     setStorageInfo({
       seen: seenPrompt || 'no',
-      time: promptTime 
+      time: promptTime
         ? new Date(parseInt(promptTime)).toLocaleTimeString()
         : 'no'
     });
-    
- 
-    
-    // Listen for the beforeinstallprompt event
+
+
+
+
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      
+
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setDeferredPromptTime(Date.now()); // Guardar cuándo se recibió el evento
-      
-      // En móvil, mostrar el prompt inmediatamente sin esperar a que ya haya sido visto
+      setDeferredPromptTime(Date.now());
+
+
       if (isMobile) {
 
         setShowInstallPrompt(true);
       } else {
-        // En desktop, mostrar con la lógica original
+
         setTimeout(() => {
           const hasSeenPrompt = localStorage.getItem('pwa-install-prompt-seen');
           const lastPromptTime = localStorage.getItem('pwa-install-prompt-time');
           const now = Date.now();
-          
-        
-          
-          // Show prompt if never seen, or if it's been more than 1 day
+
+
+
+
           if (!hasSeenPrompt || (lastPromptTime && now - parseInt(lastPromptTime) > 1 * 24 * 60 * 60 * 1000)) {
             setShowInstallPrompt(true);
           }
@@ -106,20 +106,20 @@ export function PWAInstallPrompt() {
       }
     };
 
-    // Listen for app installed event
+
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setShowInstallPrompt(false);
       setShowManualPrompt(false);
       setDeferredPrompt(null);
-      
+
       toast({
         title: "¡App instalada exitosamente!",
         description: "SENTRIX se ha instalado en tu dispositivo",
         duration: 5000
       });
 
-      // Store analytics about installation
+
       if (isReady) {
         serviceWorker.storeAnalytics('pwa_installed', {
           platform: navigator.platform,
@@ -132,39 +132,39 @@ export function PWAInstallPrompt() {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
 
-    // Para iOS Safari, mostrar instrucciones manuales después de un tiempo
+
     if (isIOS && isSafari && isMobile) {
 
       setTimeout(() => {
         const hasSeenManualPrompt = localStorage.getItem('pwa-manual-prompt-seen');
         const lastManualPromptTime = localStorage.getItem('pwa-manual-prompt-time');
         const now = Date.now();
-        
-        // Mostrar si nunca se ha visto, o si han pasado más de 1 día
+
+
         if (!hasSeenManualPrompt || (lastManualPromptTime && now - parseInt(lastManualPromptTime) > 1 * 24 * 60 * 60 * 1000)) {
           setShowManualPrompt(true);
         }
       }, 1500);
     }
 
-    // Para Android Chrome: mostrar instrucciones manuales SIEMPRE después de 2 segundos
-    // (a menos que ya esté instalada)
+
+
     if (isMobile && !isIOS && !isStandalone) {
 
       setTimeout(() => {
-       
+
         const hasSeenManualPrompt = localStorage.getItem('pwa-manual-prompt-seen');
         const lastManualPromptTime = localStorage.getItem('pwa-manual-prompt-time');
         const now = Date.now();
-        
+
         const shouldShow = !hasSeenManualPrompt || (lastManualPromptTime && now - parseInt(lastManualPromptTime) > 1 * 24 * 60 * 60 * 1000);
-        
-      
-        
+
+
+
         if (shouldShow) {
-          
+
           setShowManualPrompt(true);
-        } 
+        }
       }, 2000);
     }
 
@@ -185,10 +185,10 @@ export function PWAInstallPrompt() {
       return;
     }
 
-    // Verificar que el evento no haya expirado (máximo 1 hora)
+
     const timeSinceEvent = Date.now() - deferredPromptTime;
     const ONE_HOUR = 60 * 60 * 1000;
-    
+
     if (timeSinceEvent > ONE_HOUR) {
       logger.error('❌ deferredPrompt ha expirado:', { timeSinceEvent, maxTime: ONE_HOUR });
       setDeferredPrompt(null);
@@ -201,7 +201,7 @@ export function PWAInstallPrompt() {
       return;
     }
 
-    // Verificar que el objeto tiene el método prompt
+
     if (typeof deferredPrompt.prompt !== 'function') {
       logger.error('❌ deferredPrompt.prompt no es una función:', deferredPrompt);
       setDeferredPrompt(null);
@@ -219,11 +219,11 @@ export function PWAInstallPrompt() {
     try {
       await deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
-      
+
       if (outcome === 'accepted') {
-        
-        
-        // Store analytics about install attempt
+
+
+
         if (isReady) {
           serviceWorker.storeAnalytics('pwa_install_accepted', {
             platform: navigator.platform,
@@ -231,15 +231,15 @@ export function PWAInstallPrompt() {
             timestamp: Date.now()
           });
         }
-        
+
         toast({
           title: "Instalando aplicación...",
           description: "La app se está instalando en tu dispositivo"
         });
       } else {
-        
-        
-        // Store analytics about install dismissal
+
+
+
         if (isReady) {
           serviceWorker.storeAnalytics('pwa_install_dismissed', {
             platform: navigator.platform,
@@ -250,7 +250,7 @@ export function PWAInstallPrompt() {
       }
     } catch (error) {
       logger.error('Error showing install prompt:', error);
-      // Limpiar el deferredPrompt si falla
+
       setDeferredPrompt(null);
       setShowInstallPrompt(false);
       toast({
@@ -264,19 +264,19 @@ export function PWAInstallPrompt() {
 
     setDeferredPrompt(null);
     setShowInstallPrompt(false);
-    
-    // Remember that user has seen the prompt
+
+
     localStorage.setItem('pwa-install-prompt-seen', 'true');
     localStorage.setItem('pwa-install-prompt-time', Date.now().toString());
   };
 
   const handleDismiss = () => {
     setShowInstallPrompt(false);
-    setDeferredPrompt(null); // Limpiar el evento cuando se descarta
+    setDeferredPrompt(null);
     localStorage.setItem('pwa-install-prompt-seen', 'true');
     localStorage.setItem('pwa-install-prompt-time', Date.now().toString());
-    
-    // Store analytics about prompt dismissal
+
+
     if (isReady) {
       serviceWorker.storeAnalytics('pwa_prompt_dismissed', {
         platform: navigator.platform,
@@ -290,8 +290,8 @@ export function PWAInstallPrompt() {
     setShowManualPrompt(false);
     localStorage.setItem('pwa-manual-prompt-seen', 'true');
     localStorage.setItem('pwa-manual-prompt-time', Date.now().toString());
-    
-    // Store analytics about manual prompt dismissal
+
+
     if (isReady) {
       serviceWorker.storeAnalytics('pwa_manual_prompt_dismissed', {
         platform: navigator.platform,
@@ -301,7 +301,7 @@ export function PWAInstallPrompt() {
     }
   };
 
-  // Show installed status briefly
+
   if (isInstalled) {
     return (
       <div className="fixed bottom-4 right-4 z-50 max-w-sm">
@@ -324,7 +324,7 @@ export function PWAInstallPrompt() {
     );
   }
 
-  // Mostrar prompt automático para Chrome/Edge
+
   if (showInstallPrompt && deferredPrompt) {
     return (
       <div className="fixed bottom-4 left-4 right-4 z-50 md:left-auto md:right-4 md:max-w-sm">
@@ -380,10 +380,10 @@ export function PWAInstallPrompt() {
     );
   }
 
-  // Mostrar instrucciones manuales para iOS Safari o Android Chrome (fallback)
+
   if (showManualPrompt) {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    
+
     return (
       <div className="fixed bottom-4 left-4 right-4 z-50 md:left-auto md:right-4 md:max-w-sm">
         <Card className="border-2 border-blue-500/20 bg-background/95 backdrop-blur-sm shadow-lg">
@@ -443,10 +443,10 @@ export function PWAInstallPrompt() {
                     <Button
                       onClick={async () => {
                         try {
-                          // Intentar disparar el evento beforeinstallprompt manualmente
+
                           const event = new Event('beforeinstallprompt', { bubbles: true, cancelable: true });
                           const defaultPrevented = !window.dispatchEvent(event);
-                          
+
                           if (defaultPrevented) {
 
                             toast({
@@ -472,7 +472,7 @@ export function PWAInstallPrompt() {
                       Instalar Ahora
                     </Button>
                   </div>
-                  
+
                   <div className="border-t pt-3">
                     <p className="font-semibold text-sm mb-2">Opción 2: Instalación manual</p>
                     <div className="space-y-2 text-sm">

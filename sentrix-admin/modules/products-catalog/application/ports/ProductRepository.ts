@@ -1,4 +1,4 @@
-// ProductRepository port - Interface for product data access
+
 
 
 export interface CreateProductData {
@@ -54,7 +54,7 @@ export interface ProductFilter {
   activeOnly?: boolean
 }
 
-// Raw Prisma entity type (internal to infrastructure)
+
 export interface ProductEntity {
   id: string
   code: string
@@ -78,7 +78,7 @@ export interface ProductEntity {
   photos: string[]
   catalogProductId: string | null
   branchId: string | null
-  // Relations (optional, used for mapping)
+
   category?: { name?: string } | null
   parent?: { name?: string } | null
   supplier?: unknown
@@ -86,7 +86,7 @@ export interface ProductEntity {
   branch?: { name?: string } | null
 }
 
-// ProductHistoryEntity - For audit trail
+
 export interface ProductHistoryEntity {
   id: string
   occurredAt: string
@@ -100,7 +100,7 @@ export interface ProductHistoryEntity {
   referenceId?: string
 }
 
-// ProductExportEntity - For export
+
 export interface ProductExportEntity {
   id: string
   code: string

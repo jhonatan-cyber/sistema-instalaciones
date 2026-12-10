@@ -69,8 +69,8 @@ describe("PrismaDashboardChartsQueryRepository", () => {
     const repository = new PrismaDashboardChartsQueryRepository(prisma)
     const charts = await repository.getCharts({ period: "7days" })
 
-    // La venta mixta cuenta 1 en efectivo y 1 en qr; sin bucket "mixto",
-    // y cada método suma SOLO su monto
+
+
     expect(charts.paymentMethods).toEqual([
       { method: "efectivo", count: 2, total: 50 },
       { method: "qr", count: 1, total: 60 },

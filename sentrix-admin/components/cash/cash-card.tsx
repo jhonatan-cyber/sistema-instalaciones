@@ -16,7 +16,7 @@ interface CashCardProps {
 }
 
 export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
-    // ponytail: local helpers — different from shared formatCurrency (strips .00) and formatDate (month abbr)
+
     const formatCurrency = (amount: number) => {
         const formatted = new Intl.NumberFormat("es-BO", {
             style: "currency",
@@ -24,7 +24,7 @@ export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
             minimumFractionDigits: 0,
             maximumFractionDigits: 2,
         }).format(amount);
-        // Remove .00 decimals
+
         return formatted.replace(/\.00$/, "");
     };
 
@@ -46,19 +46,19 @@ export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
 
     const isClosed = record.status === "closed";
 
-    // ── Todos los valores de este componente provienen del ledger CashMovement ──
-    // El repositorio (prisma-cash-record-query-repository) ya calcula estos campos
-    // desde el ledger: cashIncome=efectivo, qrIncome, cardIncome, transferIncome,
-    // cashExpenses=totalOutgoing. Los campos legacy en CashRecord son solo un
-    // contenedor de conveniencia; la fuente de verdad es CashMovement.
+
+
+
+
+
     const totalIncome =
         (record.cashIncome || 0) +
         (record.qrIncome || 0) +
         (record.cardIncome || 0) +
         (record.transferIncome || 0);
 
-    // Balance: para abiertas es expectedBalance del ledger, para cerradas es el saldo físico real
-    // cashExpenses ya contiene totalOutgoing del ledger (no un acumulador legacy)
+
+
     const balance = record.closingBalance;
     const cashOnHand = isClosed
         ? Number(record.closingBalance || 0)
@@ -81,13 +81,13 @@ export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
                 ? "bg-stone-50/80 dark:bg-stone-950/50 border-stone-200 dark:border-stone-800"
                 : "bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800"
         }`}>
-            {/* Status indicator strip */}
+
             <div className={`absolute top-0 left-0 right-0 h-1 ${
                 isClosed ? "bg-stone-300 dark:bg-stone-700" : "bg-green-500"
             }`} />
 
             <CardContent className="p-4 pt-5">
-                {/* Header */}
+
                 <div className="mb-3 flex min-w-0 flex-wrap items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <div className={`shrink-0 p-2 rounded-lg ${
@@ -117,7 +117,7 @@ export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
                     </Badge>
                 </div>
 
-                {/* Main amounts grid */}
+
                 <div className="mb-3 grid grid-cols-3 gap-1.5 @[340px]/cash-card:gap-2">
                     <div className="min-w-0 rounded-lg bg-amber-50 p-2 text-center dark:bg-amber-950/30">
                         <p className="text-xs text-amber-700 dark:text-amber-400 mb-0.5">Apertura</p>
@@ -133,7 +133,7 @@ export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
                     </div>
                 </div>
 
-                {/* Balance highlight */}
+
                 <div className={`p-3 rounded-lg mb-3 ${
                     isClosed
                         ? "bg-stone-100 dark:bg-stone-900"
@@ -156,7 +156,7 @@ export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
                     </div>
                 </div>
 
-                {/* Payment method breakdown */}
+
                 {methods.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mb-3">
                         {methods.map(m => (
@@ -172,7 +172,7 @@ export function CashCard({ record, onView, onCloseCash }: CashCardProps) {
                     </div>
                 )}
 
-                {/* Footer */}
+
                 <div className="flex min-w-0 flex-col gap-2 border-t border-stone-200 pt-3 dark:border-stone-800">
                     {record.userName && (
                         <span className="min-w-0 truncate text-xs text-muted-foreground" title={record.userName}>

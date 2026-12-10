@@ -36,7 +36,7 @@ describe("useAdaptiveDashboard", () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false))
 
-    // URLSearchParams codifica la coma como %2C
+
     expect(apiFetchJson).toHaveBeenCalledWith(
       "/api/dashboard/adaptive?modules=sales%2Cinventory%2Cexpenses%2Cattendance%2Ccommissions%2Cinstallations%2Cquotations%2Ccash%2Cclients%2Csuppliers%2Cvehiculos",
     )
@@ -115,7 +115,7 @@ describe("useAdaptiveDashboard", () => {
       wrapper: createQueryWrapper(client),
     })
 
-    // Fetch inicial en curso (query pendiente)
+
     expect(result.current.isRefreshing).toBe(true)
 
     await waitFor(() => expect(result.current.isLoading).toBe(false))

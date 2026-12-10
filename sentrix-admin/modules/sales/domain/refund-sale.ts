@@ -110,12 +110,12 @@ export function assertRefundAmountWithinSaleTotal(amount: number, saleTotal: num
   }
 }
 
-/**
- * Monto m\u00e1ximo devolvable en efectivo para una venta. Con pagos divididos
- * (m\u00e1s de un m\u00e9todo), solo la parte pagada en efectivo sali\u00f3 de la caja, as\u00ed
- * que el refund no puede devolver m\u00e1s que esa porci\u00f3n. Con pago \u00fanico o
- * legacy, se mantiene el comportamiento hist\u00f3rico (devolver hasta el total).
- */
+
+
+
+
+
+
 export function getSaleCashRefundableAmount(sale: SaleRefundableContext): number {
   const payments = Array.isArray(sale.payments) && sale.payments.length > 1 ? sale.payments : null
   if (!payments) {

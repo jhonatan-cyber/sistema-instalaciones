@@ -57,7 +57,7 @@ describe("NewArrivalsSection", () => {
       />,
     )
     expect(screen.getByText("Novedades")).toBeInTheDocument()
-    // Component renders both desktop and mobile views, so each product appears twice
+
     expect(screen.getAllByText("Product 1").length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText("Product 2").length).toBeGreaterThanOrEqual(1)
   })
@@ -72,7 +72,7 @@ describe("NewArrivalsSection", () => {
       />,
     )
     const items = screen.getAllByText(/Product/)
-    // "new" should appear before "old" in the DOM (desktop view first)
+
     const newTexts = items.map((el) => el.textContent)
     const newIdx = newTexts.findIndex((t) => t === "Product new")
     const oldIdx = newTexts.findIndex((t) => t === "Product old")
@@ -84,7 +84,7 @@ describe("NewArrivalsSection", () => {
       makeProduct(String(i), `2025-01-${String(i + 1).padStart(2, "0")}`),
     )
     render(<NewArrivalsSection products={products} />)
-    // 6 products × 2 views (desktop + mobile) = 12 total
+
     const productNames = screen.getAllByText(/Product/)
     expect(productNames).toHaveLength(12)
   })

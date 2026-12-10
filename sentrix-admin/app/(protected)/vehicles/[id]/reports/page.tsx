@@ -15,11 +15,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-    Calendar, 
-    User, 
-    Package, 
-    TrendingDown, 
+import {
+    Calendar,
+    User,
+    Package,
+    TrendingDown,
     TrendingUp,
     ArrowRight,
     ArrowLeft
@@ -69,7 +69,7 @@ export default function VehicleReportsPage() {
     const params = useParams();
     const router = useRouter();
     const vehicleId = params.id as string;
-    
+
     const [vehicle, setVehicle] = useState<Vehicle | null>(null);
     const [withdrawals, setWithdrawals] = useState<ProductWithdrawal[]>([]);
     const [supplies, setSupplies] = useState<ProductSupply[]>([]);
@@ -113,15 +113,15 @@ export default function VehicleReportsPage() {
         }
     }
 
-   
+
 
     async function fetchReports() {
         try {
             setIsLoading(true);
-            
-            // Obtener reportes reales del vehículo
+
+
             const reportsData = await apiFetchJson<{ withdrawals?: ProductWithdrawal[]; supplies?: ProductSupply[] }>(`/api/vehicles/${vehicleId}/reports`);
-            
+
             setWithdrawals(reportsData.withdrawals || []);
             setSupplies(reportsData.supplies || []);
         } catch (error) {
@@ -158,14 +158,14 @@ export default function VehicleReportsPage() {
             <FadeIn direction="left">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div className="flex items-center gap-3">
-                        
+
                         <PageHeader
                             title="Reportes de Inventario"
                             description={vehicle ? `${vehicle.marca} ${vehicle.modelo} - ${vehicle.placa}` : 'Cargando...'}
                         />
                     </div>
-                    <Button 
-                        variant="outline" 
+                    <Button
+                        variant="outline"
                         onClick={() => router.push(`/products-vehicles?vehicleId=${vehicleId}`)}
                         className="rounded-full w-full sm:w-auto"
                     >

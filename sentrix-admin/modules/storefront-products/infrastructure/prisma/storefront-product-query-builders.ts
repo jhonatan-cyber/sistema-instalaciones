@@ -1,15 +1,15 @@
-/**
- * Storefront Product Query Builders
- * Prisma-specific WHERE clause builders
- * Lives in infrastructure because it returns Prisma-specific types
- */
+
+
+
+
+
 
 import { Prisma } from "@prisma/client"
 import type { StorefrontCatalogProductWhereParams } from "../../domain/storefront-product"
 
-/* ============================================================================
- * Source Types (Prisma payloads) - lives here because they're Prisma-specific
- * ============================================================================ */
+
+
+
 
 export type StorefrontCatalogProductSource = Prisma.ProductCatalogGetPayload<{
   include: {
@@ -27,13 +27,13 @@ export type StorefrontCatalogProductSource = Prisma.ProductCatalogGetPayload<{
   }
 }>
 
-/* ============================================================================
- * WHERE Clause Builders
- * ============================================================================ */
 
-/**
- * Builds the base WHERE clause for storefront catalog products
- */
+
+
+
+
+
+
 export function buildStorefrontCatalogProductWhere(
   params: StorefrontCatalogProductWhereParams = {},
 ): Prisma.ProductCatalogWhereInput {
@@ -105,9 +105,9 @@ export function buildStorefrontCatalogProductWhere(
   return where
 }
 
-/**
- * Builds the WHERE clause for on-sale products
- */
+
+
+
 export function buildOnSaleProductWhere(): Prisma.ProductCatalogWhereInput {
   const now = new Date()
 

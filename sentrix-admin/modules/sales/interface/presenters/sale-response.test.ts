@@ -64,8 +64,8 @@ describe("presentSale", () => {
 
     const result = presentSale(sale);
 
-    // Dialogos, PDFs y exports leen `item.product.name`, asi que el objeto
-    // producto tambien debe llevar el nombre congelado.
+
+
     expect(result.items[0].productName).toBe("Nombre Al Momento De La Venta");
     expect(result.items[0].product?.name).toBe("Nombre Al Momento De La Venta");
   });

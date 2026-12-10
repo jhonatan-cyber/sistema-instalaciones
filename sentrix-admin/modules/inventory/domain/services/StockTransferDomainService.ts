@@ -1,7 +1,7 @@
-/**
- * StockTransferDomainService - Pure domain logic for stock transfer operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 import type { TransferItemInput } from "../stock-transfer"
 
@@ -17,10 +17,10 @@ export interface TransferValidationResult {
   items: TransferItemValidation[]
 }
 
-/**
- * Validates that all transfer items have sufficient stock
- * Returns detailed validation result with per-item information
- */
+
+
+
+
 export function validateTransferItemAvailability(
   items: TransferItemInput[],
   getAvailableStock: (catalogProductId: string, branchId: string) => number,
@@ -51,10 +51,10 @@ export function validateTransferItemAvailability(
   }
 }
 
-/**
- * Calculate stock deltas for a transfer
- * Returns negative deltas for source branch, positive for destination
- */
+
+
+
+
 export function calculateTransferDeltas(
   items: TransferItemInput[],
 ): Map<string, { catalogProductId: string; delta: number }> {
@@ -75,9 +75,9 @@ export function calculateTransferDeltas(
   return deltas
 }
 
-/**
- * Check if a transfer can be executed between two branches
- */
+
+
+
 export function canExecuteTransferBetween(
   fromBranchId: string,
   toBranchId: string,
@@ -85,9 +85,9 @@ export function canExecuteTransferBetween(
   return fromBranchId !== toBranchId
 }
 
-/**
- * Generate transfer description for audit/reporting
- */
+
+
+
 export function generateTransferDescription(
   itemCount: number,
   fromBranchName: string,
@@ -96,9 +96,9 @@ export function generateTransferDescription(
   return `Transferencia de ${itemCount} producto(s) desde ${fromBranchName} hacia ${toBranchName}`
 }
 
-/**
- * Calculate total transfer value based on product prices
- */
+
+
+
 export function calculateTransferValue(
   items: Array<{ catalogProductId: string; quantity: number; unitPrice: number }>,
 ): number {

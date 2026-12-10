@@ -118,7 +118,7 @@ export async function runDailyReconciliationWithPrisma(
         refundsTotal,
     )
 
-    // Fuente única: calcular desde el ledger CashMovement
+
     const ledger = summarizeCashMovements(
       Number(record.openingBalance),
       record.movements.map((m) => ({

@@ -9,7 +9,7 @@ import {
 import type { SaleFormData } from "@/components/sales/use-sale-form-logic"
 import type { SaleDraft } from "./use-sale-draft"
 
-// ─── Mock localStorage ──────────────────────────────────────────────────────
+
 
 const localStorageMock = (() => {
   let store: Record<string, string> = {}
@@ -33,7 +33,7 @@ const localStorageMock = (() => {
 
 Object.defineProperty(globalThis, "localStorage", { value: localStorageMock })
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+
 
 const baseFormData: SaleFormData = {
   clientId: "",
@@ -65,14 +65,14 @@ function makeFormDataWithProduct(overrides?: Partial<SaleFormData>): SaleFormDat
 function makeDraft(overrides?: Partial<SaleDraft>): SaleDraft {
   return {
     data: makeFormDataWithProduct(),
-    savedAt: Date.now() - 1000 * 60, // 1 minute ago
+    savedAt: Date.now() - 1000 * 60,
     userId: "user-1",
     label: "Juan Pérez",
     ...overrides,
   }
 }
 
-// ─── Pure helper tests ───────────────────────────────────────────────────────
+
 
 describe("getDraftStorageKey", () => {
   it("returns a stable key for a given userId", () => {
@@ -124,7 +124,7 @@ describe("isDraftWorthSaving", () => {
           items: [{ productId: "", productName: "", quantity: 1, price: 0, subtotal: 0, serialNumbers: "" }],
         }),
       ),
-    ).toBe(false) // no product → false even with client
+    ).toBe(false)
   })
 
   it("returns true when form has a product and manual client", () => {
@@ -139,7 +139,7 @@ describe("isDraftWorthSaving", () => {
   })
 })
 
-// ─── Hook tests ──────────────────────────────────────────────────────────────
+
 
 describe("useSaleDraft", () => {
   beforeEach(() => {
@@ -236,10 +236,10 @@ describe("useSaleDraft", () => {
       result.current.saveDraft(data)
     })
 
-    // Not saved yet (debounced)
+
     expect(localStorageMock.setItem).not.toHaveBeenCalled()
 
-    // Advance past debounce
+
     act(() => {
       vi.advanceTimersByTime(2000)
     })
@@ -308,7 +308,7 @@ describe("useSaleDraft", () => {
       result.current.restoreDraft()
     })
 
-    // Read result.current AFTER act so the new render is reflected
+
     expect((result.current as unknown as { _restoreSignal: number })._restoreSignal).toBe(1)
   })
 })

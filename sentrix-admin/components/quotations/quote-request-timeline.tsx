@@ -4,15 +4,15 @@ import { useState } from "react"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import {
-  
+
   User,
   FileText,
   MessageSquare,
-  
-  
+
+
   Package,
   Phone,
-  
+
   Building2,
   Calendar,
 } from "lucide-react"
@@ -103,7 +103,7 @@ export function QuoteRequestTimeline({ request, className }: QuoteRequestTimelin
     ...(request.quotationId ? [{
       id: 'quotation',
       type: 'quotation_generated' as const,
-      timestamp: new Date(request.updatedAt), // Asumimos que se generó al actualizar
+      timestamp: new Date(request.updatedAt),
       title: 'Cotización Generada',
       description: 'Se ha generado una cotización formal para esta solicitud',
       icon: <FileText className="h-4 w-4" />,
@@ -164,7 +164,7 @@ export function QuoteRequestTimeline({ request, className }: QuoteRequestTimelin
           </Badge>
         </div>
 
-        {/* Información de contacto rápida */}
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 p-4 bg-muted/30 rounded-lg">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-muted-foreground" />
@@ -187,10 +187,10 @@ export function QuoteRequestTimeline({ request, className }: QuoteRequestTimelin
           )}
         </div>
 
-        {/* Línea de tiempo */}
+
         <div className="relative">
           <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-border" />
-          
+
           <div className="space-y-6">
             {displayEvents.map((event) => (
               <div key={event.id} className="relative flex items-start gap-4">
@@ -200,7 +200,7 @@ export function QuoteRequestTimeline({ request, className }: QuoteRequestTimelin
                 )}>
                   {event.icon}
                 </div>
-                
+
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <p className="font-medium">{event.title}</p>
@@ -215,7 +215,7 @@ export function QuoteRequestTimeline({ request, className }: QuoteRequestTimelin
                       </TooltipContent>
                     </Tooltip>
                   </div>
-                  
+
                   <p className="text-sm text-muted-foreground mb-2">
                     {event.description}
                   </p>
@@ -259,7 +259,7 @@ export function QuoteRequestTimeline({ request, className }: QuoteRequestTimelin
           </div>
         </div>
 
-        {/* Botón para mostrar más eventos */}
+
         {timelineEvents.length > 3 && (
           <div className="mt-6 text-center">
             <Button
@@ -271,7 +271,7 @@ export function QuoteRequestTimeline({ request, className }: QuoteRequestTimelin
           </div>
         )}
 
-        {/* Notas de estado */}
+
         {request.statusNotes && (
           <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
             <div className="flex items-start gap-2">

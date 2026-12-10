@@ -78,8 +78,8 @@ vi.mock("@/hooks/use-dashboard-data", () => ({
   }),
 }))
 
-// Stubs de los componentes hijos: el test se enfoca en la lógica de la vista
-// (botón de refrescar), no en el render de los widgets.
+
+
 vi.mock("@/components/dashboard/dashboard-stats", () => ({
   DashboardStats: () => <div data-testid="dashboard-stats" />,
 }))
@@ -142,12 +142,12 @@ describe("DashboardView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Actualizar" }))
 
-    // Refetch en curso…
+
     mocks.statsIsFetching = true
     rerender(
       <DashboardView initialStats={null} initialCharts={null} initialBranches={[]} />,
     )
-    // …y mientras tanto los datos cambian en el servidor
+
     mocks.stats.todaySalesTotal = 1300
     mocks.statsIsFetching = false
     rerender(
@@ -187,7 +187,7 @@ describe("DashboardView", () => {
   it("no dispara toast cuando el refetch viene del polling (sin click previo)", () => {
     const { rerender } = renderView()
 
-    // Ciclo de polling de 60s sin haber tocado el botón
+
     mocks.statsIsFetching = true
     rerender(
       <DashboardView initialStats={null} initialCharts={null} initialBranches={[]} />,
@@ -211,14 +211,14 @@ describe("DashboardView", () => {
       const first = screen.getByText(/Última actualización:/).textContent
       expect(first).toMatch(/Última actualización: \d{1,2}:\d{2}/)
 
-      // Refetch en curso: se mantiene el último valor conocido
+
       mocks.statsIsFetching = true
       rerender(
         <DashboardView initialStats={null} initialCharts={null} initialBranches={[]} />,
       )
       expect(screen.getByText(/Última actualización:/).textContent).toBe(first)
 
-      // Termina el refetch 5 min después → la hora se actualiza
+
       vi.setSystemTime(new Date(2026, 7, 11, 13, 50))
       mocks.statsIsFetching = false
       rerender(

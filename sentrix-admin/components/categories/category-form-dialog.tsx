@@ -37,14 +37,14 @@ export function CategoryFormDialog({
 }: CategoryFormDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Determinar si es nueva subcategoría
+
   const isNewSubcategory = Boolean(category?.parentId && !category.id);
-  const parentCategory = isNewSubcategory 
-    ? categories.find(c => c.id === category?.parentId) 
+  const parentCategory = isNewSubcategory
+    ? categories.find(c => c.id === category?.parentId)
     : null;
 
-  // Filter categories that can be parents (exclude current category and its descendants)
-  
+
+
 
   const form = useForm<CategoryInput>({
     resolver: zodResolver(CategorySchema),
@@ -57,17 +57,17 @@ export function CategoryFormDialog({
 
   useEffect(() => {
     if (category) {
-      // Determinar si es edición de subcategoría existente (tiene id Y parentId)
+
       const isEditingExistingSubcategory = Boolean(category.id && category.parentId);
-      
+
       form.reset({
         name: category.name || "",
         description: category.description || "",
-        // Para subcategorías nuevas: forzar el parentId
-        // Para edición de subcategoría existente: mantener el parentId
-        // Para categorías nuevas o edición de categoría raíz: undefined
-        parentId: isNewSubcategory || isEditingExistingSubcategory 
-          ? category.parentId 
+
+
+
+        parentId: isNewSubcategory || isEditingExistingSubcategory
+          ? category.parentId
           : undefined,
       });
     } else {
@@ -83,30 +83,30 @@ export function CategoryFormDialog({
     try {
       setIsSubmitting(true);
 
-      // Determinar tipo de operación
+
       const isRealEdit = Boolean(category?.id);
       const isEditingSubcategory = isRealEdit && Boolean(category?.parentId);
-      
-      // Preparar datos según el tipo
+
+
       let submitData: Record<string, unknown>;
-      
+
       if (isEditingSubcategory) {
-        // Editando subcategoría existente: mantener parentId
+
         submitData = {
           name: data.name,
           description: data.description || null,
-          parentId: category?.parentId, // Mantener valor actual (no enviar null!)
+          parentId: category?.parentId,
         };
       } else if (isRealEdit) {
-        // Editando categoría raíz
+
         const currentParentId = category?.parentId ?? null;
         submitData = {
           name: data.name,
           description: data.description || null,
-          parentId: currentParentId, // Mantener el mismo (no enviar null!)
+          parentId: currentParentId,
         };
       } else {
-        // Creando nueva (categoría o subcategoría)
+
         submitData = {
           name: data.name,
           description: data.description || null,
@@ -114,8 +114,8 @@ export function CategoryFormDialog({
         };
       }
 
-      const url = isRealEdit 
-        ? `/api/categories/${category?.id}` 
+      const url = isRealEdit
+        ? `/api/categories/${category?.id}`
         : "/api/categories";
       const method = isRealEdit ? "PUT" : "POST";
 

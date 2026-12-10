@@ -1,16 +1,16 @@
-/**
- * Storefront Product Infrastructure Mappers
- * Maps Prisma entities to DTOs
- */
+
+
+
+
 
 import type { StorefrontProductDto } from "../../domain/storefront-product"
 import type {
   StorefrontCatalogProductSource,
 } from "../prisma/storefront-product-query-builders"
 
-/* ============================================================================
- * Stock Helpers
- * ============================================================================ */
+
+
+
 
 function getStorefrontCatalogStock(product: StorefrontCatalogProductSource): number {
   return product.inventories
@@ -39,9 +39,9 @@ function mapBranchStocks(product: StorefrontCatalogProductSource): Array<{
     }))
 }
 
-/* ============================================================================
- * Image Resolution
- * ============================================================================ */
+
+
+
 
 export function resolveStorefrontImageUrl(
   imagePath: string | null | undefined,
@@ -64,7 +64,7 @@ export function resolveStorefrontImageUrl(
       return absoluteUrl.toString()
     }
   } catch {
-    // Relative paths still need to be resolved against the storefront base URL.
+
   }
 
   const normalizedPath = normalizedInput.startsWith("/")
@@ -82,9 +82,9 @@ export function resolveStorefrontImageUrl(
   return new URL(storefrontSafePath, baseUrl).toString()
 }
 
-/* ============================================================================
- * Catalog Product Mapper
- * ============================================================================ */
+
+
+
 
 export function mapStorefrontCatalogProduct(
   product: StorefrontCatalogProductSource,
@@ -137,9 +137,9 @@ export function mapStorefrontCatalogProduct(
   }
 }
 
-/* ============================================================================
- * Bulk Mappers
- * ============================================================================ */
+
+
+
 
 export function mapStorefrontCatalogProducts(
   products: StorefrontCatalogProductSource[],
@@ -175,6 +175,6 @@ export function deduplicateOnSaleProducts(
   }>,
   baseUrl: string,
 ): StorefrontProductDto[] {
-  // For on-sale products, just map directly (they come from catalog already deduplicated by ID)
+
   return mapStorefrontCatalogProducts(products as unknown as StorefrontCatalogProductSource[], baseUrl)
 }

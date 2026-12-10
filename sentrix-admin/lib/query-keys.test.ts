@@ -12,15 +12,15 @@ describe("invalidateDashboardQueries", () => {
   })
 
   it("invalida stats, charts, financial y la vista adaptativa (cualquier combinación de módulos)", async () => {
-    // Siembra las claves como si ya estuvieran cacheadas
+
     queryClient.setQueryData(dashboardQueryKeys.stats, { ok: true })
     queryClient.setQueryData(dashboardQueryKeys.charts("7days"), { ok: true })
     queryClient.setQueryData(
       dashboardQueryKeys.financial("expensesStart=2026-08-01&salesBranch=all"),
       { ok: true },
     )
-    // La vista adaptativa arma la clave con los módulos en la URL; el prefijo
-    // debe invalidar todas las variantes.
+
+
     queryClient.setQueryData(["adaptive-dashboard", "sales%2Ccash"], {
       ok: true,
     })

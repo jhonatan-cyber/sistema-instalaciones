@@ -71,7 +71,7 @@ function ProductsVehiclesContent() {
             setIsLoading(true);
             const data = await apiFetchJson<VehicleProduct[]>(`/api/products-vehicles?vehicleId=${vehicleId}&t=${Date.now()}`);
 
-            // Deduplicar por ID para evitar problemas con keys duplicadas
+
             const uniqueData = data.reduce((acc: VehicleProduct[], current) => {
                 const exists = acc.find(item => item.id === current.id);
                 if (!exists) {
@@ -94,7 +94,7 @@ function ProductsVehiclesContent() {
     };
 
     const handleBack = () => {
-        // Navigate to the vehicles module
+
         router.push("/vehicles");
     };
 
@@ -129,7 +129,7 @@ function ProductsVehiclesContent() {
     const handleSuccess = (savedProducts: VehicleProduct[]) => {
         setIsRefreshing(true);
 
-        // Marcar productos como recién actualizados
+
         const updatedIds = new Set(savedProducts.map(p => p.id));
         setRecentlyUpdated(updatedIds);
 
@@ -137,26 +137,26 @@ function ProductsVehiclesContent() {
             let updated = [...prev];
 
             savedProducts.forEach(product => {
-                // Filtrar cualquier duplicado existente primero
+
                 updated = updated.filter(a => a.id !== product.id);
-                // Agregar el nuevo/actualizado
+
                 updated.push(product);
             });
 
-            // Ordenar por nombre de producto para mantener consistencia
+
             return updated.sort((a, b) =>
                 (a.product?.name || '').localeCompare(b.product?.name || '')
             );
         });
 
-        // Cerrar el diálogo y limpiar el estado
+
         setDialogOpen(false);
         setSelectedAssignment(null);
 
-        // Simular un pequeño delay para mostrar el estado de actualización
+
         setTimeout(() => {
             setIsRefreshing(false);
-            // Limpiar el resaltado después de 3 segundos
+
             setTimeout(() => {
                 setRecentlyUpdated(new Set());
             }, 3000);

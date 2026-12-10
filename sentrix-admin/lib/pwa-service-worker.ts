@@ -1,4 +1,4 @@
-// Utilidades para interactuar con el Service Worker PWA
+
 import React from "react";
 
 type SWResponse = {
@@ -71,26 +71,26 @@ export class PWAServiceWorker {
           registrations.map((registration) => registration.unregister()),
         );
       } catch {
-        // Ignorar errores al limpiar SW en desarrollo
+
       }
       return false;
     }
 
     try {
-      // Intentar registrar el Service Worker personalizado
+
       const swPath = '/sw.js';
 
       this.registration = await navigator.serviceWorker.register(swPath, {
         scope: "/",
       });
 
-      // Escuchar mensajes del service worker
+
       navigator.serviceWorker.addEventListener(
         "message",
         this.handleMessage.bind(this),
       );
 
-      // Verificar actualizaciones
+
       this.registration.addEventListener("updatefound", () => {
         this.handleUpdate();
       });
@@ -123,7 +123,7 @@ export class PWAServiceWorker {
 
   private handleUpdate() {
     if (this.registration?.waiting) {
-      // Hay una nueva versión esperando
+
       const updateAvailable = new CustomEvent("pwa-update-available", {
         detail: { registration: this.registration },
       });
@@ -137,9 +137,9 @@ export class PWAServiceWorker {
   }
 
   async sendMessage(type: string, data?: Record<string, unknown>): Promise<SWResponse> {
-    // Si el SW no está activo, esperar un poco y reintentar
+
     if (!this.registration?.active) {
-      // Esperar hasta 5 segundos a que se active
+
       for (let i = 0; i < 5; i++) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         if (this.registration?.active) {
@@ -147,9 +147,9 @@ export class PWAServiceWorker {
         }
       }
 
-      // Si aún no está activo, devolver un valor por defecto en lugar de rechazar
+
       if (!this.registration?.active) {
-        // Devolver una respuesta exitosa vacía en lugar de rechazar
+
         return Promise.resolve({
           success: true,
           offline: true,
@@ -183,7 +183,7 @@ export class PWAServiceWorker {
         const messageChannel = new MessageChannel();
         const port1 = messageChannel.port1;
 
-        // Configurar handlers ANTES de postMessage
+
         port1.onmessage = (event: MessageEvent) => {
           try {
             if (!event?.data) {
@@ -193,7 +193,7 @@ export class PWAServiceWorker {
 
             const data = (event.data ?? {}) as SWResponse;
 
-            // Manejar errores explícitos primero
+
             if ("error" in data && data.error) {
               handleError(
                 typeof data.error === "string"
@@ -220,7 +220,7 @@ export class PWAServiceWorker {
               })();
               handleError(errorMessage);
             } else {
-              // Si no hay propiedad success, asumir respuesta exitosa
+
               handleSuccess(data);
             }
           } catch (error) {
@@ -232,14 +232,14 @@ export class PWAServiceWorker {
           }
         };
 
-        // Iniciar timeout DESPUÉS de configurar handlers
+
         timeoutId = setTimeout(() => {
           if (!isResolved) {
             handleError("Timeout esperando respuesta del Service Worker (5s)");
           }
         }, 5000);
 
-        // Enviar mensaje
+
         this.registration!.active!.postMessage({ type, ...data }, [
           messageChannel.port2,
         ]);
@@ -254,7 +254,7 @@ export class PWAServiceWorker {
   }
 
   async getVersion(): Promise<string> {
-    // Solo intentar si el SW está registrado
+
     if (!this.registration) {
       return "unknown";
     }
@@ -263,7 +263,7 @@ export class PWAServiceWorker {
       const response = await this.sendMessage("GET_VERSION");
       return typeof response.version === "string" ? response.version : "unknown";
     } catch  {
-      // No mostrar como error, solo warning
+
       return "unknown";
     }
   }
@@ -279,17 +279,17 @@ export class PWAServiceWorker {
 
   async getOfflineData(): Promise<unknown[]> {
     try {
-      // Verificar que el SW esté activo antes de intentar comunicarse
+
       if (!this.registration?.active) {
-        // Silenciar este warning en producción - es normal que no esté activo inmediatamente
+
         return [];
       }
 
-      // Intentar obtener datos con timeout corto y manejo graceful
+
       const response = await this.sendMessage("GET_OFFLINE_DATA");
       return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
-      // Silenciar errores de timeout y comunicación en producción - es comportamiento normal
+
       if (
         error instanceof Error &&
         (error.message.includes("timeout") ||
@@ -297,11 +297,11 @@ export class PWAServiceWorker {
           error.message.includes("SW no disponible") ||
           error.message.includes("Timeout esperando respuesta"))
       ) {
-        // Silenciar estos errores en producción - son normales en PWA
+
         return [];
       }
 
-      // Solo loguear errores críticos que no sean de timeout
+
 
       return [];
     }
@@ -349,7 +349,7 @@ export class PWAServiceWorker {
     }
   }
 
-  // Registrar para background sync
+
   async registerBackgroundSync(tag: string): Promise<boolean> {
     if (!hasBackgroundSync(this.registration) || !this.registration.sync) {
       return false;
@@ -364,7 +364,7 @@ export class PWAServiceWorker {
     }
   }
 
-  // Registrar para periodic sync (experimental)
+
   async registerPeriodicSync(
     tag: string,
     minInterval: number = 24 * 60 * 60 * 1000,
@@ -382,7 +382,7 @@ export class PWAServiceWorker {
     }
   }
 
-  // Obtener estado del service worker
+
   getState(): string {
     if (!this.registration) return "not_registered";
     if (this.registration.installing) return "installing";
@@ -391,7 +391,7 @@ export class PWAServiceWorker {
     return "unknown";
   }
 
-  // Verificar si hay actualizaciones disponibles
+
   async checkForUpdates(): Promise<boolean> {
     if (!this.registration) return false;
 
@@ -404,10 +404,10 @@ export class PWAServiceWorker {
   }
 }
 
-// Instancia singleton
+
 export const pwaServiceWorker = PWAServiceWorker.getInstance();
 
-// Hook para React
+
 export function usePWAServiceWorker() {
   const [isReady, setIsReady] = React.useState(false);
   const [version, setVersion] = React.useState<string>("unknown");
@@ -428,7 +428,7 @@ export function usePWAServiceWorker() {
 
     initSW();
 
-    // Escuchar eventos PWA
+
     const handleConnectivityChange = (event: Event) => {
       const detail = (event as CustomEvent<ConnectivityChangeDetail>).detail;
       if (detail && typeof detail.isOnline === "boolean") {
@@ -446,7 +446,7 @@ export function usePWAServiceWorker() {
     );
     window.addEventListener("pwa-update-available", handleUpdateAvailable);
 
-    // Escuchar cambios de conectividad del navegador
+
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 

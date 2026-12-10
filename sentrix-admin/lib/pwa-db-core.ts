@@ -66,9 +66,9 @@ export class PWADBCore {
     await table.clear();
   }
 
-  /**
-   * Solicita almacenamiento persistente al navegador
-   */
+
+
+
   async requestPersistentStorage(): Promise<{
     persisted: boolean;
     quota: StorageEstimate;
@@ -99,19 +99,19 @@ export class PWADBCore {
     }
   }
 
-  // ========== SYNC QUEUE ==========
 
-  /**
-   * Agrega un item a la cola de sincronización
-   */
+
+
+
+
   async addToSync(item: SyncItem): Promise<string> {
     if (!item?.id) throw new Error(`${dbLogPrefix} SyncItem debe tener id`);
     return db.syncQueue.put(item);
   }
 
-  /**
-   * Obtiene todos los items pendientes de sincronización
-   */
+
+
+
   async getAllSyncItems(): Promise<SyncItem[]> {
     try {
       return await db.syncQueue.toArray();
@@ -121,34 +121,34 @@ export class PWADBCore {
     }
   }
 
-  /**
-   * Elimina un item de la cola de sincronización
-   */
+
+
+
   async deleteSyncItem(id: string): Promise<void> {
     if (!id) throw new Error(`${dbLogPrefix} id es requerido`);
     return db.syncQueue.delete(id);
   }
 
-  /**
-   * Limpia toda la cola de sincronización
-   */
+
+
+
   async clearSyncQueue(): Promise<void> {
     await db.syncQueue.clear();
   }
 
-  // ========== ANALYTICS VISITS ==========
 
-  /**
-   * Registra una visita a una página
-   */
+
+
+
+
   async addVisit(visit: PageVisit): Promise<string> {
     if (!visit?.id) throw new Error(`${dbLogPrefix} PageVisit debe tener id`);
     return db.analyticsVisits.put(visit);
   }
 
-  /**
-   * Obtiene las visitas más recientes
-   */
+
+
+
   async getVisits(limit: number = 1000): Promise<PageVisit[]> {
     try {
       return await db.analyticsVisits
@@ -162,9 +162,9 @@ export class PWADBCore {
     }
   }
 
-  /**
-   * Elimina visitas anteriores a un timestamp
-   */
+
+
+
   async deleteOldVisits(timestampThreshold: number): Promise<number> {
     if (timestampThreshold <= 0) {
       throw new Error(`${dbLogPrefix} timestampThreshold debe ser positivo`);
@@ -175,28 +175,28 @@ export class PWADBCore {
       .delete();
   }
 
-  // ========== ANALYTICS PATTERNS ==========
 
-  /**
-   * Actualiza un patrón de uso
-   */
+
+
+
+
   async updatePattern(pattern: UsagePattern): Promise<string> {
     if (!pattern?.path)
       throw new Error(`${dbLogPrefix} UsagePattern debe tener path`);
     return db.analyticsPatterns.put(pattern);
   }
 
-  /**
-   * Obtiene el patrón de una ruta específica
-   */
+
+
+
   async getPattern(path: string): Promise<UsagePattern | undefined> {
     if (!path) throw new Error(`${dbLogPrefix} path es requerido`);
     return db.analyticsPatterns.get(path);
   }
 
-  /**
-   * Obtiene todos los patrones registrados
-   */
+
+
+
   async getAllPatterns(): Promise<UsagePattern[]> {
     try {
       return await db.analyticsPatterns.toArray();
@@ -206,9 +206,9 @@ export class PWADBCore {
     }
   }
 
-  /**
-   * Elimina patrones anteriores a un timestamp
-   */
+
+
+
   async deleteOldPatterns(timestampThreshold: number): Promise<number> {
     if (timestampThreshold <= 0) {
       throw new Error(`${dbLogPrefix} timestampThreshold debe ser positivo`);

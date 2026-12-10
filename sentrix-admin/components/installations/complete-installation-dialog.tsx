@@ -13,7 +13,7 @@ import {
   Minus,
   Plus,
   CheckCircle,
-  
+
   Truck,
   Camera,
   Upload,
@@ -76,13 +76,13 @@ export function CompleteInstallationDialog({
   const notesRef = useRef<HTMLTextAreaElement>(null);
   const [notesEnabled, setNotesEnabled] = useState(false);
 
-  // Detectar si es dispositivo móvil
+
   const isMobile = () => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth <= 768 || /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
   };
 
-  // Cargar productos del vehículo cuando se abre el modal
+
   useEffect(() => {
     if (
       open &&
@@ -93,20 +93,20 @@ export function CompleteInstallationDialog({
     }
   }, [open, installation?.installationId, installation?.id]);
 
-  // Resetear cantidades cuando se abre el modal
+
   useEffect(() => {
     if (open) {
       setProductQuantities({});
       setNotes("");
       setWarrantyPhoto(null);
       setPhotoPreview(null);
-      setNotesEnabled(!isMobile()); // En desktop habilitar inmediatamente, en móvil no
-      
-      // Evitar focus automático en móvil
+      setNotesEnabled(!isMobile());
+
+
       if (isMobile()) {
-        // En móvil, prevenir cualquier focus automático
+
         setTimeout(() => {
-          // Quitar focus de cualquier elemento activo
+
           if (document.activeElement && document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
           }
@@ -115,7 +115,7 @@ export function CompleteInstallationDialog({
     }
   }, [open]);
 
-  // Habilitar edición de notas en móvil
+
   const enableNotesEditing = () => {
     setNotesEnabled(true);
     setTimeout(() => {
@@ -125,7 +125,7 @@ export function CompleteInstallationDialog({
     }, 100);
   };
 
-  // Prevenir focus automático en el textarea en móvil
+
   const handleTextareaFocus = (e: React.FocusEvent<HTMLTextAreaElement>) => {
     if (isMobile() && !notesEnabled) {
       e.target.blur();
@@ -163,13 +163,13 @@ export function CompleteInstallationDialog({
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Validate file type
+
       if (!file.type.startsWith("image/")) {
         toast.error("Por favor selecciona un archivo de imagen válido");
         return;
       }
 
-      // Validate file size (max 5MB)
+
       if (file.size > 5 * 1024 * 1024) {
         toast.error("La imagen debe ser menor a 5MB");
         return;
@@ -177,7 +177,7 @@ export function CompleteInstallationDialog({
 
       setWarrantyPhoto(file);
 
-      // Create preview
+
       const reader = new FileReader();
       reader.onload = (e) => {
         setPhotoPreview(e.target?.result as string);
@@ -201,7 +201,7 @@ export function CompleteInstallationDialog({
   };
 
   const handleComplete = () => {
-    // Filtrar solo productos con cantidad > 0
+
     const selectedProducts = vehicleProducts
       .filter(
         (vehicleProduct) =>
@@ -215,7 +215,7 @@ export function CompleteInstallationDialog({
         selectedQuantity: productQuantities[vehicleProduct.productId] || 0,
       }));
 
-    // Validaciones específicas por tipo de servicio
+
     const isTechnicalService = installation?.serviceType === "technical_visit";
 
     if (!isTechnicalService && selectedProducts.length === 0) {
@@ -261,7 +261,7 @@ export function CompleteInstallationDialog({
     isLoading ||
     (installation?.serviceType !== "technical_visit" &&
       getTotalProducts() === 0) ||
-    (installation?.serviceType === "technical_visit" && 
+    (installation?.serviceType === "technical_visit" &&
       (!notes.trim() || (isMobile() && !notesEnabled && !notes.trim())));
 
   return (
@@ -312,7 +312,7 @@ export function CompleteInstallationDialog({
       ]}
     >
       <div className="space-y-6">
-        {/* Badge del vehículo */}
+
         <div className="flex justify-center">
           <Badge
             variant="outline"
@@ -324,7 +324,7 @@ export function CompleteInstallationDialog({
           </Badge>
         </div>
 
-        {/* Información de la instalación */}
+
         <section className="bg-muted/30 p-4 rounded-lg border">
           <h3 className="font-semibold text-sm mb-2">
             Información de la Instalación
@@ -345,7 +345,7 @@ export function CompleteInstallationDialog({
           </div>
         </section>
 
-        {/* Lista de productos del vehículo */}
+
         <section>
           <h3 className="flex items-center gap-2 font-semibold text-primary mb-4 border-b pb-2">
             <Package className="h-4 w-4" />
@@ -459,7 +459,7 @@ export function CompleteInstallationDialog({
           )}
         </section>
 
-        {/* Resumen de productos seleccionados */}
+
         {getTotalProducts() > 0 && (
           <section className="bg-primary/5 border border-primary/20 rounded-lg p-4">
             <h3 className="font-semibold text-sm mb-3">
@@ -500,7 +500,7 @@ export function CompleteInstallationDialog({
           </section>
         )}
 
-        {/* Notas adicionales */}
+
         <section>
           <div className="flex items-center justify-between mb-2">
             <Label htmlFor="notes" className="text-sm font-medium">
@@ -520,7 +520,7 @@ export function CompleteInstallationDialog({
               </Button>
             )}
           </div>
-          
+
           {(!isMobile() || notesEnabled) ? (
             <>
               <Textarea
@@ -537,7 +537,7 @@ export function CompleteInstallationDialog({
                 className={`mt-2 ${installation?.serviceType === "technical_visit" && !notes.trim() ? "border-red-300 focus:border-red-500" : ""}`}
                 rows={3}
                 required={installation?.serviceType === "technical_visit"}
-                autoFocus={false} // Evitar focus automático
+                autoFocus={false}
               />
               {installation?.serviceType === "technical_visit" && !notes.trim() && (
                 <p className="text-red-500 text-xs mt-1">
@@ -556,7 +556,7 @@ export function CompleteInstallationDialog({
           )}
         </section>
 
-        {/* Foto de garantía de instalación */}
+
         <section>
           <Label className="text-sm font-medium">
             {installation?.serviceType === "technical_visit"
@@ -569,12 +569,12 @@ export function CompleteInstallationDialog({
               : `Sube una foto como evidencia de la instalación completada para ${installation.clientName}`}
           </p>
 
-          {/* Hidden file input */}
+
           <input
             ref={fileInputRef}
             type="file"
             accept="image/*"
-            capture="environment" // Use rear camera on mobile
+            capture="environment"
             onChange={handlePhotoChange}
             className="hidden"
           />

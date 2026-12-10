@@ -33,7 +33,7 @@ export function SaleDetailDialog({
   onOpenChange,
   sale: selectedSale,
 }: SaleDetailDialogProps) {
-  const printRef = useRef<HTMLDivElement>(null);
+  const printRef = useRef<Element | Text | null | undefined>(null);
   const router = useRouter();
   const [, ] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
@@ -82,7 +82,7 @@ export function SaleDetailDialog({
   };
 
   const handlePrint = useReactToPrint({
-    // @ts-expect-error - react-to-print v3 uses contentRef but types might be mismatching
+
     contentRef: printRef,
   });
 
@@ -92,13 +92,13 @@ export function SaleDetailDialog({
     try {
       toast.loading("Generando PDF...");
 
-      // Dynamic import de librerías pesadas
+
       const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
         import("jspdf"),
         import("html2canvas"),
       ]);
 
-      // Crear un iframe temporal para aislar los estilos
+
       const iframe = document.createElement("iframe");
       iframe.style.position = "absolute";
       iframe.style.top = "-9999px";
@@ -108,13 +108,13 @@ export function SaleDetailDialog({
       iframe.style.border = "none";
       document.body.appendChild(iframe);
 
-      // Esperar a que el iframe esté listo
+
       const iframeDoc = iframe.contentWindow?.document;
       if (!iframeDoc) {
         throw new Error("No se pudo crear el iframe para generar el PDF");
       }
 
-      // Escribir contenido en el iframe
+
       const content = createPDFContent(sale);
       const styles = getPDFStyles();
 
@@ -124,14 +124,11 @@ export function SaleDetailDialog({
                 <html>
                 <head>
                     <style>
-                        /* Reset básico */
                         * { box-sizing: border-box; }
                         body { margin: 0; padding: 0; background: white; }
-                        
-                        /* Estilos del PDF */
+
                         ${styles}
-                        
-                        /* Contenedor principal */
+
                         .pdf-container {
                             padding: 20px;
                             background: white;
@@ -146,7 +143,7 @@ export function SaleDetailDialog({
             `);
       iframeDoc.close();
 
-      // Esperar a que se carguen las imágenes dentro del iframe
+
       const images = iframeDoc.querySelectorAll("img");
       await Promise.all(
         Array.from(images).map((img) => {
@@ -158,10 +155,10 @@ export function SaleDetailDialog({
         }),
       );
 
-      // Pequeño delay extra
+
       await new Promise((resolve) => setTimeout(resolve, 500));
 
-      // Generar canvas desde el body del iframe
+
       const canvas = await html2canvas(iframeDoc.body, {
         scale: 2,
         useCORS: true,
@@ -170,7 +167,7 @@ export function SaleDetailDialog({
         windowWidth: 794,
       });
 
-      // Generar PDF
+
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF({
         orientation: "portrait",
@@ -196,7 +193,7 @@ export function SaleDetailDialog({
 
       pdf.save(`Venta-${sale.id.slice(-8)}.pdf`);
 
-      // Limpieza
+
       document.body.removeChild(iframe);
       toast.dismiss();
       toast.success("PDF descargado correctamente");
@@ -208,7 +205,7 @@ export function SaleDetailDialog({
 
   if (!sale) return null;
 
-  // Verificar si algún producto tiene marca o modelo
+
   const hasBrand = sale.items?.some((item) => item.product?.brand);
   const hasModel = sale.items?.some((item) => item.product?.model);
 

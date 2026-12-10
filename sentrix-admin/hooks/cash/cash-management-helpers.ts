@@ -34,9 +34,9 @@ export function paginateCashRecords(
 }
 
 export function calculateCashStats(cashRecords: CashRecord[]): CashStats {
-  // Todos los campos de cashRecord (cashIncome, qrIncome, cardIncome,
-  // transferIncome, cashExpenses) ya vienen calculados desde el ledger
-  // CashMovement por el repositorio. La fuente de verdad es el ledger.
+
+
+
   const totalRecords = cashRecords.length
   const totalIncome = cashRecords.reduce((sum, record) => {
     return (

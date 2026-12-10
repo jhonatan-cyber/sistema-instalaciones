@@ -23,8 +23,8 @@ import {
   Briefcase,
   Building,
   Calendar,
-  
-  
+
+
   ClipboardList,
   CreditCard,
   DollarSign,
@@ -507,7 +507,7 @@ export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollap
               )}
             </div>
 
-            {/* Collapse/expand controlled from AppHeader */}
+
           </div>
 
           <div className="flex flex-1 min-h-0 flex-col overflow-hidden">

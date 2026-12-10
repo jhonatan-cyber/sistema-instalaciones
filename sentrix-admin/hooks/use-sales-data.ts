@@ -79,7 +79,7 @@ export function useSales(filters: SaleFilters) {
         `/api/sales${query ? `?${query}` : ""}`,
         { signal },
       )
-      // Soporta tanto respuesta array legacy como paginada { data, pagination } (Fase 9)
+
       if (Array.isArray(response)) return response
       if (response && typeof response === "object" && "data" in response && Array.isArray((response as { data: unknown }).data)) {
         return (response as { data: Sale[] }).data
@@ -151,7 +151,7 @@ export function useDeleteSale() {
     onSuccess: () => {
       toast.success("Venta eliminada correctamente")
       queryClient.invalidateQueries({ queryKey: salesKeys.lists() })
-      // Fase 13: invalidar también caja, inventario, dashboard
+
       queryClient.invalidateQueries({ queryKey: ["cash"] })
       queryClient.invalidateQueries({ queryKey: ["inventory"] })
       queryClient.invalidateQueries({ queryKey: ["dashboard"] })
@@ -192,7 +192,7 @@ export function useCancelSale() {
   })
 
   return {
-    // Mantener compatibilidad con llamada anterior: cancelSale(id, refundMethod)
+
     mutateAsync: async (id: string, refundMethod?: string | null) => {
       return mutation.mutateAsync({ id, refundMethod })
     },

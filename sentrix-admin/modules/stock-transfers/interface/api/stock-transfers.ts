@@ -4,10 +4,10 @@ import type { CreateCompletedTransferInput } from "../../domain/stock-transfer"
 import { CreateCompletedStockTransferUseCase } from "../../application/use-cases/create-completed-stock-transfer"
 import { PrismaStockTransferRepository, PrismaStockTransferQueryRepository, type InventoryTx } from "../../infrastructure/prisma/prisma-stock-transfer-repository"
 
-/**
- * Thin adapter for listing stock transfers via Next.js API route.
- * Delegates to use case from inventory module.
- */
+
+
+
+
 export async function listStockTransfersWithPrisma(
   tx: InventoryTx,
   filters: ListStockTransfersFilters,
@@ -18,10 +18,10 @@ export async function listStockTransfersWithPrisma(
   return useCase.execute(filters)
 }
 
-/**
- * Thin adapter for creating a completed stock transfer via Next.js API route.
- * Delegates to use case from inventory module.
- */
+
+
+
+
 export async function createCompletedStockTransferWithPrisma(
   tx: InventoryTx,
   input: CreateCompletedTransferInput,

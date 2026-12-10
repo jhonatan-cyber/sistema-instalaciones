@@ -33,14 +33,14 @@ export function InstallationKitCard({
   <div className="space-y-1 flex-1">
     {kit.kitId === "custom-kit-id-somme" ? (
       <div className="space-y-4 pt-1">
-        {/* Badge + Name row */}
+
         <div className="flex items-center gap-2 mb-1">
           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">
             ✨ Kit personalizado
           </span>
         </div>
 
-        {/* Nombre del kit */}
+
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-foreground/70 uppercase tracking-wide">
             Nombre del kit
@@ -62,7 +62,7 @@ export function InstallationKitCard({
           />
         </div>
 
-        {/* Garantía + Precio inline */}
+
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground/70 uppercase tracking-wide">
@@ -114,7 +114,7 @@ export function InstallationKitCard({
           </div>
         </div>
 
-        {/* Equipamiento */}
+
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-foreground/70 uppercase tracking-wide">
             Equipamiento

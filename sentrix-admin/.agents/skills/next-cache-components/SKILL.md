@@ -10,7 +10,7 @@ Cache Components enable Partial Prerendering (PPR) - mix static, cached, and dyn
 ## Enable Cache Components
 
 ```ts
-// next.config.ts
+
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
@@ -36,7 +36,7 @@ Synchronous code, imports, pure computations - prerendered at build time:
 export default function Page() {
   return (
     <header>
-      <h1>Our Blog</h1>  {/* Static - instant */}
+      <h1>Our Blog</h1>
       <nav>...</nav>
     </header>
   )
@@ -67,10 +67,10 @@ import { Suspense } from 'react'
 export default function Page() {
   return (
     <>
-      <BlogPosts />  {/* Cached */}
+      <BlogPosts />
 
       <Suspense fallback={<p>Loading...</p>}>
-        <UserPreferences />  {/* Dynamic - streams in */}
+        <UserPreferences />
       </Suspense>
     </>
   )
@@ -92,7 +92,7 @@ async function UserPreferences() {
 'use cache'
 
 export default async function Page() {
-  // Entire page is cached
+
   const data = await fetchData()
   return <div>{data}</div>
 }
@@ -124,15 +124,15 @@ export async function getData() {
 ### Built-in Profiles
 
 ```tsx
-'use cache'                    // Default: 5m stale, 15m revalidate
+'use cache'
 ```
 
 ```tsx
-'use cache: remote'           // Platform-provided cache (Redis, KV)
+'use cache: remote'
 ```
 
 ```tsx
-'use cache: private'          // For compliance, allows runtime APIs
+'use cache: private'
 ```
 
 ### `cacheLife()` - Custom Lifetime
@@ -142,7 +142,7 @@ import { cacheLife } from 'next/cache'
 
 async function getData() {
   'use cache'
-  cacheLife('hours')  // Built-in profile
+  cacheLife('hours')
   return fetch('/api/data')
 }
 ```
@@ -155,9 +155,9 @@ Built-in profiles: `'default'`, `'minutes'`, `'hours'`, `'days'`, `'weeks'`, `'m
 async function getData() {
   'use cache'
   cacheLife({
-    stale: 3600,      // 1 hour - serve stale while revalidating
-    revalidate: 7200, // 2 hours - background revalidation interval
-    expire: 86400,    // 1 day - hard expiration
+    stale: 3600,
+    revalidate: 7200,
+    expire: 86400,
   })
   return fetch('/api/data')
 }
@@ -196,7 +196,7 @@ import { updateTag } from 'next/cache'
 
 export async function updateProduct(id: string, data: FormData) {
   await db.products.update({ where: { id }, data })
-  updateTag(`product-${id}`)  // Immediate - same request sees fresh data
+  updateTag(`product-${id}`)
 }
 ```
 
@@ -211,7 +211,7 @@ import { revalidateTag } from 'next/cache'
 
 export async function createPost(data: FormData) {
   await db.posts.create({ data })
-  revalidateTag('posts')  // Background - next request sees fresh data
+  revalidateTag('posts')
 }
 ```
 
@@ -224,14 +224,14 @@ export async function createPost(data: FormData) {
 ### Solution: Pass as Arguments
 
 ```tsx
-// Wrong - runtime API inside use cache
+
 async function CachedProfile() {
   'use cache'
-  const session = (await cookies()).get('session')?.value  // Error!
+  const session = (await cookies()).get('session')?.value
   return <div>{session}</div>
 }
 
-// Correct - extract outside, pass as argument
+
 async function ProfilePage() {
   const session = (await cookies()).get('session')?.value
   return <CachedProfile sessionId={session} />
@@ -239,7 +239,7 @@ async function ProfilePage() {
 
 async function CachedProfile({ sessionId }: { sessionId: string }) {
   'use cache'
-  // sessionId becomes part of cache key automatically
+
   const data = await fetchUserData(sessionId)
   return <div>{data.name}</div>
 }
@@ -252,7 +252,7 @@ For compliance requirements when you can't refactor:
 ```tsx
 async function getData() {
   'use cache: private'
-  const session = (await cookies()).get('session')?.value  // Allowed
+  const session = (await cookies()).get('session')?.value
   return fetchData(session)
 }
 ```
@@ -271,7 +271,7 @@ Cache keys are automatic based on:
 async function Component({ userId }: { userId: string }) {
   const getData = async (filter: string) => {
     'use cache'
-    // Cache key = userId (closure) + filter (argument)
+
     return fetch(`/api/users/${userId}?filter=${filter}`)
   }
   return getData('active')
@@ -290,14 +290,14 @@ import { cacheLife, cacheTag } from 'next/cache'
 export default function DashboardPage() {
   return (
     <>
-      {/* Static shell - instant from CDN */}
+
       <header><h1>Dashboard</h1></header>
       <nav>...</nav>
 
-      {/* Cached - fast, revalidates hourly */}
+
       <Stats />
 
-      {/* Dynamic - streams in with fresh data */}
+
       <Suspense fallback={<NotificationsSkeleton />}>
         <Notifications />
       </Suspense>
@@ -349,8 +349,8 @@ For request-time randomness outside cache:
 import { connection } from 'next/server'
 
 async function DynamicContent() {
-  await connection()  // Defer to request time
-  const id = crypto.randomUUID()  // Different per request
+  await connection()
+  const id = crypto.randomUUID()
   return <div>{id}</div>
 }
 ```

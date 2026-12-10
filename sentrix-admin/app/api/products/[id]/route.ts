@@ -67,7 +67,7 @@ export async function PATCH(
     const params = await context.params
     const body = await request.json()
 
-    // Validation delegated to use case
+
     const product = await updateProductWithPrisma(params.id, body, userId)
 
     notifyStorefrontSync("products", {

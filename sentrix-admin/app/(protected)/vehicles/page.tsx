@@ -9,7 +9,7 @@ import { NoPermission } from "@/components/common/no-permission";
 
 export default function VehiclesPage() {
   const { canView, canCreate, canEdit, canDelete,  canToggleStatus } = usePermissions();
-  
+
   const {
     vehicles,
     isLoading,
@@ -37,13 +37,13 @@ export default function VehiclesPage() {
     setCurrentPage,
     setFormOpen,
     setDeleteDialogOpen,
-    
-    
+
+
     setToggleDialogOpen,
-    
-    
+
+
     setAssignOperatorsOpen,
-    
+
     handleNew,
     handleEdit,
     handleDelete,
@@ -55,16 +55,16 @@ export default function VehiclesPage() {
     handleAssignSuccess,
   } = useVehiclesManagement();
 
-  // Verificar permisos
+
   if (!canView("vehicles")) {
     return <NoPermission />;
   }
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <VehiclesHeaderNew 
-        onCreateNew={handleNew} 
-        canCreate={canCreate("vehicles")} 
+      <VehiclesHeaderNew
+        onCreateNew={handleNew}
+        canCreate={canCreate("vehicles")}
       />
 
       <VehiclesContent

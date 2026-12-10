@@ -25,12 +25,12 @@ const userA = { id: "u1", firstName: "Ana", lastName: "Gómez", ci: "70012345", 
 const userB = { id: "u2", firstName: "Luis", lastName: "Pérez", ci: "70067890", status: "active" };
 const inactiveUser = { id: "u3", firstName: "Inactivo", lastName: "User", ci: "1", status: "inactive" };
 
-// El selectedDate por defecto es HOY; los checkIn se computan sobre esa fecha
+
 const today = new Date().toISOString().split("T")[0];
 const expectedCheckInAt = (localTime: string) =>
   new Date(`${today}T${localTime}:00`).toISOString();
 
-// Asistencia ya registrada para userB en la fecha seleccionada
+
 const existingAttendance = {
   id: "att-b",
   userId: "u2",
@@ -41,8 +41,8 @@ const existingAttendance = {
 
 function mockFetchSequence(mocked: ReturnType<typeof vi.fn>, users: any[], attendances: any[]) {
   mocked.mockReset();
-  mocked.mockResolvedValueOnce(users); // /api/users
-  mocked.mockResolvedValueOnce(attendances); // /api/attendances?startDate=...
+  mocked.mockResolvedValueOnce(users);
+  mocked.mockResolvedValueOnce(attendances);
   return mocked;
 }
 
@@ -67,7 +67,7 @@ describe("CheckInDialog", () => {
     expect(screen.getByText("Cargando usuarios...")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Ana Gómez")).toBeInTheDocument());
 
-    // userB tiene asistencia registrada -> excluido; inactiveUser -> excluido
+
     expect(screen.queryByText("Luis Pérez")).not.toBeInTheDocument();
     expect(screen.queryByText("Inactivo User")).not.toBeInTheDocument();
     expect(screen.getByText("Empleados (1)")).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("CheckInDialog", () => {
     const attCall = mocked.mock.calls.find((call) =>
       String(call[0]).startsWith("/api/attendances?startDate=")
     );
-    expect(attCall![1]?.method).toBeUndefined(); // GET
+    expect(attCall![1]?.method).toBeUndefined();
   });
 
   it("muestra el mensaje cuando todos ya tienen asistencia", async () => {
@@ -110,7 +110,7 @@ describe("CheckInDialog", () => {
   it("registra asistencia para los usuarios seleccionados", async () => {
     const user = userEvent.setup();
     const mocked = mockFetchSequence(vi.mocked(apiFetchJson), [userA], []);
-    mocked.mockResolvedValue({}); // POST /api/attendances
+    mocked.mockResolvedValue({});
 
     const onSuccess = vi.fn();
     const onOpenChange = vi.fn();
@@ -119,17 +119,17 @@ describe("CheckInDialog", () => {
     );
     await waitFor(() => expect(screen.getByText("Ana Gómez")).toBeInTheDocument());
 
-    // Fijar la hora global de registro a 09:00
+
     fireEvent.change(screen.getByLabelText("Hora de registro"), {
       target: { value: "09:00" },
     });
 
-    // El botón está deshabilitado sin estado seleccionado
+
     expect(
       screen.getByRole("button", { name: "Registrar Asistencias" })
     ).toBeDisabled();
 
-    // Seleccionar Presente
+
     await user.click(screen.getAllByRole("combobox")[0]);
     await user.click(await screen.findByRole("option", { name: /Presente/ }));
 
@@ -152,7 +152,7 @@ describe("CheckInDialog", () => {
     const body = JSON.parse(postCall![1]!.body as string);
     expect(body.userId).toBe("u1");
     expect(body.status).toBe("present");
-    expect(body.checkIn).toBe(expectedCheckInAt("09:00")); // 09:00 La Paz
+    expect(body.checkIn).toBe(expectedCheckInAt("09:00"));
     expect(body.approvedBy).toBe("admin-1");
     expect(body.notes).toBeNull();
   });
@@ -165,7 +165,7 @@ describe("CheckInDialog", () => {
     );
     await waitFor(() => expect(screen.getByText("Ana Gómez")).toBeInTheDocument());
 
-    // Sin estado: sin campos extra
+
     expect(screen.queryByText("Hora llegada:")).not.toBeInTheDocument();
     expect(screen.queryByText("Observaciones:")).not.toBeInTheDocument();
 
@@ -190,11 +190,11 @@ describe("CheckInDialog", () => {
     await user.click(screen.getAllByRole("combobox")[0]);
     await user.click(await screen.findByRole("option", { name: /Atraso/ }));
 
-    // Cambiar la hora individual de llegada
+
     await user.clear(screen.getByPlaceholderText("Hora llegada"));
     await user.type(screen.getByPlaceholderText("Hora llegada"), "09:30");
-    // Input controlado: fireEvent.change con el valor completo (userEvent
-    // capitaliza tras espacio por el autocapitalize de jsdom)
+
+
     fireEvent.change(screen.getByPlaceholderText("Agregar observaciones..."), {
       target: { value: "Llegó tarde" },
     });
@@ -207,7 +207,7 @@ describe("CheckInDialog", () => {
     );
     const body = JSON.parse(postCall![1]!.body as string);
     expect(body.status).toBe("late");
-    expect(body.checkIn).toBe(expectedCheckInAt("09:30")); // 09:30 La Paz
+    expect(body.checkIn).toBe(expectedCheckInAt("09:30"));
     expect(body.notes).toBe("Llegó tarde");
   });
 
@@ -310,7 +310,7 @@ describe("CheckInDialog", () => {
   it("registra en lote con éxito y error por usuario", async () => {
     const user = userEvent.setup();
     const mocked = mockFetchSequence(vi.mocked(apiFetchJson), [userA, userB], []);
-    // POST para userA: ok; POST para userB: falla con "User not found"
+
     mocked
       .mockResolvedValueOnce({})
       .mockRejectedValueOnce(new Error("User not found"));
@@ -321,7 +321,7 @@ describe("CheckInDialog", () => {
     );
     await waitFor(() => expect(screen.getByText("Ana Gómez")).toBeInTheDocument());
 
-    // Seleccionar Presente para ambos usuarios
+
     await user.click(screen.getAllByRole("combobox")[0]);
     await user.click(await screen.findByRole("option", { name: /Presente/ }));
     await user.click(screen.getAllByRole("combobox")[1]);

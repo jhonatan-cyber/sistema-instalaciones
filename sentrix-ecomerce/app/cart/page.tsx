@@ -30,7 +30,7 @@ export default function CartPage() {
           }
         }
       } catch {
-        // ignore API errors silently
+
       }
     }
   }, [items, syncItemPrice, toast])
@@ -65,7 +65,7 @@ export default function CartPage() {
       <AutoTour page="cart" delay={1000} />
       <StoreHeader />
       <main className="container mx-auto px-4 py-8 sm:py-10">
-        {/* Header */}
+
         <div className="mb-6 sm:mb-8">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary">Tu compra</p>
           <h1 className="font-display mt-1.5 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">Carrito</h1>
@@ -75,11 +75,11 @@ export default function CartPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_320px] xl:grid-cols-[1.35fr_0.65fr]">
-          {/* Items */}
+
           <div data-tour="cart-items" className="space-y-3">
             {items.map((item) => (
               <div key={item.id} className="flex gap-3 rounded-xl border border-border bg-card p-3 sm:gap-4 sm:p-4">
-                {/* Image */}
+
                 <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:h-24 sm:w-24">
                   <StoreImage
                     src={item.image_url}
@@ -92,7 +92,7 @@ export default function CartPage() {
                   />
                 </div>
 
-                {/* Info */}
+
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <h2 className="line-clamp-2 text-sm font-bold leading-snug text-foreground">
                     {item.name}
@@ -100,7 +100,7 @@ export default function CartPage() {
                   <p className="text-xs text-muted-foreground">BOB {item.price.toLocaleString("es-BO")} c/u</p>
 
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-                    {/* Quantity */}
+
                     <div className="inline-flex items-center rounded-xl border bg-background">
                       <button
                         type="button"
@@ -123,7 +123,7 @@ export default function CartPage() {
                       </button>
                     </div>
 
-                    {/* Subtotal + remove */}
+
                     <div className="flex items-center gap-3">
                       <span className="text-base font-black text-foreground">
                         BOB {(item.price * item.quantity).toLocaleString("es-BO")}
@@ -143,7 +143,7 @@ export default function CartPage() {
             ))}
           </div>
 
-          {/* Summary */}
+
           <div data-tour="cart-summary">
             <div className="rounded-xl border border-border bg-card p-5 lg:sticky lg:top-28 sm:p-6">
               <h2 className="text-lg font-black tracking-tight sm:text-2xl">Resumen</h2>

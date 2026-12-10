@@ -38,11 +38,11 @@ type AggregatedProduct = {
   productName?: string | null;
 };
 
-/**
- * Agrupa lineas de venta por producto/catalogo conservando el costo congelado
- * de la linea. `prisma.saleItem.groupBy` no permite seleccionar campos no
- * agregados, asi que el snapshot de costo se pierde si se agrupa en SQL.
- */
+
+
+
+
+
 function aggregateTopProducts(
   items: SaleItemPricingRef[],
   limit: number,
@@ -142,8 +142,8 @@ export class PrismaReportsSalesQueryRepository implements ReportsSalesQueryRepos
       salesList,
     });
 
-    // El top de productos se agrupa en memoria sobre `allItems` para poder usar
-    // el costo congelado de cada linea en vez del precio de compra vigente.
+
+
     const topProducts = aggregateTopProducts(allItems, 10);
 
     const topProductsWithNames = topProducts.map((item) => {
@@ -203,8 +203,8 @@ export class PrismaReportsSalesQueryRepository implements ReportsSalesQueryRepos
       });
     }
 
-    // Repartir cada venta entre sus métodos: las de pago dividido (Sale.payments)
-    // aportan su monto por método en vez de caer completas en un bucket "mixto".
+
+
     const paymentMethodTotals = new Map<
       string,
       { total: number; count: number }

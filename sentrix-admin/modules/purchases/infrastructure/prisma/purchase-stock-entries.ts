@@ -54,7 +54,7 @@ export async function createStockEntriesForPurchase(
       data: {
         productId: item.productId,
         productCatalogId: item.productCatalogId ?? null,
-        // Nombre congelado: el kardex no debe seguir al producto si se renombra.
+
         productName: item.productName ?? null,
         quantity: item.quantity,
         reason: "compra",

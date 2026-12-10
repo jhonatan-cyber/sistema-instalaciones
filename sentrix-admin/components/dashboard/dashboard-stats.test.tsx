@@ -56,13 +56,13 @@ describe("DashboardStats", () => {
     expect(screen.getByText("Ventas de Hoy por Sucursal")).toBeInTheDocument();
     expect(screen.getByText("Sucursal Centro")).toBeInTheDocument();
     expect(screen.getByText("Sucursal Norte")).toBeInTheDocument();
-    // monto por sucursal
+
     expect(screen.getByText("Bs 60")).toBeInTheDocument();
     expect(screen.getByText("Bs 40")).toBeInTheDocument();
-    // transacciones + % del total
+
     expect(screen.getByText("2 ventas · 60.0% del total")).toBeInTheDocument();
     expect(screen.getByText("1 venta · 40.0% del total")).toBeInTheDocument();
-    // total general (Bs 100 también en el KPI "Ventas de Hoy" → 2 matches)
+
     expect(screen.getByText("Total general")).toBeInTheDocument();
     expect(screen.getAllByText("Bs 100").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("3 ventas").length).toBeGreaterThanOrEqual(1);

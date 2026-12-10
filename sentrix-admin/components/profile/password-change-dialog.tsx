@@ -113,11 +113,11 @@ export function PasswordChangeDialog({ open, onOpenChange }: PasswordChangeDialo
             </div>
           </div>
         </DialogHeader>
-        
+
         <div className="modal-body-scroll px-6 py-4 max-h-[calc(90vh-180px)] overflow-y-auto">
           <Form {...form}>
             <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Contraseña Actual */}
+
               <FormField
                 control={form.control}
                 name="currentPassword"
@@ -152,7 +152,7 @@ export function PasswordChangeDialog({ open, onOpenChange }: PasswordChangeDialo
                 )}
               />
 
-              {/* Nueva Contraseña */}
+
               <FormField
                 control={form.control}
                 name="newPassword"
@@ -187,7 +187,7 @@ export function PasswordChangeDialog({ open, onOpenChange }: PasswordChangeDialo
                 )}
               />
 
-              {/* Confirmar Nueva Contraseña */}
+
               <FormField
                 control={form.control}
                 name="confirmPassword"
@@ -222,7 +222,7 @@ export function PasswordChangeDialog({ open, onOpenChange }: PasswordChangeDialo
                 )}
               />
 
-              {/* Requisitos de Contraseña */}
+
               <div className="bg-muted/50 rounded-lg p-4 space-y-2">
                 <div className="flex items-center gap-2 mb-3">
                   <Shield className="h-4 w-4 text-primary" />
@@ -252,17 +252,17 @@ export function PasswordChangeDialog({ open, onOpenChange }: PasswordChangeDialo
         </div>
 
         <div className="flex flex-row justify-center gap-3 pt-4 border-t px-6 pb-4">
-          <Button 
-            type="button" 
-            variant="outline" 
+          <Button
+            type="button"
+            variant="outline"
             onClick={() => onOpenChange(false)}
             className="min-w-[120px] rounded-full flex-1 sm:flex-initial"
             disabled={isLoading}
           >
             Cancelar
           </Button>
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             form={formId}
             disabled={isLoading}
             className="min-w-[120px] bg-green-600 hover:bg-green-700 rounded-full flex-1 sm:flex-initial"

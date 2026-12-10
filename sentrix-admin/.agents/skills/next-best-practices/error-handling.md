@@ -70,18 +70,18 @@ Reference: https://nextjs.org/docs/app/api-reference/functions/redirect#behavior
 import { redirect } from 'next/navigation'
 import { notFound } from 'next/navigation'
 
-// Bad: try-catch catches the navigation "error"
+
 async function createPost(formData: FormData) {
   try {
     const post = await db.post.create({ ... })
-    redirect(`/posts/${post.id}`)  // This throws!
+    redirect(`/posts/${post.id}`)
   } catch (error) {
-    // redirect() throw is caught here - navigation fails!
+
     return { error: 'Failed to create post' }
   }
 }
 
-// Good: Call navigation APIs outside try-catch
+
 async function createPost(formData: FormData) {
   let post
   try {
@@ -89,17 +89,17 @@ async function createPost(formData: FormData) {
   } catch (error) {
     return { error: 'Failed to create post' }
   }
-  redirect(`/posts/${post.id}`)  // Outside try-catch
+  redirect(`/posts/${post.id}`)
 }
 
-// Good: Re-throw navigation errors
+
 async function createPost(formData: FormData) {
   try {
     const post = await db.post.create({ ... })
     redirect(`/posts/${post.id}`)
   } catch (error) {
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
-      throw error  // Re-throw navigation errors
+      throw error
     }
     return { error: 'Failed to create post' }
   }
@@ -120,10 +120,10 @@ import { unstable_rethrow } from 'next/navigation'
 
 async function action() {
   try {
-    // ...
+
     redirect('/success')
   } catch (error) {
-    unstable_rethrow(error) // Re-throws Next.js internal errors
+    unstable_rethrow(error)
     return { error: 'Something went wrong' }
   }
 }
@@ -134,10 +134,10 @@ async function action() {
 ```tsx
 import { redirect, permanentRedirect } from 'next/navigation'
 
-// 307 Temporary - use for most cases
+
 redirect('/new-path')
 
-// 308 Permanent - use for URL migrations (cached by browsers)
+
 permanentRedirect('/new-url')
 ```
 
@@ -152,11 +152,11 @@ async function Page() {
   const session = await getSession()
 
   if (!session) {
-    unauthorized() // Renders unauthorized.tsx (401)
+    unauthorized()
   }
 
   if (!session.hasAccess) {
-    forbidden() // Renders forbidden.tsx (403)
+    forbidden()
   }
 
   return <Dashboard />
@@ -166,12 +166,12 @@ async function Page() {
 Create corresponding error pages:
 
 ```tsx
-// app/forbidden.tsx
+
 export default function Forbidden() {
   return <div>You don't have access to this resource</div>
 }
 
-// app/unauthorized.tsx
+
 export default function Unauthorized() {
   return <div>Please log in to continue</div>
 }
@@ -204,7 +204,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const post = await getPost(id)
 
   if (!post) {
-    notFound()  // Renders closest not-found.tsx
+    notFound()
   }
 
   return <div>{post.title}</div>

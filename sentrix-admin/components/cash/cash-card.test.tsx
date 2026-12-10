@@ -38,13 +38,13 @@ describe("CashCard", () => {
     expect(screen.getByText("Juan Perez")).toBeInTheDocument()
     expect(screen.getByText("Saldo actual")).toBeInTheDocument()
 
-    // Apertura, ingresos (50+20+10+5), egresos y saldo (100+85-30)
+
     expect(screen.getByText("Bs 100")).toBeInTheDocument()
     expect(screen.getByText("Bs 85")).toBeInTheDocument()
     expect(screen.getByText("Bs 30")).toBeInTheDocument()
     expect(screen.getByText("Bs 155")).toBeInTheDocument()
 
-    // Desglose por método de pago (Efectivo = apertura + ingresos en efectivo)
+
     expect(screen.getByText("Bs 120")).toBeInTheDocument()
     expect(screen.getByText("Bs 20")).toBeInTheDocument()
     expect(screen.getByText("Bs 10")).toBeInTheDocument()

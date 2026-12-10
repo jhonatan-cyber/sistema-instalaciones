@@ -1,11 +1,11 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { getServerEnv } from "@/lib/server/env";
 
-// Money fields were migrated from Float to Decimal @db.Decimal. Prisma returns
-// Prisma.Decimal instances whose default coercion emits strings ("19.99"), which
-// would break the numeric JSON contract the dashboard and storefront rely on
-// (arithmetic like `subtotal + tax` and JSON.stringify would produce strings).
-// Normalize coercion to numbers to preserve the pre-migration behavior.
+
+
+
+
+
 ;(Prisma.Decimal.prototype as unknown as { toJSON: (this: Prisma.Decimal) => number }).toJSON = function (this: Prisma.Decimal): number {
   return Number(this.toString());
 };

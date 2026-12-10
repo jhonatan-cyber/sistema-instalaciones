@@ -3,10 +3,10 @@ import { NextRequest, NextResponse } from "next/server"
 import { forceRefreshWithPrisma } from "@/modules/auth/interface/api/auth"
 import { AuthUserNotFoundError } from "@/modules/auth/domain/auth"
 import { requirePermission, isPermissionError } from "@/lib/api-permissions";
-/**
- * API para forzar la actualización de permisos de un usuario
- * Elimina todas las sesiones activas del usuario para forzar un nuevo login
- */
+
+
+
+
 export async function POST(request: NextRequest) {
   const access = await requirePermission(request, "users", "edit");
   if (isPermissionError(access)) return access;

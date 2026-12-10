@@ -103,19 +103,19 @@ function paymentMethodLegend(
   return startY + Math.ceil(sorted.length / cols) * rowH + 4
 }
 
-// ─── main ────────────────────────────────────────────────────────────────────
+
 
 export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   let y = 0;
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // PORTADA
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   doc.setFillColor(15, 15, 15);
   doc.rect(0, 0, PAGE_W, 42, "F");
 
-  // Nombre empresa
+
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(20);
   doc.setFont("helvetica", "bold");
@@ -144,9 +144,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
 
   y = 52;
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 1. KPIs PRINCIPALES
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   y = sectionTitle(doc, "Resumen General", y);
 
   const colW = (CONTENT_W - 6) / 4;
@@ -173,9 +173,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
   });
   y += Math.ceil(kpis.length / 4) * 22 + 6;
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 2. INVERSIÓN vs GANANCIA
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   y = checkPage(doc, y, 50);
   y = sectionTitle(doc, s("Contraste Inversión vs Ganancia"), y);
 
@@ -184,7 +184,7 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
   kpiBox(doc, s("Ganancia Neta"), formatCurrency(data.totalProfit), MARGIN + halfW + 4, y, halfW, [16, 185, 129]);
   y += 22;
 
-  // Barra de progreso inversión/ganancia
+
   const barTotal = data.totalInvestment + data.totalProfit;
   if (barTotal > 0) {
     const investRatio = data.totalInvestment / barTotal;
@@ -202,7 +202,7 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     y += 16;
   }
 
-  // Tabla inversión por producto
+
   if (data.topProducts.length > 0) {
     y += 2;
     autoTable(doc, {
@@ -231,9 +231,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     y = (doc as any).lastAutoTable.finalY + 8;
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 3. PRODUCTOS MÁS VENDIDOS (gráfica)
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.topProducts.length > 0) {
     y = checkPage(doc, y, 55);
     y = sectionTitle(doc, s("Top 10 Productos Más Vendidos"), y);
@@ -246,9 +246,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     y += 42;
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 4. MÉTODOS DE PAGO con porcentajes
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.salesByPaymentMethod.length > 0) {
     y = checkPage(doc, y, 40);
     y = sectionTitle(doc, s("Ventas por Método de Pago"), y);
@@ -270,7 +270,7 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     });
     y = (doc as any).lastAutoTable.finalY + 8;
 
-    // Mini gráfica métodos de pago
+
     y = checkPage(doc, y, 42);
     miniBar(
       doc,
@@ -282,14 +282,14 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     );
     y += 34;
 
-    // Leyenda con los colores por método (igual que el pie chart del tab)
+
     y = paymentMethodLegend(doc, data.salesByPaymentMethod, y);
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // VENTAS POR SUCURSAL con gráfica
-  // ══════════════════════════════════════════════════════════════════════════
-  // Cuando se filtra por sucursal específica, construimos el array con esa sucursal
+
+
+
+
   const branchData = data.salesByBranch.length > 0
     ? data.salesByBranch
     : [{ branch: opts.branchName, total: data.totalSales, count: data.totalOrders }]
@@ -337,9 +337,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     y = (doc as any).lastAutoTable.finalY + 8;
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // VENTAS DIARIAS con gráfica de tendencia
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.salesByDay.length > 0) {
     doc.addPage();
     y = 14;
@@ -365,9 +365,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     y = (doc as any).lastAutoTable.finalY + 8;
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // VENTAS POR HORA con gráfica
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.salesByHour.length > 0) {
     y = checkPage(doc, y, 55);
     y = sectionTitle(doc, s("Ventas por Hora del Día"), y);
@@ -392,9 +392,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     y = (doc as any).lastAutoTable.finalY + 8;
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // COMPARACIÓN CON PERÍODO ANTERIOR
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.comparison) {
     y = checkPage(doc, y, 50);
     y = sectionTitle(doc, s("Comparación con Período Anterior"), y);
@@ -423,16 +423,16 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     y = (doc as any).lastAutoTable.finalY + 8;
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // 5. LISTADO COMPLETO DE VENTAS INDIVIDUALES (landscape)
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   if (data.salesList && data.salesList.length > 0) {
     doc.addPage("a4", "landscape");
     y = 14;
-    const LW = 297; // page width landscape
-    const LM = 14;  // margin
+    const LW = 297;
+    const LM = 14;
 
-    // título
+
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(30, 30, 30);
@@ -487,9 +487,9 @@ export function exportSalesReportPDF(data: SalesData, opts: ExportOptions) {
     });
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // PIE DE PÁGINA EN TODAS LAS PÁGINAS
-  // ══════════════════════════════════════════════════════════════════════════
+
+
+
   const totalPages = (doc as any).internal.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);

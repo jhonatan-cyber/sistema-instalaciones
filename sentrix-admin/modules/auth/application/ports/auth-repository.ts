@@ -1,4 +1,4 @@
-// Auth Repository Port
+
 
 import type {
   ActiveSession,
@@ -11,11 +11,11 @@ import type {
 } from "../../domain/auth"
 
 export interface AuthRepository {
-  // User lookup with role
+
   getUserByEmail(email: string): Promise<AuthUser | null>
   getUserById(id: string): Promise<AuthUser | null>
 
-  // Session operations
+
   createSession(data: {
     userId: string
     sessionId: string
@@ -25,7 +25,7 @@ export interface AuthRepository {
     expiresAt: Date
   }): Promise<AuthSession>
 
-  // Activity logging
+
   createActivityLog(data: {
     userId: string
     action: string
@@ -35,19 +35,19 @@ export interface AuthRepository {
     userAgent: string
   }): Promise<void>
 
-  // Cleanup expired sessions
+
   cleanupExpiredSessions(userId: string): Promise<number>
 
-  // Force refresh - delete all user sessions
+
   deleteAllUserSessions(userId: string): Promise<number>
 
-  // Session management
+
   listActiveSessions(userId: string): Promise<ActiveSession[]>
   revokeSession(userId: string, sessionId: string): Promise<void>
   revokeOtherSessions(userId: string, currentSessionId: string): Promise<number>
   logoutCurrentSession(userId: string, sessionId: string): Promise<void>
 
-  // Realtime auth
+
   getValidSessionUser(sessionId: string): Promise<PusherSessionUser | null>
   authorizeChannel(socketId: string, channelName: string): Promise<PusherAuthResult>
 }

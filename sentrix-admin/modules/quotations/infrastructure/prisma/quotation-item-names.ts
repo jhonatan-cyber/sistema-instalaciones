@@ -6,13 +6,13 @@ type QuotationLineInput = {
   productName?: string | null;
 };
 
-/**
- * Resuelve el nombre a congelar para cada linea de la cotizacion.
- *
- * No confía en el nombre que manda el cliente: si viene vacio, lo resuelve
- * desde el producto/catalogo. Asi `quotation_items.product_name` nunca queda
- * nulo y renombrar un producto despues no reescribe la cotizacion.
- */
+
+
+
+
+
+
+
 export async function resolveQuotationItemNames(
   items: QuotationLineInput[],
   client: PrismaClient = defaultPrisma,

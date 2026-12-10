@@ -99,7 +99,7 @@ export default function CheckoutPage() {
     return null
 
   const subtotal = getTotal()
-  const shippingFee = deliveryMethod === "delivery" ? 0 : 0 // Envío a coordinar, sin costo automático
+  const shippingFee = deliveryMethod === "delivery" ? 0 : 0
   const finalTotal = subtotal + shippingFee
 
   const onSubmit = async (data: CheckoutFormValues) => {

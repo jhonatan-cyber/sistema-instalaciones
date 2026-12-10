@@ -9,7 +9,7 @@ import { NoPermission } from "@/components/common/no-permission";
 
 export default function QuotationsPage() {
   const { canView, canCreate, canEdit, canDelete, canViewDetails, canToggleStatus } = usePermissions();
-  
+
   const {
     quotations,
     isLoading,
@@ -41,11 +41,11 @@ export default function QuotationsPage() {
     setFormOpen,
     setDetailsOpen,
     setSaleFormOpen,
-    
-    
-    
+
+
+
     setDeleteDialogOpen,
-    
+
     handleNew,
     handleEdit,
     handleView,
@@ -56,16 +56,16 @@ export default function QuotationsPage() {
     handleSaleFormSuccess,
   } = useQuotationsManagement();
 
-  // Verificar permisos
+
   if (!canView("quotations")) {
     return <NoPermission />;
   }
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <QuotationsHeader 
-        onCreateNew={handleNew} 
-        canCreate={canCreate("quotations")} 
+      <QuotationsHeader
+        onCreateNew={handleNew}
+        canCreate={canCreate("quotations")}
       />
 
       <QuotationsContent

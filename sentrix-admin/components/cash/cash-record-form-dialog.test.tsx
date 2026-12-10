@@ -61,7 +61,7 @@ describe("CashRecordFormDialog", () => {
     expect(screen.getByText("Registra la apertura de caja del día")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Registrar" })).toBeInTheDocument()
     expect(screen.getByLabelText("Saldo Inicial *")).toBeInTheDocument()
-    // Responsable leído desde useAuth
+
     expect(screen.getByDisplayValue("Admin Test")).toBeInTheDocument()
   })
 
@@ -99,7 +99,7 @@ describe("CashRecordFormDialog", () => {
     vi.mocked(apiFetchJson).mockResolvedValueOnce(branches).mockResolvedValueOnce({})
     const { onSuccess, onOpenChange } = renderDialog()
 
-    // branchId es requerido por el schema, así que seleccionamos sucursal primero
+
     await user.click(await screen.findByRole("combobox", { name: "Sucursal *" }))
     await user.click(await screen.findByRole("option", { name: "Sucursal Centro" }))
     await user.type(screen.getByLabelText("Saldo Inicial *"), "100")

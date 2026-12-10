@@ -6,19 +6,19 @@ import {
 } from "@/modules/roles/interface/api/roles"
 import {
   isRoleValidationError,
-  
+
   isRoleAlreadyExistsError,
 } from "@/modules/roles/domain/role"
 
 export async function GET(request: NextRequest) {
   try {
-    // Verificar permiso de lectura
+
     const permissionCheck = await requirePermission(request, "roles", "view")
     if (isPermissionError(permissionCheck)) {
       return permissionCheck
     }
 
-    // Parse search query if present
+
     const searchParams = request.nextUrl.searchParams
     const search = searchParams.get("search") || undefined
 
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Verificar permiso de creación
+
     const permissionCheck = await requirePermission(request, "roles", "create")
     if (isPermissionError(permissionCheck)) {
       return permissionCheck

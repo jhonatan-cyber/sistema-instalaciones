@@ -36,7 +36,7 @@ describe("CashRecordDomainService", () => {
       const result = canCloseCashRecord({
         totalIncome: 1000,
         totalExpenses: 200,
-        closingAmount: 808, // 1% tolerance = 8
+        closingAmount: 808,
       })
       expect(result.canClose).toBe(true)
     })

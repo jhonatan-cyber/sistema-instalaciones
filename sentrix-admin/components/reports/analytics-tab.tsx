@@ -36,8 +36,8 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  
-  
+
+
   Area,
   AreaChart,
   RadarChart,
@@ -88,7 +88,7 @@ interface AnalyticsData {
 
 export function AnalyticsTab({
   branches,
-  
+
 }: AnalyticsTabProps) {
   const [startDate, setStartDate] = useState(() => {
     const date = new Date();
@@ -105,7 +105,7 @@ export function AnalyticsTab({
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       fetchAnalyticsData();
-    }, 300); // Debounce de 300ms
+    }, 300);
 
     return () => clearTimeout(timeoutId);
   }, [startDate, endDate, selectedBranch]);
@@ -125,7 +125,7 @@ export function AnalyticsTab({
       );
       setAnalyticsData(data);
     } catch  {
-      // Error fetching analytics data
+
     } finally {
       setIsLoading(false);
     }
@@ -133,7 +133,7 @@ export function AnalyticsTab({
 
   return (
     <div className="space-y-6">
-      {/* Filtros */}
+
       <Card>
         <CardHeader>
           <CardTitle>Análisis Avanzado</CardTitle>
@@ -179,7 +179,7 @@ export function AnalyticsTab({
         </CardContent>
       </Card>
 
-      {/* KPIs Avanzados */}
+
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -237,7 +237,7 @@ export function AnalyticsTab({
         </Card>
       </div>
 
-      {/* Gráficos Avanzados */}
+
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -302,7 +302,7 @@ export function AnalyticsTab({
         </Card>
       </div>
 
-      {/* Análisis de Retiros */}
+
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -366,7 +366,7 @@ export function AnalyticsTab({
         </Card>
       </div>
 
-      {/* Rendimiento de Productos */}
+
       <Card>
         <CardHeader>
           <CardTitle>Rendimiento de Productos</CardTitle>
@@ -401,7 +401,7 @@ export function AnalyticsTab({
         </CardContent>
       </Card>
 
-      {/* Rendimiento por Sucursal */}
+
       {selectedBranch === "all" && analyticsData && analyticsData.branchPerformance.length > 0 && (
         <Card>
           <CardHeader>
@@ -438,7 +438,7 @@ export function AnalyticsTab({
         </Card>
       )}
 
-      {/* Insights */}
+
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="border-blue-200 dark:border-blue-900">
           <CardHeader>

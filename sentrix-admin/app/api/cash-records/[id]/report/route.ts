@@ -8,7 +8,7 @@ import { CashDomainError } from "@/modules/cash/domain/errors";
 import { getCashRecordReportWithPrisma } from "@/modules/cash/interface/api/get-cash-record-report";
 import { sanitizePdfText as s } from "@/lib/pdf-utils";
 
-// ponytail: jspdf-autotable añade lastAutoTable en runtime; types no lo reflejan
+
 const tableEndY = (doc: jsPDF, fallback: number): number => {
   const t = (doc as unknown as { getLastAutoTable?: () => Table | null }).getLastAutoTable?.();
   return t?.finalY ?? fallback;
@@ -36,7 +36,7 @@ export async function GET(
       return NextResponse.json({ error: "No tienes acceso a esta caja" }, { status: 403 });
     }
 
-    // Obtener el registro de caja completo
+
     const report = await getCashRecordReportWithPrisma(prisma, cashRecordId);
     const { cashRecord, sales, audits, summary } = report;
     const {
@@ -48,32 +48,32 @@ export async function GET(
     } = summary;
 
 
-    // Generar PDF - usar lazy loading
+
     const { jsPDF } = await generatePDFAsync();
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.width;
     const margin = 14;
     let yPos = 20;
 
-    // --- Header ---
+
     doc.setFontSize(22);
-    doc.setTextColor(15, 23, 42); // slate-900
+    doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
     doc.text("SOMME", margin, yPos);
 
-    // Logo simple (fallback)
+
     try {
-        // Fallback logo simple
+
         doc.setFillColor(15, 23, 42);
         doc.rect(pageWidth - margin - 30, yPos - 10, 30, 30, "F");
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(20);
         doc.text("S", pageWidth - margin - 19, yPos + 10);
     } catch  {
-        // Continuar sin logo si falla
+
     }
 
-    // Información debajo del logo (alineada a la derecha)
+
     const logoBottomY = yPos + 20;
     doc.setFontSize(9);
     doc.setTextColor(15, 23, 42);
@@ -84,12 +84,12 @@ export async function GET(
 
     yPos += 8;
 
-    // --- Título del Reporte ---
+
     doc.setFontSize(16);
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
     doc.text("REPORTE DE CIERRE DE CAJA", margin, yPos);
-    
+
     yPos += 10;
     doc.setFontSize(10);
     doc.setTextColor(100, 100, 100);
@@ -98,12 +98,12 @@ export async function GET(
 
     yPos += 15;
 
-    // --- Información de la sucursal ---
+
     doc.setFontSize(12);
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
     doc.text(s("Sucursal: " + (cashRecord.branch?.name || "Sin sucursal")), margin, yPos);
-    
+
     yPos += 8;
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -111,16 +111,16 @@ export async function GET(
 
     yPos += 15;
 
-    // --- Información de apertura y cierre ---
+
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
     doc.text("Apertura:", margin, yPos);
-    
+
     yPos += 8;
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text(s("Usuario: " + (cashRecord.user ? `${cashRecord.user.firstName} ${cashRecord.user.lastName}` : "N/A")), margin + 10, yPos);
-    
+
     yPos += 6;
     doc.text("Saldo Inicial: $" + cashRecord.openingBalance.toFixed(2), margin + 10, yPos);
 
@@ -129,22 +129,22 @@ export async function GET(
         doc.setFontSize(12);
         doc.setFont("helvetica", "bold");
         doc.text("Cierre:", pageWidth - 150, yPos);
-        
+
         yPos += 8;
         doc.setFontSize(10);
         doc.setFont("helvetica", "normal");
         doc.text(s("Usuario: " + (cashRecord.closedByUser ? `${cashRecord.closedByUser.firstName} ${cashRecord.closedByUser.lastName}` : "N/A")), pageWidth - 140, yPos);
-        
+
         yPos += 6;
         doc.text("Fecha/Hora: " + new Date(cashRecord.closedAt).toLocaleString('es-BO'), pageWidth - 140, yPos);
-        
+
         yPos += 6;
         doc.text("Saldo Final: $" + cashRecord.closingBalance.toFixed(2), pageWidth - 140, yPos);
     }
 
     yPos += 15;
 
-    // --- Resumen de ventas ---
+
     doc.setFontSize(14);
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
@@ -166,7 +166,7 @@ export async function GET(
 
     yPos = tableEndY(doc, 235) + 15;
 
-    // --- Detalle de ventas ---
+
     doc.setFontSize(14);
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
@@ -205,7 +205,7 @@ export async function GET(
 
     yPos = tableEndY(doc, 335) + 15;
 
-    // --- Conciliación ---
+
     doc.setFontSize(14);
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
@@ -215,26 +215,26 @@ export async function GET(
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text("Saldo Inicial: $" + cashRecord.openingBalance.toFixed(2), margin, yPos);
-    
+
     yPos += 8;
     doc.text("Ventas Efectivo: $" + expectedCash.toFixed(2), margin, yPos);
-    
+
     yPos += 8;
     doc.text("Total Esperado: $" + expectedTotal.toFixed(2), margin, yPos);
-    
+
     yPos += 8;
     doc.text(s("Contado Físico: $") + cashRecord.closingBalance.toFixed(2), margin, yPos);
-    
+
     yPos += 8;
     doc.text(s("Discrepancia: $") + discrepancy.toFixed(2), margin, yPos);
 
-    // Notas
+
     if (cashRecord.notes) {
         yPos += 15;
         doc.setFontSize(12);
         doc.setFont("helvetica", "bold");
         doc.text("Notas:", margin, yPos);
-        
+
         yPos += 10;
         doc.setFontSize(10);
         doc.setFont("helvetica", "normal");
@@ -245,13 +245,13 @@ export async function GET(
         });
     }
 
-    // Auditoría
+
     if (audits.length > 0) {
         yPos += 15;
         doc.setFontSize(14);
         doc.setFont("helvetica", "bold");
         doc.text(s("AUDITORÍA"), margin, yPos);
-        
+
         const auditData = audits.map(audit => [
             new Date(audit.timestamp).toLocaleString('es-BO'),
             s(audit.action),
@@ -268,7 +268,7 @@ export async function GET(
         });
     }
 
-    // --- Pie de página ---
+
     const pageCount = (doc as unknown as { internal: { getNumberOfPages: () => number } }).internal.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
@@ -279,10 +279,10 @@ export async function GET(
         doc.text("Generado: " + new Date().toLocaleString('es-BO'), pageWidth / 2, 290, { align: "center" });
     }
 
-    // Convertir a buffer
+
     const pdfBuffer = Buffer.from(doc.output('arraybuffer'));
 
-    // Retornar el PDF
+
     return new NextResponse(pdfBuffer, {
       headers: {
         'Content-Type': 'application/pdf',
@@ -302,7 +302,7 @@ export async function GET(
     }
 
     return NextResponse.json(
-      { 
+      {
         error: "Error al generar el reporte",
         details: error instanceof Error ? error.message : "Unknown error"
       },

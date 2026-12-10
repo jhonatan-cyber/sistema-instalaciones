@@ -21,7 +21,7 @@ import { CategorySchema } from "@/modules/categories/application/validations/cat
 
 export type { CategoryInput, ToggleCategoryInput }
 
-// Instantiate repositories
+
 const listRepository = new PrismaListCategoryRepository()
 const getRepository = new PrismaGetCategoryRepository()
 const createRepository = new PrismaCreateCategoryRepository()
@@ -29,7 +29,7 @@ const updateRepository = new PrismaUpdateCategoryRepository()
 const deleteRepository = new PrismaDeleteCategoryRepository()
 const toggleRepository = new PrismaToggleCategoryRepository()
 
-// Instantiate use cases
+
 const listCategoriesUseCase = new ListCategoriesUseCase(listRepository)
 const getCategoryUseCase = new GetCategoryUseCase(getRepository)
 const createCategoryUseCase = new CreateCategoryUseCase(createRepository)
@@ -37,9 +37,9 @@ const updateCategoryUseCase = new UpdateCategoryUseCase(updateRepository)
 const deleteCategoryUseCase = new DeleteCategoryUseCase(deleteRepository)
 const toggleCategoryUseCase = new ToggleCategoryUseCase(toggleRepository)
 
-// ============================================
-// API ADAPTER FUNCTIONS
-// ============================================
+
+
+
 
 export async function listCategories(params: {
   active?: boolean
@@ -54,7 +54,7 @@ export async function getCategory(id: string): Promise<CategoryResponse> {
 }
 
 export async function createCategory(input: unknown): Promise<CategoryResponse> {
-  // Validate with Zod schema from validations.ts
+
   const validated = CategorySchema.parse(input)
 
   return createCategoryUseCase.execute({
@@ -65,7 +65,7 @@ export async function createCategory(input: unknown): Promise<CategoryResponse> 
 }
 
 export async function updateCategory(id: string, input: unknown): Promise<CategoryResponse> {
-  // Validate with Zod schema from validations.ts
+
   const validated = CategorySchema.parse(input)
 
   return updateCategoryUseCase.execute(id, {

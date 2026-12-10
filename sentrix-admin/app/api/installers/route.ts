@@ -4,7 +4,7 @@ import { requirePermission, isPermissionError } from "@/lib/api-permissions"
 import { listInstallersWithPrisma } from "@/modules/installers/interface/api/installers"
 export async function GET(request: NextRequest) {
   try {
-    // Verificar permiso de ventas (para poder ver instaladores)
+
     const permissionCheck = await requirePermission(request, "sales", "view")
     if (isPermissionError(permissionCheck)) {
       return permissionCheck

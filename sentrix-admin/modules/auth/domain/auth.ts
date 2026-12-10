@@ -1,4 +1,4 @@
-// Auth Domain - Errors and Types
+
 
 export class AuthError extends Error {
   constructor(public code: string, public message: string) {

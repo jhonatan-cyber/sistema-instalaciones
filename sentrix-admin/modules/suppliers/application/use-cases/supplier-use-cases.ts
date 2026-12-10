@@ -1,4 +1,4 @@
-// Use cases for Supplier module
+
 
 import {
   assertValidSupplierInput,
@@ -7,7 +7,7 @@ import {
   SupplierNotFoundError,
   isSupplierValidationError,
   SupplierValidationError,
-  
+
 } from "../../domain/supplier"
 import type {
   ListSupplierRepository,
@@ -78,7 +78,7 @@ export class UpdateSupplierUseCase {
       )
     }
 
-    // Check that supplier exists
+
     const existingSupplier = await this.repository.update(id, {})
     if (!existingSupplier) {
       throw new SupplierNotFoundError(id)
@@ -103,7 +103,7 @@ export class DeleteSupplierUseCase {
   async execute(id: string): Promise<void> {
     assertValidSupplierId(id)
 
-    // Check dependencies first
+
     const deps = await this.repository.checkDependencies(id)
 
     if (deps.hasProducts || deps.hasPurchases) {

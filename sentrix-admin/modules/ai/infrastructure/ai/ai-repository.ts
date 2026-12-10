@@ -444,7 +444,7 @@ export class InfrastructureAiRepository implements AiRepository {
               resolvedSubcategoryId = subcategory.id
             }
           } else {
-            // En modo estricto, nunca crear subcategorias automaticamente.
+
             resolvedSubcategoryId = null
           }
         }
@@ -682,17 +682,17 @@ Devuelve únicamente la lista, sin título, introducción, negativas ni explicac
         )
       }
 
-      // Procesar la respuesta para extraer las características
+
       const features = content
         .split('\n')
         .map(line => line.trim())
         .filter(line => line.length > 0)
         .map(line => {
-          // Limpiar viñetas o números al inicio
+
           return line.replace(/^[-•*]\s*|^\d+\.\s*/, '').toUpperCase()
         })
         .filter(feature => feature.length > 3)
-        .slice(0, 8) // Máximo 8 características
+        .slice(0, 8)
 
       return { features }
     } catch (error) {

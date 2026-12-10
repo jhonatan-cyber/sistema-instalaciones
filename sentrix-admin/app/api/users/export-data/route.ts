@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { exportUserDataWithPrisma } from "@/modules/users/interface/api/users"
 
-// GET - Exportar datos del usuario
+
 export async function GET(request: NextRequest) {
   try {
     const session = await auth(request)

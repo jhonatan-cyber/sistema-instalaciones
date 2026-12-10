@@ -1,6 +1,6 @@
 import { logger } from "@/lib/server/logger";
-// PusherInventoryPublisher - Real-time inventory update events
-// Migrated from lib/products/pusher-events.ts
+
+
 
 import { pusherServer, PUSHER_CHANNELS, PUSHER_EVENTS } from "@/lib/pusher"
 
@@ -14,11 +14,11 @@ export interface InventoryUpdateMetadata {
   message?: string
 }
 
-/**
- * Publishes an inventory update event through Pusher.
- * If Pusher responds with invalid signature, disables further attempts
- * to avoid polluting logs until credentials are fixed.
- */
+
+
+
+
+
 export class PusherInventoryPublisher {
   async publish(metadata: InventoryUpdateMetadata): Promise<void> {
     if (inventoryPusherDisabled) {
@@ -55,15 +55,15 @@ export class PusherInventoryPublisher {
     }
   }
 
-  /**
-   * Re-enables pusher (useful for testing)
-   */
+
+
+
   static enable(): void {
     inventoryPusherDisabled = false
   }
 }
 
-// Export standalone function for backward compatibility
+
 export async function triggerInventoryUpdate(metadata: InventoryUpdateMetadata): Promise<void> {
   const publisher = new PusherInventoryPublisher()
   await publisher.publish(metadata)

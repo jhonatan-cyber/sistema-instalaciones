@@ -21,8 +21,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), forward: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }))
 
-// Header/footer tienen sus propios tests; aquí se mantienen como stubs para
-// aislar los fetch propios del checkout.
+
+
 vi.mock("@/components/store/header", () => ({
   StoreHeader: () => <div data-testid="store-header" />,
 }))
@@ -31,8 +31,8 @@ vi.mock("@/components/store/footer", () => ({
   StoreFooter: () => <div data-testid="store-footer" />,
 }))
 
-// jsdom no implementa scrollIntoView ni pointer capture; Radix Select los
-// invoca al abrir el dropdown y al manejar el puntero.
+
+
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = vi.fn()
 }
@@ -66,8 +66,8 @@ const sampleBranch = {
   type: "branch",
 }
 
-// Stub de fetch que enruta por URL: branches/settings/orders devuelven payloads
-// con la misma forma que las rutas proxy reales.
+
+
 function mockCheckoutFetch() {
   return vi.fn().mockImplementation(async (url: string) => {
     const normalized = String(url)
@@ -101,17 +101,17 @@ async function fillFormAndCreateOrder(
   fetchMock: ReturnType<typeof vi.fn>,
   expectedHeading = "Compra realizada",
 ) {
-  // Esperar a que el fetch de branches haya resuelto: los options del Select
-  // solo existen cuando el state se pobló, así el helper es determinista.
+
+
   await waitFor(() => {
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("/branches"), expect.anything())
   })
 
-  // Nombre + teléfono (campos requeridos)
+
   fireEvent.change(screen.getByLabelText("Nombre completo *"), { target: { value: "Juan Pérez" } })
   fireEvent.change(screen.getByLabelText("Teléfono *"), { target: { value: "+54 11 5555 0000" } })
 
-  // Pickup requiere sucursal: abrir el Select de Radix y elegir una opción
+
   const trigger = screen.getByRole("combobox")
   fireEvent.pointerDown(trigger, { pointerType: "mouse" })
   fireEvent.click(trigger)
@@ -119,14 +119,14 @@ async function fillFormAndCreateOrder(
   const option = await screen.findByRole("option", { name: "Sucursal Centro" })
   fireEvent.click(option)
 
-  // Enviar el formulario -> abre el modal QR
+
   fireEvent.click(screen.getByRole("button", { name: /Confirmar pedido/ }))
 
-  // Cerrar el flujo sin pago (solo visible en pickup) -> dispara createOrder
+
   const continueButton = await screen.findByRole("button", { name: /Continuar sin pagar/ })
   fireEvent.click(continueButton)
 
-  // El flujo termina cuando createOrder devuelve un pedido y se muestra la confirmación
+
     await screen.findByText(expectedHeading)
   }
 

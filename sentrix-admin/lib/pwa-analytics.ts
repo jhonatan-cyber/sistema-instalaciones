@@ -1,11 +1,12 @@
 import { logger } from "@/lib/server/logger";
 import { useMemo } from 'react'
-import { pwaDB, PageVisit, UsagePattern } from './pwa-db'const analyticsLogPrefix = '📊 [PWA ANALYTICS]'
+import { pwaDB, PageVisit, UsagePattern } from './pwa-db'
+const analyticsLogPrefix = '📊 [PWA ANALYTICS]'
 const CONFIG = {
   MAX_VISITS_FOR_STATS: 10000,
   MAX_RECENT_VISITS: 1000,
   RETENTION_DAYS: 30,
-  CLEANUP_INTERVAL_MS: 24 * 60 * 60 * 1000, // 24 horas
+  CLEANUP_INTERVAL_MS: 24 * 60 * 60 * 1000,
   HIGH_PRIORITY_LIMIT: 10,
   SHORTCUT_LIMIT: 4,
 } as const
@@ -31,7 +32,6 @@ class PWAAnalytics {
   }
 
   constructor() {
-    // Solo inicializar en el cliente
     if (typeof window !== 'undefined' && !this.isInitialized) {
       this.isInitialized = true
       this.initialize()
@@ -47,31 +47,22 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Registra visita a una página
-   * @param path Ruta de la página
-   */
   async trackPageVisit(path: string): Promise<void> {
-    // Solo ejecutar en el cliente
     if (typeof window === 'undefined' || !path) return
 
     try {
       const now = Date.now()
       const isOffline = !navigator.onLine
 
-      // Finalizar visita anterior si existe
       if (this.currentVisit) {
         await this.finishCurrentVisit(isOffline)
       }
 
-      // Iniciar nueva visita
       const visitId = this.generateVisitId(now)
       this.currentVisit = { id: visitId, path, startTime: now }
 
-      // Actualizar patrones
       await this.updatePattern(path, isOffline)
 
-      // Notificar al service worker
       this.notifyServiceWorker(path)
 
       logger.debug(`${analyticsLogPrefix} Visitando: ${path}`)
@@ -80,9 +71,6 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Finaliza la visita actual
-   */
   private async finishCurrentVisit(isOffline: boolean): Promise<void> {
     if (!this.currentVisit) return
 
@@ -102,16 +90,10 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Genera un ID único para la visita
-   */
   private generateVisitId(timestamp: number): string {
     return `visit-${timestamp}-${Math.random().toString(36).substr(2, 9)}`
   }
 
-  /**
-   * Actualiza el patrón de uso para una ruta
-   */
   private async updatePattern(path: string, isOffline: boolean): Promise<void> {
     try {
       const existing = (await pwaDB.getPattern(path)) || {
@@ -135,15 +117,11 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Calcula la prioridad de cache basada en frecuencia, recencia y acceso offline
-   */
   private calculatePriority(pattern: UsagePattern): number {
     const now = Date.now()
     const daysSinceLastVisit = (now - pattern.lastVisit) / (1000 * 60 * 60 * 24)
     const offlineRatio = pattern.visits > 0 ? pattern.offlineAccess / pattern.visits : 0
 
-    // Fórmula ponderada: frecuencia (0.4) + recencia (0.4) + acceso offline (0.2)
     const frequency = Math.min(pattern.visits / 10, 1)
     const recency = Math.max(0, 1 - daysSinceLastVisit / CONFIG.RETENTION_DAYS)
     const offlineWeight = offlineRatio * 2
@@ -151,9 +129,6 @@ class PWAAnalytics {
     return (frequency * 0.4 + recency * 0.4 + offlineWeight * 0.2) * 100
   }
 
-  /**
-   * Obtiene las páginas de mayor prioridad para pre-cache
-   */
   getHighPriorityPages(limit: number = CONFIG.HIGH_PRIORITY_LIMIT): string[] {
     if (this.patterns.size === 0) return []
 
@@ -163,9 +138,6 @@ class PWAAnalytics {
       .map((p) => p.path)
   }
 
-  /**
-   * Obtiene estadísticas de uso
-   */
   async getUsageStats(): Promise<{
     totalVisits: number
     uniquePages: number
@@ -188,9 +160,6 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Calcula accesos directos dinámicos basados en patrones de uso
-   */
   getDynamicShortcuts(): { name: string; url: string; icon: string }[] {
     try {
       const staticShortcuts = [
@@ -205,7 +174,6 @@ class PWAAnalytics {
         .map((path) => this.pathToShortcut(path))
         .filter((s) => s !== null) as { name: string; url: string; icon: string }[]
 
-      // Combinar y eliminar duplicados
       const allShortcuts = [...staticShortcuts, ...dynamicShortcuts]
       const uniqueByUrl = Array.from(
         new Map(allShortcuts.map((s) => [s.url, s])).values()
@@ -218,9 +186,6 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Convierte una ruta a un atajo
-   */
   private pathToShortcut(
     path: string
   ): { name: string; url: string; icon: string } | null {
@@ -242,9 +207,6 @@ class PWAAnalytics {
     return null
   }
 
-  /**
-   * Notifica al service worker sobre patrones de uso
-   */
   private notifyServiceWorker(currentPath: string): void {
     if (
       typeof window === 'undefined' ||
@@ -269,26 +231,20 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Configura event listeners del navegador
-   */
   private setupEventListeners(): void {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
 
-    // Detectar cambios de visibilidad
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.currentVisit) {
         this.onPageHidden()
       }
     })
 
-    // Limpiar datos antiguos periódicamente
     this.cleanupTimer = setInterval(
       () => this.cleanOldData(),
       CONFIG.CLEANUP_INTERVAL_MS
     )
 
-    // Limpiar al descargar la página
     window.addEventListener('beforeunload', () => {
       if (this.currentVisit) {
         this.finishCurrentVisit(!navigator.onLine).catch((error) => {
@@ -298,9 +254,6 @@ class PWAAnalytics {
     })
   }
 
-  /**
-   * Se ejecuta cuando la página pierde el foco
-   */
   private async onPageHidden(): Promise<void> {
     if (!this.currentVisit) return
 
@@ -309,7 +262,6 @@ class PWAAnalytics {
       const pattern = this.patterns.get(this.currentVisit.path)
 
       if (pattern) {
-        // Actualizar duración promedio
         pattern.avgDuration =
           (pattern.avgDuration * (pattern.visits - 1) + duration) / pattern.visits
         this.patterns.set(this.currentVisit.path, pattern)
@@ -320,21 +272,16 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Limpia datos antiguos (más de 30 días)
-   */
   private async cleanOldData(): Promise<void> {
     try {
       const retentionMs = CONFIG.RETENTION_DAYS * 24 * 60 * 60 * 1000
       const retentionDate = Date.now() - retentionMs
 
-      // Limpiar visitas y patrones antiguos
       await Promise.all([
         pwaDB.deleteOldVisits(retentionDate),
         pwaDB.deleteOldPatterns(retentionDate),
       ])
 
-      // Recargar patrones en memoria
       const currentPatterns = await pwaDB.getAllPatterns()
       this.patterns = new Map(currentPatterns.map((p) => [p.path, p]))
 
@@ -344,9 +291,6 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Carga patrones desde IndexedDB
-   */
   private async loadFromStorage(): Promise<void> {
     if (typeof window === 'undefined') return
 
@@ -363,9 +307,6 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Exporta datos para análisis
-   */
   async exportData(): Promise<{
     visits: PageVisit[]
     patterns: [string, UsagePattern][]
@@ -394,9 +335,6 @@ class PWAAnalytics {
     }
   }
 
-  /**
-   * Limpiar recursos al destruir
-   */
   destroy(): void {
     if (this.cleanupTimer) {
       clearInterval(this.cleanupTimer)
@@ -406,9 +344,6 @@ class PWAAnalytics {
   }
 }
 
-/**
- * Hook de React para usar Analytics en componentes
- */
 export function usePWAAnalytics() {
   const analytics = PWAAnalytics.getInstance()
 

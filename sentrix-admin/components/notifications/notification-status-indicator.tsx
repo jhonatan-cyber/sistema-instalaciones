@@ -18,8 +18,8 @@ interface NotificationStatusIndicatorProps {
   onClick?: () => void
 }
 
-export function NotificationStatusIndicator({ 
-  showLabel = false, 
+export function NotificationStatusIndicator({
+  showLabel = false,
   size = "md",
   onClick
 }: NotificationStatusIndicatorProps) {
@@ -27,18 +27,18 @@ export function NotificationStatusIndicator({
   const [, setIsTouchDevice] = useState(false)
 
   useEffect(() => {
-    // Detectar si es dispositivo táctil - múltiples métodos para mejorar compatibilidad
+
     const detectTouch = () => {
-      const hasTouch = 'ontouchstart' in window || 
+      const hasTouch = 'ontouchstart' in window ||
         navigator.maxTouchPoints > 0 ||
         window.matchMedia('(pointer: coarse)').matches ||
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
       setIsTouchDevice(hasTouch)
     }
-    
+
     detectTouch()
-    
-    // También verificar al cambiar el tamaño de pantalla (por si cambia orientación)
+
+
     window.addEventListener('resize', detectTouch)
     return () => window.removeEventListener('resize', detectTouch)
   }, [])
@@ -83,13 +83,13 @@ export function NotificationStatusIndicator({
   const iconSize = size === "sm" ? 16 : size === "lg" ? 24 : 20
 
   const indicatorContent = (
-    <div 
+    <div
       className={`flex items-center gap-2 ${statusInfo.bgColor} rounded-full px-2 py-1 ${
         onClick && !status.isActive ? 'cursor-pointer active:opacity-70 transition-opacity' : ''
       }`}
     >
-      <IconComponent 
-        size={iconSize} 
+      <IconComponent
+        size={iconSize}
         className={statusInfo.color}
       />
       {showLabel && (
@@ -100,10 +100,10 @@ export function NotificationStatusIndicator({
     </div>
   )
 
-  // Si hay onClick, renderizar como botón para mejor soporte táctil/click
+
   if (onClick) {
     return (
-      <button 
+      <button
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
@@ -120,7 +120,7 @@ export function NotificationStatusIndicator({
     )
   }
 
-  // Modo desktop: usar tooltip
+
   return (
     <TooltipProvider delayDuration={100}>
       <Tooltip>

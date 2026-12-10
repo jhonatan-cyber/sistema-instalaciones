@@ -9,7 +9,7 @@ import { NoPermission } from "@/components/common/no-permission";
 
 export default function SuppliersPage() {
   const { canView, canCreate, canEdit, canDelete } = usePermissions();
-  
+
   const {
     suppliers,
     isLoading,
@@ -35,13 +35,13 @@ export default function SuppliersPage() {
     setCurrentPage,
     setFormOpen,
     setDeleteDialogOpen,
-    
-    
+
+
     setToggleDialogOpen,
-    
+
     setDetailsOpen,
-    
-    
+
+
     handleNew,
     handleEdit,
     handleDelete,
@@ -52,16 +52,16 @@ export default function SuppliersPage() {
     handleViewDetails,
   } = useSuppliersManagement();
 
-  // Verificar permisos
+
   if (!canView("suppliers")) {
     return <NoPermission />;
   }
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <SuppliersHeader 
-        onCreateNew={handleNew} 
-        canCreate={canCreate("suppliers")} 
+      <SuppliersHeader
+        onCreateNew={handleNew}
+        canCreate={canCreate("suppliers")}
       />
 
       <SuppliersContent

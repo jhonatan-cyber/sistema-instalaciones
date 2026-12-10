@@ -1,7 +1,7 @@
-/**
- * ReportsMetricsService - Pure domain logic for report calculations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 export interface FinancialMetric {
   label: string
@@ -24,25 +24,25 @@ export interface InventoryMetric {
   outOfStockCount: number
 }
 
-/**
- * Calculate profit from sales and costs
- */
+
+
+
 export function calculateProfit(sales: number, costs: number): number {
   return Number(sales ?? 0) - Number(costs ?? 0)
 }
 
-/**
- * Calculate profit margin percentage
- */
+
+
+
 export function calculateProfitMargin(sales: number, profit: number): number {
   const totalSales = Number(sales ?? 0)
   if (totalSales === 0) return 0
   return (Number(profit ?? 0) / totalSales) * 100
 }
 
-/**
- * Calculate average order value
- */
+
+
+
 export function calculateAverageOrderValue(totalSales: number, orderCount: number): number {
   const sales = Number(totalSales ?? 0)
   const count = Number(orderCount ?? 0)
@@ -50,9 +50,9 @@ export function calculateAverageOrderValue(totalSales: number, orderCount: numbe
   return sales / count
 }
 
-/**
- * Calculate period-over-period change percentage
- */
+
+
+
 export function calculatePeriodChange(current: number, previous: number): number {
   const curr = Number(current ?? 0)
   const prev = Number(previous ?? 0)
@@ -60,18 +60,18 @@ export function calculatePeriodChange(current: number, previous: number): number
   return ((curr - prev) / prev) * 100
 }
 
-/**
- * Determine trend direction from change value
- */
+
+
+
 export function determineTrend(change: number): "up" | "down" | "neutral" {
   if (change > 2) return "up"
   if (change < -2) return "down"
   return "neutral"
 }
 
-/**
- * Calculate investment from inventory stock and prices
- */
+
+
+
 export function calculateInventoryInvestment(
   items: Array<{ stock: number; purchasePrice: number }>,
 ): number {
@@ -80,9 +80,9 @@ export function calculateInventoryInvestment(
   }, 0)
 }
 
-/**
- * Aggregate financial data for reports
- */
+
+
+
 export function aggregateFinancialData(input: {
   totalIncome: number
   totalExpenses: number
@@ -94,7 +94,7 @@ export function aggregateFinancialData(input: {
 } {
   const income = Number(input.totalIncome ?? 0)
   const expenses = Number(input.totalExpenses ?? 0)
-  
+
 
   const netProfit = income - expenses
   const profitMargin = income > 0 ? (netProfit / income) * 100 : 0
@@ -103,9 +103,9 @@ export function aggregateFinancialData(input: {
   return { netProfit, profitMargin, expenseRatio }
 }
 
-/**
- * Build sales by hour distribution from raw data
- */
+
+
+
 export function buildHourlyDistribution(
   sales: Array<{ date: Date | string; total: number }>,
 ): Array<{ hour: string; total: number; orders: number }> {
@@ -129,9 +129,9 @@ export function buildHourlyDistribution(
     .sort((a, b) => a.hour.localeCompare(b.hour))
 }
 
-/**
- * Group sales by branch from raw data
- */
+
+
+
 export function groupSalesByBranch(
   sales: Array<{ branchName: string; total: number }>,
 ): Array<{ branch: string; total: number }> {
@@ -151,9 +151,9 @@ export function groupSalesByBranch(
     .sort((a, b) => b.total - a.total)
 }
 
-/**
- * Check if inventory levels are healthy
- */
+
+
+
 export function assessInventoryHealth(input: {
   totalProducts: number
   lowStockCount: number

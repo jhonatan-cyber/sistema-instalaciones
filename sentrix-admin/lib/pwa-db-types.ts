@@ -1,24 +1,24 @@
-/**
- * Datos de sincronización para endpoints JSON genéricos
- */
+
+
+
 export interface SyncJsonData {
   timestamp?: number;
   isOfflineSync?: boolean;
   [key: string]: unknown;
 }
 
-/**
- * Datos de sincronización de asistencia
- */
+
+
+
 export interface SyncAttendanceData {
   type: "check-in" | "check-out";
   timestamp?: number;
   [key: string]: unknown;
 }
 
-/**
- * Datos de sincronización de fotos
- */
+
+
+
 export interface SyncPhotoData {
   file?: File | Blob;
   base64?: string;
@@ -30,14 +30,14 @@ export interface SyncPhotoData {
   compressedSize?: number;
 }
 
-/**
- * Datos de un item de sincronización según su tipo
- */
+
+
+
 export type SyncItemData = SyncJsonData | SyncAttendanceData | SyncPhotoData;
 
-/**
- * Item pendiente de sincronización
- */
+
+
+
 export interface SyncItem {
   id: string;
   type: "sale" | "attendance" | "installation" | "expense" | "photo";
@@ -49,9 +49,9 @@ export interface SyncItem {
   compressedSize?: number;
 }
 
-/**
- * Visita registrada a una página
- */
+
+
+
 export interface PageVisit {
   id: string;
   path: string;
@@ -61,9 +61,9 @@ export interface PageVisit {
   cacheHit: boolean;
 }
 
-/**
- * Patrón de uso de página
- */
+
+
+
 export interface UsagePattern {
   path: string;
   visits: number;
@@ -73,9 +73,9 @@ export interface UsagePattern {
   offlineAccess: number;
 }
 
-/**
- * Producto almacenado en caché para acceso offline
- */
+
+
+
 export interface CachedProduct {
   id: string;
   name: string;
@@ -88,9 +88,9 @@ export interface CachedProduct {
   isDirty: boolean;
 }
 
-/**
- * Cliente almacenado en caché para acceso offline
- */
+
+
+
 export interface CachedClient {
   id: string;
   phone?: string;
@@ -105,9 +105,9 @@ export interface CachedClient {
   isDirty: boolean;
 }
 
-/**
- * Usuario almacenado en caché para acceso offline
- */
+
+
+
 export interface CachedUser {
   id: string;
   ci: string;
@@ -125,9 +125,9 @@ export interface CachedUser {
   isDirty: boolean;
 }
 
-/**
- * Venta almacenada en caché para acceso offline
- */
+
+
+
 export interface CachedSale {
   id: string;
   date: number;
@@ -168,9 +168,9 @@ export interface CachedSale {
   isDirty: boolean;
 }
 
-/**
- * Instalación almacenada en caché para acceso offline
- */
+
+
+
 export interface CachedInstallation {
   id: string;
   saleId?: string;
@@ -206,9 +206,9 @@ export interface CachedInstallation {
   isDirty: boolean;
 }
 
-/**
- * Asistencia almacenada en caché para acceso offline
- */
+
+
+
 export interface CachedAttendance {
   id: string;
   userId: string;
@@ -227,9 +227,9 @@ export interface CachedAttendance {
   isDirty: boolean;
 }
 
-/**
- * Gasto almacenado en caché para acceso offline
- */
+
+
+
 export interface CachedExpense {
   id: string;
   date: number;
@@ -243,9 +243,9 @@ export interface CachedExpense {
   isDirty: boolean;
 }
 
-/**
- * Registro de caja almacenado en caché para acceso offline
- */
+
+
+
 export interface CachedCashRecord {
   id: string;
   date: number;
@@ -267,9 +267,9 @@ export interface CachedCashRecord {
   isDirty: boolean;
 }
 
-/**
- * Nómina almacenada en caché para acceso offline
- */
+
+
+
 export interface CachedPayroll {
   id: string;
   userId: string;
@@ -306,9 +306,9 @@ export interface CachedPayroll {
   isDirty: boolean;
 }
 
-/**
- * Cotización almacenada en caché para acceso offline
- */
+
+
+
 export interface CachedQuotation {
   id: string;
   date: number;
@@ -342,9 +342,9 @@ export interface CachedQuotation {
   isDirty: boolean;
 }
 
-/**
- * Compra almacenada en caché para acceso offline
- */
+
+
+
 export interface CachedPurchase {
   id: string;
   date: number;

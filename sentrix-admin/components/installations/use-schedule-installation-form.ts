@@ -86,7 +86,7 @@ export function buildInstallationDefaults(
     timeStart,
     timeEnd,
   };
-  // Mismo contrato que el defaultValues inline original (que llegaba a useForm).
+
   return defaults as unknown as InstallationFormData;
 }
 

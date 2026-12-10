@@ -54,20 +54,20 @@ export function useInventoryProducts(filters: InventoryProductsFilters) {
     queryKey: inventoryKeys.products(filters),
     queryFn: async () => {
       const params = new URLSearchParams()
-      
-      // Mapeo directo de filtros a parámetros de URL
+
+
       if (filters.search) params.append("search", filters.search)
-      
+
       const categoryId = filters.selectedCategoryId || filters.categoryId
       if (categoryId && categoryId !== "all") params.append("categoryId", categoryId)
-      
+
       if (filters.subcategoryId && filters.subcategoryId !== "all") params.append("subcategoryId", filters.subcategoryId)
       if (filters.supplierId && filters.supplierId !== "all") params.append("supplierId", filters.supplierId)
       if (filters.brandId && filters.brandId !== "all") params.append("brandId", filters.brandId)
       if (filters.branchId && filters.branchId !== "all") params.append("branchId", filters.branchId)
-      
+
       if (filters.grouped !== undefined) params.append("grouped", String(filters.grouped))
-      
+
       params.append("page", String(filters.page ?? 1))
       params.append("limit", String(filters.limit ?? 20))
       if (filters.cacheBust) params.append("_", filters.cacheBust)
@@ -199,7 +199,7 @@ export function useInventoryData(filters: InventoryProductsFilters): UseInventor
       ])
     },
     deleteProduct: deleteMutation.mutateAsync,
-    toggleProductActive: (id: string, active: boolean, branchId?: string | null) => 
+    toggleProductActive: (id: string, active: boolean, branchId?: string | null) =>
       toggleMutation.mutateAsync({ id, active, branchId }),
     isDeleting: deleteMutation.isPending,
     isToggling: toggleMutation.isPending,
@@ -237,7 +237,7 @@ export function useInventoryDataWithObject() {
       ])
     },
     deleteProduct: deleteMutation.mutateAsync,
-    toggleProductActive: ({ id, active, branchId }: { id: string; active: boolean; branchId?: string | null }) => 
+    toggleProductActive: ({ id, active, branchId }: { id: string; active: boolean; branchId?: string | null }) =>
       toggleMutation.mutateAsync({ id, active, branchId }),
     isDeleting: deleteMutation.isPending,
     isToggling: toggleMutation.isPending,

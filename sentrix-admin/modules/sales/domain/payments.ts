@@ -1,9 +1,9 @@
 import { SalesDomainError } from "./errors"
 
-/**
- * Métodos de pago soportados por una venta. Una venta puede usar varios a la
- * vez (p. ej. Bs 50 en efectivo + Bs 100 por QR), cada uno con su monto.
- */
+
+
+
+
 export const SALE_PAYMENT_METHODS = [
   "efectivo",
   "transferencia",
@@ -18,10 +18,10 @@ export interface SalePayment {
   amount: number
 }
 
-/**
- * Resumen legible del método de pago que se persiste en `Sale.paymentMethod`
- * (columna heredada): el método único si solo hay uno, o "mixto".
- */
+
+
+
+
 export function summarizePaymentMethod(payments: SalePayment[]): string {
   if (!Array.isArray(payments) || payments.length === 0) {
     return "efectivo"
@@ -34,11 +34,11 @@ export function summarizePaymentMethod(payments: SalePayment[]): string {
 
 export const SALE_PAYMENT_SUM_TOLERANCE = 0.01
 
-/**
- * Valida una lista de pagos divididos contra el total de la venta.
- * Lanza SalesDomainError con mensajes en español si la estructura es inválida
- * o si la suma de los montos no coincide con el total.
- */
+
+
+
+
+
 export function assertValidSalePayments(
   payments: SalePayment[],
   total: number,
@@ -75,7 +75,7 @@ export function assertValidSalePayments(
     normalized.push({ method, amount })
   }
 
-  // Comparar en centavos (enteros) para evitar errores de coma flotante
+
   const sumCents = Math.round(
     normalized.reduce((acc, payment) => acc + payment.amount, 0) * 100,
   )
@@ -90,11 +90,11 @@ export function assertValidSalePayments(
   return normalized
 }
 
-/**
- * Normaliza los pagos de una venta a su forma canónica `[{ method, amount }]`.
- * Si no se reciben pagos explícitos, construye un pago único con el método
- * legacy (backward compat con ventas creadas antes de la feature).
- */
+
+
+
+
+
 export function normalizeSalePayments(
   payments: SalePayment[] | null | undefined,
   total: number | null | undefined,

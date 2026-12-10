@@ -30,7 +30,7 @@ export function ProductPricingFields({
 }) {
   return (
     <>
-{/* Fila 4: Precio Compra + Precio Venta */}
+
 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
   <FormField
     control={form.control}
@@ -115,7 +115,7 @@ export function ProductPricingFields({
   </p>
 </div>
 
-{/* Fila 5: Stock Mínimo + Proveedor */}
+
 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
   <FormField
     control={form.control}

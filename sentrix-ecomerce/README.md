@@ -6,12 +6,12 @@ Frontend de comercio electrónico de SENTRIX (Next.js 16 App Router, React 19, T
 
 ```bash
 bun install --frozen-lockfile
-bun run dev          # desarrollo en http://localhost:5001
-bun run build        # build de producción
-bun run start        # servidor de producción en http://localhost:5001
-bun run test         # suite unitaria/integración (Vitest)
-bun run lint         # ESLint
-bun run type-check   # TypeScript
+bun run dev
+bun run build
+bun run start
+bun run test
+bun run lint
+bun run type-check
 ```
 
 ## Modos de acceso al backend

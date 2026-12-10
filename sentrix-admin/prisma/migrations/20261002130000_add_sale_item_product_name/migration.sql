@@ -1,6 +1,6 @@
 ALTER TABLE "sale_items" ADD COLUMN "product_name" TEXT;
 
--- Backfill: congelar el nombre vigente para las ventas ya realizadas.
+
 UPDATE "sale_items" si
 SET "product_name" = COALESCE(
   (

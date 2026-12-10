@@ -1,20 +1,20 @@
 import type { OrderRequest, OrderVoucherImage } from "./types"
 import { getStoreOrdersUrl } from "./store-order-endpoint"
 
-/**
- * Outbox durable para pedidos que no se pudieron enviar al dashboard.
- *
- * Problema que resuelve: antes, si el checkout fallaba por red/timeout/5xx, el
- * pedido se guardaba en localStorage y nadie lo reenviaba; el usuario veía
- * "Pedido recibido" pero la orden no existía en el backend. Aquí el pedido se
- * persiste en IndexedDB (o localStorage como fallback para payloads pequeños)
- * con su idempotency key y se reintenta el envío al recuperar conexión, al
- * volver a la pestaña o al cargar la app.
- *
- * La clave idempotente se reutiliza en cada reintento, así que si el primer
- * request llegó al servidor pero se perdió la respuesta, el reenvío no duplica
- * el pedido.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const DB_NAME = "somme-order-outbox"
 const DB_VERSION = 1
@@ -45,9 +45,9 @@ export interface OutboxStorage {
 export interface OutboxSyncOptions {
   storage?: OutboxStorage
   timeoutMs?: number
-  /** Reintenta también órdenes con nextAttemptAt en el futuro. */
+
   force?: boolean
-  /** Migra pedidos antiguos de localStorage antes de sincronizar. */
+
   migrate?: boolean
 }
 
@@ -188,11 +188,11 @@ async function createDefaultStorage(): Promise<OutboxStorage> {
   }
 }
 
-/**
- * Guarda un pedido en la cola. Si ya existe una orden pendiente con la misma
- * idempotency key, la reutiliza; si existe en estado failed, la reinicia para
- * permitir un reintento explícito.
- */
+
+
+
+
+
 export async function saveOrderToOutbox(
   orderData: OrderRequest,
   options: { storage?: OutboxStorage } = {},
@@ -280,8 +280,8 @@ async function syncOneOrder(
       return { status: "pending", lastError: `HTTP ${response.status}` }
     }
 
-    // 4xx (excepto 429): error permanente. Se conserva en failed para auditoría
-    // y no se reintenta en silencio.
+
+
     const next: OutboxOrder = {
       ...order,
       attempts,
@@ -307,14 +307,14 @@ async function syncOneOrder(
   }
 }
 
-/**
- * Sincroniza las órdenes pendientes. Es seguro llamarlo varias veces: las que
- * ya se enviaron se eliminan de la cola y las que fallan conservan su
- * idempotency key. `force` ignora el backoff (botón "Reintentar ahora").
- *
- * Un solo sync por tab: si dos componentes piden sincronizar a la vez, el
- * segundo reutiliza la ejecución en curso para no duplicar envíos.
- */
+
+
+
+
+
+
+
+
 let syncInFlight: Promise<OutboxSyncResult> | null = null
 
 export function syncOrderOutbox(options: OutboxSyncOptions = {}): Promise<OutboxSyncResult> {
@@ -376,10 +376,10 @@ function toLegacyOrderEntry(entry: unknown): LegacyLocalOrder | null {
   return candidate
 }
 
-/**
- * Migra pedidos antiguos guardados por la implementación anterior
- * (localStorage, sin sincronización). No borra la clave legacy si algo falla.
- */
+
+
+
+
 export async function migrateLegacyOrders(storage: OutboxStorage): Promise<number> {
   if (typeof localStorage === "undefined") return 0
 
@@ -427,10 +427,10 @@ export async function migrateLegacyOrders(storage: OutboxStorage): Promise<numbe
       for (const order of orders) await storage.put(order)
       migrated += orders.length
 
-      // Solo se borra la clave legacy después de escribir las migradas.
+
       if (orders.length > 0 || parsed.length === 0) localStorage.removeItem(key)
     } catch {
-      // Si falla la lectura/escritura, se dejan los datos legacy intactos.
+
     }
   }
 

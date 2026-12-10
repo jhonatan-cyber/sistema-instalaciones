@@ -8,7 +8,7 @@ import {
 import { isUserDomainError,  isUserAlreadyExistsError } from "@/modules/users/domain/user"
 export async function GET(request: NextRequest) {
   try {
-    // Verificar permiso de lectura
+
     const permissionCheck = await requirePermission(request, "users", "view")
     if (isPermissionError(permissionCheck)) {
       return permissionCheck
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Verificar permiso de crear
+
     const permissionCheck = await requirePermission(request, "users", "create")
     if (isPermissionError(permissionCheck)) {
       return permissionCheck

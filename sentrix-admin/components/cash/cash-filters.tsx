@@ -34,9 +34,9 @@ function CustomDateRangeCalendar({
     const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const daysInMonth = getDaysInMonth(currentMonth);
     const firstDayOfWeek = currentMonth.getDay();
-    
+
     const selectedSet = new Set(selectedDates.map(d => format(d, "yyyy-MM-dd")));
-    
+
     let rangeStart: Date | null = null;
     let rangeEnd: Date | null = null;
     if (dragStart && dragEnd) {
@@ -76,11 +76,11 @@ function CustomDateRangeCalendar({
                     if (!date) {
                         return <div key={`empty-${idx}`} className="h-8" />;
                     }
-                    
+
                     const dateStr = format(date, "yyyy-MM-dd");
                     const isSelected = selectedSet.has(dateStr);
                     const isInDragRange = isDateInDragRange(date);
-                    
+
                     return (
                         <button
                             key={dateStr}
@@ -149,7 +149,7 @@ export function CashFilters({
     const handleDateMouseEnter = (date: Date) => {
         if (dragStart) {
             setDragEnd(date);
-            // Si el usuario se mueve a una fecha diferente, es un drag
+
             if (format(date, "yyyy-MM-dd") !== format(dragStart, "yyyy-MM-dd")) {
                 setIsDragging(true);
             }
@@ -157,32 +157,32 @@ export function CashFilters({
     };
 
     const handleDateMouseUp = () => {
-        // Si no fue un drag (solo un clic), no hacer nada aquí
-        // El handleDateSelect se encargará
+
+
         if (isDragging && dragStart && dragEnd) {
             const start = dragStart < dragEnd ? dragStart : dragEnd;
             const end = dragStart < dragEnd ? dragEnd : dragStart;
-            
+
             const newDates: Date[] = [];
             const current = new Date(start);
-            
+
             while (current <= end) {
                 newDates.push(new Date(current));
                 current.setDate(current.getDate() + 1);
             }
-            
-            // Combinar con fechas ya seleccionadas
+
+
             const selectedSet = new Set(selectedDates.map(d => format(d, "yyyy-MM-dd")));
             newDates.forEach(d => selectedSet.add(format(d, "yyyy-MM-dd")));
-            
+
             const uniqueDates = Array.from(selectedSet).map(dateStr => {
                 const [year, month, day] = dateStr.split('-').map(Number);
                 return new Date(year, month - 1, day);
             });
-            
+
             onDatesChange(uniqueDates);
         }
-        
+
         setDragStart(null);
         setDragEnd(null);
         setIsDragging(false);
@@ -191,12 +191,12 @@ export function CashFilters({
     const handleDateSelect = (date: Date) => {
         const dateStr = format(date, "yyyy-MM-dd");
         const selectedStr = selectedDates.map(d => format(d, "yyyy-MM-dd"));
-        
+
         if (selectedStr.includes(dateStr)) {
-            // Remover fecha si ya está seleccionada
+
             onDatesChange(selectedDates.filter(d => format(d, "yyyy-MM-dd") !== dateStr));
         } else {
-            // Agregar fecha
+
             onDatesChange([...selectedDates, date]);
         }
     };
@@ -205,12 +205,12 @@ export function CashFilters({
         onDatesChange([]);
     };
 
-    
+
     return (
         <Card>
             <CardContent className="p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_repeat(4,minmax(130px,auto))] xl:items-end">
-                    {/* Búsqueda principal */}
+
                     <div className="relative w-full sm:col-span-2 xl:col-span-1">
                         <label htmlFor="cash-search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
                         <div className="relative mt-1">
@@ -234,19 +234,19 @@ export function CashFilters({
                         </div>
                     </div>
 
-                    {/* Filtros en una sola fila */}
+
                     <div className="contents">
                         <div className="flex min-w-0 flex-col gap-1">
                             <label className="text-xs font-medium text-muted-foreground">Fechas:</label>
                             <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                                 <PopoverTrigger asChild>
-                                    <Button 
-                                        variant="outline" 
+                                    <Button
+                                        variant="outline"
                                         className="rounded-full w-full justify-center text-center font-normal "
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {selectedDates.length > 0 
-                                            ? `${selectedDates.length} fecha(s)` 
+                                        {selectedDates.length > 0
+                                            ? `${selectedDates.length} fecha(s)`
                                             : "Seleccionar fechas"}
                                     </Button>
                                 </PopoverTrigger>

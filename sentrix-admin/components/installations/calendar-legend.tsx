@@ -24,7 +24,7 @@ interface CalendarLegendProps {
 }
 
 export function CalendarLegend({ sales }: CalendarLegendProps) {
-    // Calcular estadísticas
+
     const stats = useMemo(() => {
         const now = new Date();
         let pending = 0;
@@ -37,7 +37,7 @@ export function CalendarLegend({ sales }: CalendarLegendProps) {
         sales.forEach((sale) => {
             const status = normalizeInstallationStatus(sale.installationStatus);
 
-            // Verificar si está atrasada
+
             if (
                 sale.installationScheduledAt &&
                 !isInstallationTerminal(status)
@@ -81,7 +81,7 @@ export function CalendarLegend({ sales }: CalendarLegendProps) {
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-            {/* Leyenda de estados */}
+
             <Card>
                 <CardHeader className="pb-3 sm:pb-6">
                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
@@ -163,7 +163,7 @@ export function CalendarLegend({ sales }: CalendarLegendProps) {
                 </CardContent>
             </Card>
 
-            {/* Resumen estadístico */}
+
             <Card>
                 <CardHeader className="pb-3 sm:pb-6">
                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg">

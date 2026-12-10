@@ -1,4 +1,4 @@
-// Repository interfaces for Role module
+
 
 import type { RoleInput, RoleUpdateInput } from "../../domain/role"
 

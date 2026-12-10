@@ -34,8 +34,8 @@ const SITE_NAME = "SENTRIX"
 const SITE_DESCRIPTION =
   "Cámaras IP, kits de seguridad, grabadores NVR, video porteros y accesorios. Asesoramiento técnico especializado y envíos a todo el país."
 
-// Organization JSON-LD for local SEO
-// WebSite JSON-LD for Google Sitelinks Search Box
+
+
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -158,7 +158,7 @@ export default function RootLayout({
                   }).catch(() => {});
                 } else if (window.location.hostname === ${JSON.stringify(PRODUCTION_HOSTNAME)}) {
                   window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('/sw.js').catch(() => {});
+                    navigator.serviceWorker.register('/serwist/sw.js', { scope: '/' }).catch(() => {});
                   });
                 } else {
                   navigator.serviceWorker.getRegistrations().then((registrations) => {

@@ -1,20 +1,20 @@
-/**
- * Kardex — Unified history of all stock movements across the system.
- *
- * Sources:
- *   - StockEntry  (purchases, adjustments, returns)
- *   - StockTransfer (inter-branch transfers)
- *   - Sale items (stock decrements on sale completion)
- *   - Withdrawals (stock decrements on product withdrawals)
- */
 
-// ─── Types ──────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+
+
+
 
 export type MovementType =
-  | "entrada"      // StockEntry: purchase, adjustment, return
-  | "salida"       // Sale items, withdrawals
-  | "transferencia" // StockTransfer between branches
-  | "ajuste"       // Manual adjustment
+  | "entrada"
+  | "salida"
+  | "transferencia"
+  | "ajuste"
 
 export type MovementSource =
   | "compra"
@@ -36,20 +36,20 @@ export interface KardexMovement {
   branchName: string | null
   type: MovementType
   source: MovementSource
-  quantity: number        // positive = IN, negative = OUT
+  quantity: number
   title?: string
   stockBefore: number | null
   stockAfter: number | null
   unitPrice: number | null
-  referenceId: string | null  // ID of the source entity (sale, purchase, transfer...)
-  referenceCode: string | null // Human-readable code (purchase code, sale ID, etc.)
+  referenceId: string | null
+  referenceCode: string | null
   clientName?: string | null
   userId: string
   userName: string
   notes: string | null
 }
 
-// ─── Filters ────────────────────────────────────────────────────────────────
+
 
 export interface KardexFilters {
   search?: string | null
@@ -65,7 +65,7 @@ export interface KardexFilters {
   limit?: number
 }
 
-// ─── Summary ────────────────────────────────────────────────────────────────
+
 
 export interface KardexProductSummary {
   productId: string
@@ -74,13 +74,13 @@ export interface KardexProductSummary {
   branchId: string | null
   branchName: string | null
   currentStock: number
-  totalEntries: number      // sum of positive quantities
-  totalExits: number        // sum of negative quantities (absolute value)
-  netMovement: number       // entries - exits
+  totalEntries: number
+  totalExits: number
+  netMovement: number
   lastMovementDate: Date | string | null
 }
 
-// ─── Low stock alert ────────────────────────────────────────────────────────
+
 
 export interface LowStockAlert {
   productId: string
@@ -92,11 +92,11 @@ export interface LowStockAlert {
   currentStock: number
   minimumStock: number
   unit: string
-  deficit: number  // minimumStock - currentStock (positive = below minimum)
+  deficit: number
   category: string | null
 }
 
-// ─── Validation helpers ──────────────────────────────────────────────────────
+
 
 export function classifyMovement(
   source: string | null | undefined,
@@ -105,7 +105,7 @@ export function classifyMovement(
   const q = Number(quantity)
 
   if (q > 0) {
-    // Positive quantity = entry
+
     switch (source) {
       case "compra":
         return { type: "entrada", source: "compra" }
@@ -119,7 +119,7 @@ export function classifyMovement(
         return { type: "entrada", source: "otro" }
     }
   } else {
-    // Negative quantity = exit
+
     switch (source) {
       case "venta":
         return { type: "salida", source: "venta" }
@@ -135,9 +135,9 @@ export function classifyMovement(
   }
 }
 
-/**
- * Get display label for a movement type.
- */
+
+
+
 export function getMovementTypeLabel(type: MovementType): string {
   switch (type) {
     case "entrada":
@@ -151,9 +151,9 @@ export function getMovementTypeLabel(type: MovementType): string {
   }
 }
 
-/**
- * Get display label for a movement source.
- */
+
+
+
 export function getMovementSourceLabel(source: MovementSource): string {
   switch (source) {
     case "compra":

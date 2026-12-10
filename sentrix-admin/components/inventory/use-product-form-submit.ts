@@ -74,8 +74,8 @@ export function useProductFormSubmit({
                 data.brandId = null
       if (typeof data.nextArrivalDate === "string") {
                 const normalizedDate = data.nextArrivalDate.trim()
-                // Use Bolivia noon (UTC-4) so the stored UTC timestamp always falls
-                // on the correct calendar day regardless of server timezone.
+
+
                 data.nextArrivalDate = normalizedDate
                     ? new Date(`${normalizedDate}T12:00:00-04:00`).toISOString()
                     : null
@@ -95,7 +95,7 @@ export function useProductFormSubmit({
       form.reset()
       setImageUrlInput("")
 
-      // Toast de éxito
+
       toast.success(
                 product ? "Producto actualizado" : "Producto creado",
                 {
@@ -106,7 +106,7 @@ export function useProductFormSubmit({
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Error al guardar producto"
 
-      // Verificar diferentes tipos de errores
+
       if (
         errorMessage.includes("Ya existe un producto con el código") ||
                 errorMessage.includes("Ya existe otro producto con el código")

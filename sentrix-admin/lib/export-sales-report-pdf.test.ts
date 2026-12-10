@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { exportSalesReportPDF } from "./export-sales-report-pdf"
 
-// jsPDF se mockea con un Proxy que registra todas las llamadas al doc.
+
 const docCalls: Array<{ method: string; args: unknown[] }> = []
-// Config capturado por el mock de autoTable (para aserciones de body/foot).
+
 const autoTableCalls: Array<{ head: unknown; body: unknown; foot: unknown }> = []
 
 vi.mock("jspdf", () => {
@@ -89,7 +89,7 @@ describe("exportSalesReportPDF", () => {
     exportSalesReportPDF(baseData, opts)
 
     const texts = textCalls()
-    // formatCurrency(8000) = "Bs 8.000" en es-BO
+
     expect(texts.some((t) => t.includes("Efectivo: Bs 8.000 (64.0%)"))).toBe(true)
     expect(texts.some((t) => t.includes("QR: Bs 4.500 (36.0%)"))).toBe(true)
   })
@@ -97,13 +97,13 @@ describe("exportSalesReportPDF", () => {
   it("usa el color por método en los rect de la leyenda", () => {
     exportSalesReportPDF(baseData, opts)
 
-    // roundedRect de la leyenda usa hexToRgb(getPaymentColor(method)):
-    // efectivo #10b981 → 16, 185, 129 (esparcidos como args separados)
+
+
     const fills = docCalls.filter((call) => call.method === "setFillColor")
     expect(
       fills.some((call) => call.args[0] === 16 && call.args[1] === 185 && call.args[2] === 129),
     ).toBe(true)
-    // qr #3b82f6 → 59, 130, 246
+
     expect(
       fills.some((call) => call.args[0] === 59 && call.args[1] === 130 && call.args[2] === 246),
     ).toBe(true)
@@ -144,12 +144,12 @@ describe("exportSalesReportPDF", () => {
       row.map((cell) => String(cell).replace(/\u00A0/g, " ")),
     )
 
-    // body: cada sucursal con monto y % del total
+
     expect(body).toEqual([
       ["Sucursal Centro", "12", "Bs 1.800", "60.0%"],
       ["Sucursal Norte", "8", "Bs 1.200", "40.0%"],
     ])
-    // foot: total general con suma de transacciones y montos
+
     expect(foot).toEqual([
       ["Total general", "20", "Bs 3.000", "100.0%"],
     ])

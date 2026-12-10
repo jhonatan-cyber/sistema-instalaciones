@@ -91,14 +91,14 @@ function getAttendanceDay(date?: string, occurredAt?: string) {
 function buildWhereClause(params: AttendanceListParams, currentUserId: string, isAdmin: boolean): Record<string, unknown> {
   const where: Record<string, unknown> = {}
 
-  // If not admin, only show own attendances
+
   if (!isAdmin) {
     where.userId = currentUserId
   } else if (params.userId) {
     where.userId = params.userId
   }
 
-  // Date filter
+
   if (params.date) {
     const [year, month, day] = params.date.split("-").map(Number)
     const startOfDay = new Date(year, month - 1, day, 0, 0, 0, 0)
@@ -109,7 +109,7 @@ function buildWhereClause(params: AttendanceListParams, currentUserId: string, i
     }
   }
 
-  // Date range filter
+
   if (params.startDate && params.endDate) {
     const [sy, sm, sd] = params.startDate.split("-").map(Number)
     const [ey, em, ed] = params.endDate.split("-").map(Number)
@@ -119,7 +119,7 @@ function buildWhereClause(params: AttendanceListParams, currentUserId: string, i
     }
   }
 
-  // Status filter
+
   if (params.status) {
     where.status = params.status
   }
@@ -193,21 +193,21 @@ export class PrismaGetAttendanceRepository implements GetAttendanceRepository {
 
 export class PrismaCreateAttendanceRepository implements CreateAttendanceRepository {
   async create(input: AttendanceInput): Promise<AttendanceResponse> {
-    // Calculate hours worked if checkIn and checkOut provided
+
     let hoursWorked = 0
     if (input.checkIn && input.checkOut) {
       const checkInTime = new Date(input.checkIn).getTime()
       const checkOutTime = new Date(input.checkOut).getTime()
       let totalHours = (checkOutTime - checkInTime) / (1000 * 60 * 60)
       if (totalHours > 4) {
-        totalHours -= 1.5 // Subtract lunch break
+        totalHours -= 1.5
       }
       hoursWorked = Math.max(0, totalHours)
     }
 
     const attendanceDate = input.date ? new Date(input.date) : new Date()
 
-    // Verify approver exists if provided
+
     let approvedBy = input.approvedBy
     if (approvedBy) {
       const approver = await prisma.user.findUnique({
@@ -257,7 +257,7 @@ export class PrismaCreateAttendanceRepository implements CreateAttendanceReposit
 
 export class PrismaUpdateAttendanceRepository implements UpdateAttendanceRepository {
   async update(id: string, input: AttendanceUpdateInput): Promise<AttendanceResponse> {
-    // Get existing attendance to calculate hours worked
+
     const existing = await prisma.attendance.findUnique({
       where: { id },
     })
@@ -280,7 +280,7 @@ export class PrismaUpdateAttendanceRepository implements UpdateAttendanceReposit
       hoursWorked = Math.max(0, totalHours)
     }
 
-    // Handle approvedBy
+
     let approvedBy = input.approvedBy
     let approvedAt = existing.approvedAt
     if (input.approvedBy !== undefined) {

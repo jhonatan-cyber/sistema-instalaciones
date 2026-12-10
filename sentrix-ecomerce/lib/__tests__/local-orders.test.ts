@@ -77,7 +77,7 @@ describe("LocalOrderManager", () => {
   describe("cleanupOldOrders", () => {
     it("removes old synced orders", () => {
       LocalOrderManager.saveOrder(mockOrder)
-      // Read and rewrite with old date + synced status
+
       const stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]")
       stored[0].createdAt = new Date(Date.now() - 31 * 86400000).toISOString()
       stored[0].status = "synced"

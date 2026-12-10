@@ -8,7 +8,7 @@ interface DashboardAlertsResponse {
   operationalAlerts: DashboardOperationalAlert[]
 }
 
-const ALERTS_REFRESH_INTERVAL = 120_000 // 2 minutes
+const ALERTS_REFRESH_INTERVAL = 120_000
 
 export function useDashboardAlerts(enabled = true) {
   const query = useQuery({

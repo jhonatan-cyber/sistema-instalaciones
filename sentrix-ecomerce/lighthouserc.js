@@ -1,8 +1,8 @@
 module.exports = {
   ci: {
     collect: {
-      // App Router (app/): no hay HTML estático en .next/server/pages; se lanza
-      // el servidor de producción real y se auditan URLs que existen.
+
+
       startServerCommand: "bun run start",
       startServerUrl: "http://localhost:5001",
       url: [
@@ -13,8 +13,8 @@ module.exports = {
       numberOfRuns: 3,
       settings: {
         preset: "desktop",
-        // Para móvil local: `bun run build && bun run start` + `bunx lhci collect --preset=desktop`
-        // cambiado a preset móvil vía --settings.preset=mobile. CI usa desktop (estable).
+
+
         onlyCategories: ["performance", "accessibility", "best-practices", "seo", "pwa"],
       },
     },

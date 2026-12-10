@@ -4,23 +4,23 @@ import { config as loadEnv } from "dotenv"
 import { PrismaClient } from "@prisma/client"
 import { E2E, cleanupE2EData, seedE2EState } from "./e2e-fixtures"
 
-/**
- * Flujos críticos de negocio (e2e).
- *
- * Requisitos:
- *   - PostgreSQL local accesible desde DATABASE_URL (.env)
- *   - Ejecutar con: bun run test:e2e:business (levanta `bun run dev` en :5000)
- *
- * El globalSetup (tests/global-setup.ts) siembra los fixtures; además cada
- * test limpia y resiembra su estado en beforeEach. El modo `serial` garantiza
- * que los tests corran en un solo worker y en orden (el beforeEach comparte la
- * base de datos, así que no puede correr en paralelo).
- */
+
+
+
+
+
+
+
+
+
+
+
+
 test.setTimeout(120_000)
 
 async function gotoLoginPage(page: Page) {
-  // El dev server arranca en frío (turbopack); la primera carga de una ruta
-  // puede devolver 404 transitorio. Se reintenta la navegación.
+
+
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     await page.goto("/login")
     const emailInput = page.getByPlaceholder("usuario@correo.com")
@@ -28,7 +28,7 @@ async function gotoLoginPage(page: Page) {
       await emailInput.waitFor({ state: "visible", timeout: 40_000 })
       return
     } catch {
-      // Reintentar
+
     }
   }
   throw new Error("No se pudo cargar la página /login tras 3 intentos")
@@ -41,7 +41,7 @@ async function loginAs(page: Page) {
   await page.getByRole("button", { name: "Iniciar Sesión" }).click()
 
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 })
-  // La UI protegida está lista cuando la cabecera muestra al usuario
+
   await expect(page.getByText("Vendedor E2E", { exact: true }).first()).toBeVisible({
     timeout: 15_000,
   })
@@ -74,7 +74,7 @@ test.describe("flujos críticos de negocio", () => {
       timeout: 15_000,
     })
 
-    // La sesión quedó activa: una ruta protegida responde autenticada
+
     const response = await page.request.get("/api/sessions/active")
     expect(response.status()).toBe(200)
   })
@@ -87,11 +87,11 @@ test.describe("flujos críticos de negocio", () => {
     await page.goto("/sales/new")
     await expect(page.getByRole("heading", { name: "Nueva Venta" })).toBeVisible()
 
-    // 1. Seleccionar la sucursal (usuario admin)
+
     await page.getByRole("combobox", { name: /Sucursal/ }).click()
     await page.getByRole("option", { name: "Sucursal E2E" }).click()
 
-    // 2. Buscar y agregar el producto del seed (se habilita al elegir sucursal)
+
     const productCombobox = page.getByRole("combobox", {
       name: /Producto/,
     })
@@ -102,24 +102,24 @@ test.describe("flujos críticos de negocio", () => {
       .fill(E2E.productName)
     await page.getByRole("option", { name: /Producto E2E/ }).click()
 
-    // 3. Cliente no registrado (manual)
+
     await page.getByRole("switch", { name: "Cliente no registrado" }).click()
     await page.getByPlaceholder("Nombre del cliente").fill(E2E.clientName)
 
-    // 4. Confirmar la venta
+
     await page.getByRole("button", { name: "Confirmar Venta" }).click()
 
-    // Redirige al listado de ventas. Importante: la URL exacta /sales (no
-    // /sales/new) solo ocurre tras el POST exitoso, así que la venta ya está
-    // persistida cuando continuamos.
+
+
+
     await expect(page).toHaveURL(/\/sales(?:\?.*)?$/, { timeout: 15_000 })
 
-    // 5. Verificar persistencia vía API (usa la misma sesión del navegador)
+
     const search = encodeURIComponent(E2E.clientName)
     const salesResponse = await page.request.get(`/api/sales?search=${search}`)
     expect(salesResponse.ok()).toBeTruthy()
     const sales = (await salesResponse.json()) as any[]
-    // El formulario normaliza el nombre con capitalizeWords ("Cliente E2E" -> "Cliente E2e")
+
     const sale = sales.find(
       (s) => s.clientName?.toLowerCase() === E2E.clientName.toLowerCase(),
     )
@@ -131,7 +131,7 @@ test.describe("flujos críticos de negocio", () => {
     expect(sale.items).toHaveLength(1)
     expect(sale.items[0].quantity).toBe(1)
 
-    // Stock descontado: 5 -> 4
+
     const productsResponse = await page.request.get(
       `/api/products?search=${E2E.productCode}&grouped=true`,
     )
@@ -141,7 +141,7 @@ test.describe("flujos críticos de negocio", () => {
     const product = products.find((p: any) => p.code === E2E.productCode)
     expect(product?.totalStock ?? product?.stock).toBe(E2E.initialStock - 1)
 
-    // La caja abierta registró el ingreso en efectivo
+
     const cashResponse = await page.request.get("/api/cash-records")
     expect(cashResponse.ok()).toBeTruthy()
     const records = (await cashResponse.json()) as any[]
@@ -157,29 +157,29 @@ test.describe("flujos críticos de negocio", () => {
 
     await page.goto("/cash")
 
-    // Aislar el registro de caja del seed filtrando por sucursal
+
     await expect(page.locator("#cash-branch-filter")).toBeVisible()
     await page.locator("#cash-branch-filter").click()
     await page.getByRole("option", { name: "Sucursal E2E" }).click()
 
-    // La tarjeta de la caja abierta tiene botón "Cerrar"
+
     const closeButton = page.getByRole("button", { name: "Cerrar", exact: true })
     await expect(closeButton).toBeVisible()
 
-    // Abrir el diálogo de cierre y contar el efectivo (apertura 100, sin ventas)
+
     await closeButton.click()
     await expect(page.getByText("Cierre de Caja", { exact: true })).toBeVisible()
     await page.locator("#finalCashCount").fill(String(E2E.openingBalance))
 
-    // Confirmar el cierre
+
     await page.getByRole("button", { name: "Cerrar Caja", exact: true }).click()
 
-    // La tarjeta pasa a estado "Cerrada"
+
     await expect(page.getByText("Cerrada", { exact: true })).toBeVisible({
       timeout: 15_000,
     })
 
-    // Verificar vía API que la caja quedó cerrada
+
     const cashResponse = await page.request.get("/api/cash-records")
     expect(cashResponse.ok()).toBeTruthy()
     const records = (await cashResponse.json()) as any[]

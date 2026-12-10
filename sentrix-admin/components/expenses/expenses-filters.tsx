@@ -31,7 +31,7 @@ export function ExpensesFilters({
         <div className="md:rounded-lg md:border md:bg-card md:text-card-foreground md:shadow-sm">
             <div className="p-0 md:p-4">
                 <div className="flex flex-col lg:flex-row gap-4 items-center">
-                    {/* Búsqueda principal */}
+
                     <div className="relative flex-1 w-full lg:w-auto">
                         <label htmlFor="search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
                         <div className="relative mt-1">
@@ -55,7 +55,7 @@ export function ExpensesFilters({
                         </div>
                     </div>
 
-                    {/* Filtros en dos columnas en mobile */}
+
                     <div className="grid grid-cols-2 gap-2 w-full lg:w-auto lg:flex lg:flex-wrap lg:items-center">
                         <div className="flex flex-col gap-1 min-w-[140px]">
                             <label htmlFor="category-filter" className="text-xs font-medium text-muted-foreground">Categoría:</label>

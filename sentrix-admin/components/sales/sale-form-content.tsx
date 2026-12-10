@@ -18,7 +18,7 @@ import { Form } from "@/components/ui/form";
 import { toast } from "sonner";
 import { getProductForBranch } from "./sale-product-utils";
 
-// Re-export types for backward compatibility
+
 export type { SaleFormData, SaleItemForm } from "./use-sale-form-logic";
 
 function formatTimeAgo(timestamp: number): string {
@@ -51,7 +51,7 @@ export function SaleFormContent({
     form,
     fields,
     isSubmitting,
-    
+
     clients,
     branches,
     openCashBranchIds,
@@ -74,13 +74,13 @@ export function SaleFormContent({
     handleProductSelect,
     handleAddItem,
     handleRemoveItem,
-    
-    
+
+
     onSubmit,
     setValidateProducts,
   } = useSaleFormLogic({ sale, isDuplicate, quotation, onSuccess, user });
 
-  // ─── Auto-draft persistence (only for new sales, not editing) ────────
+
 
   const draftHook = useSaleDraft({
     userId: user?.id,
@@ -90,11 +90,11 @@ export function SaleFormContent({
     _restoreSignal: number;
   };
 
-  // Use ref to access latest draft hook without re-subscribing the effect
+
   const draftHookRef = useRef(draftHook);
   draftHookRef.current = draftHook;
 
-  // Track whether form has been initialized so we don't save defaults as draft
+
   const [formInitialized, setFormInitialized] = useState(false);
 
   useEffect(() => {
@@ -106,7 +106,7 @@ export function SaleFormContent({
     return () => window.removeEventListener("beforeunload", warnUnsaved);
   }, [form.formState.isDirty, isSubmitting]);
 
-  // Auto-save form state to draft via subscription (no extra re-renders)
+
   useEffect(() => {
     if (formInitialized) return;
     const subscription = form.watch((value) => {
@@ -115,17 +115,17 @@ export function SaleFormContent({
     return () => subscription.unsubscribe();
   }, [form, formInitialized]);
 
-  // Mark form as initialized once the first data load completes
+
   useEffect(() => {
     if (formInitialized) return;
     if (sale || quotation || clients.length > 0) {
-      // Small delay to ensure form.reset() has run
+
       const timer = setTimeout(() => setFormInitialized(true), 100);
       return () => clearTimeout(timer);
     }
   }, [sale, quotation, clients.length, formInitialized]);
 
-  // Restore draft into form when user clicks "Restaurar"
+
   useEffect(() => {
     if (_restoreSignal <= 0 || !draftHook.draft) return;
     const d = draftHook.draft;
@@ -143,11 +143,11 @@ export function SaleFormContent({
     });
   }, [_restoreSignal]);
 
-  // Wrap onSubmit to clear draft after success
+
   const handleSubmit = async (data: SaleFormData) => {
     await onSubmit(data);
-    // If onSubmit succeeded (no toast.error), clear draft
-    // We clear it optimistically since onSuccess redirects away
+
+
     if (!sale || isDuplicate) {
       draftHook.clearDraft();
     }
@@ -169,15 +169,15 @@ export function SaleFormContent({
 
   const availableProducts = searchedProducts;
 
-  // Update products for stock validation in submit
+
   useEffect(() => {
     setValidateProducts(availableProducts);
   }, [availableProducts, setValidateProducts]);
 
   const filteredProducts = useMemo(() => {
     if (isAdmin && !selectedBranchId) return [];
-    // Use the same branch value that drives the API request. For non-admins this
-    // field is populated from the authenticated user's assigned branch.
+
+
     const branchToFilter = selectedBranchId;
     if (!branchToFilter || branchToFilter === "none") return [];
     if (!openCashBranchIds.includes(branchToFilter)) return [];
@@ -241,7 +241,7 @@ export function SaleFormContent({
           onSubmit={form.handleSubmit(handleSubmit)}
           className="space-y-5 pb-8"
         >
-          {/* Draft restoration banner */}
+
           {hasDraft && draft && !sale && (
             <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
               <FileText className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />

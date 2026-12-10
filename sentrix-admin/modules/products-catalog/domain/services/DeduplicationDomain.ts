@@ -1,7 +1,7 @@
-/**
- * DeduplicationDomain - Pure domain logic for product catalog deduplication
- * NO Prisma imports - this is business logic only
- */
+
+
+
+
 
 import { normalizeProductPhotos } from "./CatalogSyncService"
 import { getCategorySemanticKey } from "@/modules/categories/domain/services/CategoryDomainService"
@@ -52,17 +52,17 @@ export interface CatalogForDeduplication {
   supplierId: string | null
 }
 
-/**
- * Normalize text for comparison
- */
+
+
+
 export function normalizeText(value: string | null | undefined): string {
   return getCategorySemanticKey(value ?? "")
 }
 
-/**
- * Generate deduplication key for a catalog
- * Returns null if catalog doesn't have sufficient data for matching
- */
+
+
+
+
 export function getCatalogDeduplicationKey(catalog: CatalogForDeduplication): string | null {
   const name = getCatalogNameKey(catalog)
   const model = getCatalogModelKey(catalog)
@@ -71,7 +71,7 @@ export function getCatalogDeduplicationKey(catalog: CatalogForDeduplication): st
 
   if (!name) return null
 
-  // Without a model, require category + subcategory + brand to reduce false merges
+
   if (!model && (!brand || !subcategory)) return null
 
   return [
@@ -108,9 +108,9 @@ function getCatalogSubcategoryKey(catalog: CatalogForDeduplication): string {
   return Array.from(new Set(subcategoryIds)).sort().join("|")
 }
 
-/**
- * Get total stock for a catalog
- */
+
+
+
 export function getCatalogStock(catalog: CatalogForDeduplication): number {
   if (catalog.inventories.length > 0) {
     return catalog.inventories.reduce((total, inventory) => total + inventory.stock, 0)
@@ -121,9 +121,9 @@ export function getCatalogStock(catalog: CatalogForDeduplication): number {
   }, 0)
 }
 
-/**
- * Get all branch IDs for a catalog
- */
+
+
+
 export function getCatalogBranches(catalog: CatalogForDeduplication): string[] {
   return Array.from(
     new Set(
@@ -134,10 +134,10 @@ export function getCatalogBranches(catalog: CatalogForDeduplication): string[] {
   )
 }
 
-/**
- * Calculate deduplication score for a catalog
- * Higher score = more complete data = better candidate for canonical
- */
+
+
+
+
 export function getCatalogScore(catalog: CatalogForDeduplication): number {
   const relationCount =
     catalog._count.sourceProducts +
@@ -160,13 +160,13 @@ export function getCatalogScore(catalog: CatalogForDeduplication): number {
   return relationCount * 10 + dataScore
 }
 
-/**
- * Pick canonical catalog from a group
- * Selection criteria:
- * 1. Highest score (more relations + more complete data)
- * 2. Oldest created date
- * 3. Alphabetical name
- */
+
+
+
+
+
+
+
 export function pickCanonicalCatalog(
   catalogs: CatalogForDeduplication[],
 ): CatalogForDeduplication {
@@ -181,10 +181,10 @@ export function pickCanonicalCatalog(
   })[0]
 }
 
-/**
- * Merge two catalog snapshots for deduplication
- * Returns the merged data without persisting
- */
+
+
+
+
 export function mergeCatalogSnapshots(
   canonical: CatalogForDeduplication,
   duplicate: CatalogForDeduplication,
@@ -216,9 +216,9 @@ export function mergeCatalogSnapshots(
   }
 }
 
-/**
- * Group catalogs by deduplication key
- */
+
+
+
 export function groupCatalogsByDeduplicationKey(
   catalogs: CatalogForDeduplication[],
 ): Map<string, CatalogForDeduplication[]> {

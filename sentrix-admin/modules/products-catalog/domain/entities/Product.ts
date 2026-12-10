@@ -1,4 +1,4 @@
-// Framework-agnostic product entity types
+
 export interface Product {
   id: string
   code: string

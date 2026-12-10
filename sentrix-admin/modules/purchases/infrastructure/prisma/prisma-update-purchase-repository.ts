@@ -60,7 +60,7 @@ export class PrismaUpdatePurchaseRepository implements UpdatePurchaseRepository 
         throw new PurchaseDomainError("Compra no encontrada", 404);
       }
 
-      // Determine if old status had stock/cash effects
+
       const oldHadEffects = hasStockEffect(oldPurchase.status);
 
       if (oldHadEffects) {
@@ -128,7 +128,7 @@ export class PrismaUpdatePurchaseRepository implements UpdatePurchaseRepository 
         },
       });
 
-      // Determine if new status has stock/cash effects
+
       if (newHasEffects) {
         await applyPurchaseStockAdjustments(tx, resolvedItems);
         await createStockEntriesForPurchase(tx, {

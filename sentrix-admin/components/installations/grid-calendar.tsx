@@ -41,23 +41,23 @@ interface GridCalendarProps {
 export function GridCalendar({
   sales,
   isLoading,
-  
-  
+
+
   onDateSelect,
 }: GridCalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
 
-  // Update current time every minute to refresh overdue status
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
-    }, 60000); // Update every minute
+    }, 60000);
 
     return () => clearInterval(timer);
   }, []);
 
-  // Obtener días del mes actual
+
   const monthDays = useMemo(() => {
     const start = startOfMonth(currentMonth);
     const end = endOfMonth(currentMonth);
@@ -67,7 +67,7 @@ export function GridCalendar({
     return eachDayOfInterval({ start: startDate, end: endDate });
   }, [currentMonth]);
 
-  // Agrupar ventas por día
+
   const salesByDay = useMemo(() => {
     const grouped: { [key: string]: Sale[] } = {};
 
@@ -85,21 +85,21 @@ export function GridCalendar({
     return grouped;
   }, [sales]);
 
-  // Obtener ventas para un día específico
+
   const getSalesForDay = (day: Date) => {
     const dateKey = format(day, "yyyy-MM-dd");
     return salesByDay[dateKey] || [];
   };
 
-  // Obtener color según estado
+
   const getStatusColor = (sale: Sale) => {
     const status = normalizeInstallationStatus(sale.installationStatus);
 
-    // Verificar si está atrasada (solo para servicios técnicos con lógica de turno)
+
     if (sale.installationScheduledAt && !isInstallationTerminal(status)) {
       const scheduledDate = new Date(sale.installationScheduledAt);
 
-      // Solo aplicar lógica de turno para servicios técnicos
+
       if (sale.serviceType === "technical_visit" && sale.shift) {
         const today = new Date();
         const isToday = scheduledDate.toDateString() === today.toDateString();
@@ -107,21 +107,21 @@ export function GridCalendar({
         if (isToday) {
           const currentHour = currentTime.getHours();
 
-          // Turno mañana (8:00 - 12:00): atrasado después de las 12:00
+
           if (sale.shift === "morning" && currentHour >= 12) {
             return "bg-red-50 text-red-800 border-red-200 font-medium";
           }
 
-          // Turno tarde (14:00 - 18:00): atrasado después de las 18:00
+
           if (sale.shift === "afternoon" && currentHour >= 18) {
             return "bg-red-50 text-red-800 border-red-200 font-medium";
           }
         } else if (scheduledDate < currentTime) {
-          // Si es un día anterior, está atrasado
+
           return "bg-red-50 text-red-800 border-red-200 font-medium";
         }
       } else {
-        // Para instalaciones normales, usar la lógica anterior
+
         if (scheduledDate < currentTime) {
           return "bg-red-50 text-red-800 border-red-200 font-medium";
         }
@@ -131,14 +131,14 @@ export function GridCalendar({
     return getInstallationStatusColor(status);
   };
 
-  // Navegación de meses
+
   const navigateMonth = (direction: "prev" | "next") => {
     setCurrentMonth((prev) =>
       direction === "prev" ? subMonths(prev, 1) : addMonths(prev, 1)
     );
   };
 
-  // Manejar clic en día
+
   const handleDayClick = (day: Date) => {
     if (onDateSelect) {
       onDateSelect(day);
@@ -167,7 +167,7 @@ export function GridCalendar({
 
   return (
     <div className="space-y-6">
-      {/* Contenedor sin Card en móvil, pero manteniendo el estilo original */}
+
       <div className="-mx-4 sm:mx-0">
         <div className="px-4 sm:px-6 py-3 sm:py-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -205,7 +205,7 @@ export function GridCalendar({
         </div>
 
         <div className="px-3 sm:px-6 pb-4 sm:pb-6">
-          {/* Días de la semana */}
+
           <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-2">
             {["L", "M", "X", "J", "V", "S", "D"].map((day, index) => (
               <div
@@ -218,7 +218,7 @@ export function GridCalendar({
             ))}
           </div>
 
-          {/* Cuadrícula de días */}
+
           <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
             {monthDays.map((day, index) => {
               const daySales = getSalesForDay(day);
@@ -244,7 +244,7 @@ export function GridCalendar({
                     hover:shadow-md active:scale-95 sm:hover:scale-[1.02]
                   `}
                 >
-                  {/* Número del día */}
+
                   <div
                     className={`
                     text-xs sm:text-sm font-bold mb-1
@@ -255,24 +255,24 @@ export function GridCalendar({
                     {format(day, "d")}
                   </div>
 
-                  {/* Indicador de día actual */}
+
                   {isToday && (
                     <div className="absolute top-1 right-1">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-600 rounded-full animate-pulse"></div>
                     </div>
                   )}
 
-                  {/* Indicador de eventos */}
+
                   {hasEvents && (
                     <div className="space-y-0.5 sm:space-y-1">
-                      {/* Versión móvil simplificada */}
+
                       <div className="sm:hidden">
                         <div className="flex items-center justify-center">
                           <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
                             <span className="text-[9px] text-white font-bold">{daySales.length}</span>
                           </div>
                         </div>
-                        {/* Indicador de tipo de servicio en móvil */}
+
                         <div className="flex justify-center mt-1">
                           <div className="flex gap-0.5">
                             {daySales.slice(0, 3).map((sale, saleIndex) => (
@@ -291,7 +291,7 @@ export function GridCalendar({
                         </div>
                       </div>
 
-                      {/* Versión desktop con detalles */}
+
                       <div className="hidden sm:block">
                         <div className="flex items-center gap-1 mb-1">
                           <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
@@ -301,7 +301,7 @@ export function GridCalendar({
                           </span>
                         </div>
 
-                        {/* Mostrar hasta 2 eventos */}
+
                         {daySales.slice(0, 2).map((sale, saleIndex) => (
                           <div
                             key={saleIndex}
@@ -314,27 +314,27 @@ export function GridCalendar({
                               {sale.clientName || "Cliente"}
                             </div>
 
-                            {/* Tipo de servicio */}
+
                             <div className="text-[10px] font-medium truncate">
                               {sale.serviceType === "technical_visit" ? "Servicio Técnico" : "Instalación"}
                             </div>
 
-                            {/* Horario */}
+
                             <div className="text-[10px] truncate">
                               {(() => {
-                                // Para servicios técnicos, mostrar el horario del turno si no hay hora específica
+
                                 if (sale.serviceType === "technical_visit") {
                                   if (sale.shift) {
                                     return sale.shift === "morning" ? "08:00-12:00" : "14:00-18:00";
                                   }
                                 }
 
-                                // Para instalaciones o si hay horarios específicos
+
                                 if (sale.timeStart && sale.timeEnd) {
                                   return `${sale.timeStart}-${sale.timeEnd}`;
                                 }
 
-                                // Si solo hay fecha programada, mostrar la hora
+
                                 if (sale.installationScheduledAt) {
                                   return new Date(sale.installationScheduledAt).toLocaleTimeString("es-ES", {
                                     hour: "2-digit",
@@ -357,7 +357,7 @@ export function GridCalendar({
                           </div>
                         ))}
 
-                        {/* Indicador de más eventos */}
+
                         {daySales.length > 2 && (
                           <div className="text-xs text-gray-500 font-medium">
                             +{daySales.length - 2} más
@@ -373,7 +373,7 @@ export function GridCalendar({
         </div>
       </div>
 
-      {/* Leyenda y estadísticas - Oculta en móvil */}
+
       <div className="hidden md:block">
         <CalendarLegend sales={sales} />
       </div>

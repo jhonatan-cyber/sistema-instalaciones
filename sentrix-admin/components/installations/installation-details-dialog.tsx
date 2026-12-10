@@ -72,7 +72,7 @@ export function InstallationDetailsDialog({
   const handleDownloadPDF = () =>
     downloadInstallationPdf(sale, printRef.current);
 
-  // Debug: Log the sale data when dialog opens
+
   useEffect(() => {
     if (open && sale) {
       logger.info("InstallationDetailsDialog - sale data", { sale });
@@ -92,22 +92,22 @@ export function InstallationDetailsDialog({
 
   const saleKits = sale.kits as SaleKitItem[] | undefined;
 
-  // Verificar si el usuario puede finalizar esta instalación
+
   const canCompleteInstallation = () => {
     if (!user) return false;
 
-    // Administradores pueden finalizar cualquier instalación
+
     const isAdmin =
       user.role?.toLowerCase() === "admin" ||
       user.role?.toLowerCase() === "administrador";
     if (isAdmin) return true;
 
-    // Técnicos solo pueden finalizar instalaciones donde están asignados
+
     if (sale.installers && sale.installers.length > 0) {
       return sale.installers.some((installer) => installer.id === user.id);
     }
 
-    // Si no hay instaladores asignados, verificar por installerName (legacy)
+
     if (sale.installerName && user.firstName && user.lastName) {
       const userFullName = `${user.firstName} ${user.lastName}`;
       return sale.installerName.includes(userFullName);
@@ -138,7 +138,7 @@ export function InstallationDetailsDialog({
   }) => {
     if (!onUpdateStatus) return;
 
-    // Verificar permisos antes de proceder
+
     if (!canCompleteInstallation()) {
       logger.warn("Usuario sin permisos intentando completar instalación");
       return;
@@ -147,12 +147,12 @@ export function InstallationDetailsDialog({
     setShowCompleteDialog(false);
     setIsUpdating(true);
     try {
-      // Convertir productos seleccionados al formato esperado por la API
+
       const saleData = {
         items: data.products.map((product) => ({
           productId: product.productId,
           quantity: product.selectedQuantity,
-          price: 0, // Default price since it's not provided by the dialog
+          price: 0,
         })),
         discount: 0,
         iva: 0,
@@ -255,7 +255,7 @@ export function InstallationDetailsDialog({
                   onClick: () => {
                     logger.info("🚨 Botón cancelar clickeado en detalle");
                     if (onRequestCancel) onRequestCancel(sale);
-                    onOpenChange(false); // Cerrar el detalle para que el confirm se vea bien
+                    onOpenChange(false);
                   },
                   disabled: isUpdating,
                   className:
@@ -266,7 +266,7 @@ export function InstallationDetailsDialog({
         ]}
       >
         <div className="space-y-4 sm:space-y-6 md:space-y-8">
-          {/* Status Badge */}
+
           <div className="flex justify-center">
             <Badge
               variant="outline"
@@ -283,7 +283,7 @@ export function InstallationDetailsDialog({
             </Badge>
           </div>
 
-          {/* Solo mostrar información específica si está pendiente */}
+
           {isInstallationInfoPending(sale.installationStatus) ? (
             <>
               <InstallationPendingDetailsSection sale={sale} />
@@ -293,15 +293,15 @@ export function InstallationDetailsDialog({
                 serviceType={sale.serviceType}
               />
 
-              {/* Trabajos a realizar + aviso cobro extra */}
+
               {workScopeSection}
 
-              {/* Descripción/Notas del servicio - Ancho completo */}
+
               {(sale.installationDetails ||
                 (sale.serviceType === "technical_visit" &&
                   (sale.technicalDescription || sale.technicalDiagnosis))) && (
                 <section className="space-y-3 sm:space-y-4">
-                  {/* Motivo del servicio técnico (si existe) */}
+
                   {sale.serviceType === "technical_visit" &&
                     sale.technicalDescription && (
                       <>
@@ -328,7 +328,7 @@ export function InstallationDetailsDialog({
                       </>
                     )}
 
-                  {/* Notas del servicio (si existen) */}
+
                   {sale.installationDetails && (
                     <>
                       <h3 className="flex items-center gap-2 font-semibold text-primary border-b pb-2 text-sm sm:text-base">
@@ -349,7 +349,7 @@ export function InstallationDetailsDialog({
             <>
               <InstallationScheduledDetailsSection sale={sale} />
 
-              {/* Trabajos a realizar + aviso cobro extra */}
+
               {workScopeSection}
 
               <InstallationKitsSection
@@ -357,14 +357,14 @@ export function InstallationDetailsDialog({
                 serviceType={sale.serviceType}
               />
 
-              {/* Información de inicio de instalación - Solo para instalaciones en progreso */}
+
               {isInstallationInProgress(sale.installationStatus) && (
                 <InstallationProgressSection sale={sale} />
               )}
 
               <InstallationCompletionSection sale={sale} />
 
-              {/* Notas Adicionales */}
+
               {sale.notes && (
                 <section>
                   <h4 className="flex items-center gap-2 font-medium text-xs sm:text-sm text-muted-foreground mb-2">
@@ -380,8 +380,8 @@ export function InstallationDetailsDialog({
           )}
         </div>
 
-        {/* Vista de impresión - Copiada del formato de Cotizaciones */}
-        {/* Vista de impresión - Copiada del formato de Cotizaciones */}
+
+
         <InstallationPrint ref={printRef} sale={sale} />
       </ModalLayout>
 

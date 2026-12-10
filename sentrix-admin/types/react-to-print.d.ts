@@ -1,8 +1,9 @@
 declare module 'react-to-print' {
-    import { ReactInstance } from 'react';
+    import { ReactInstance, RefObject } from 'react';
 
     export interface UseReactToPrintOptions {
-        content: () => ReactInstance | null;
+        content?: () => ReactInstance | null;
+        contentRef?: RefObject<Element | Text | null | undefined>;
         documentTitle?: string;
         onBeforeGetContent?: () => void | Promise<void>;
         onBeforePrint?: () => void | Promise<void>;

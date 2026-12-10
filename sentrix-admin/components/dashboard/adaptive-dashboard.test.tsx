@@ -66,7 +66,7 @@ describe("AdaptiveDashboard", () => {
   it("renders skeletons while loading", () => {
     mockHook({ isLoading: true });
     const { container } = render(<AdaptiveDashboard />);
-    // 4 + 3 skeletons
+
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThanOrEqual(7);
   });
 
@@ -141,7 +141,7 @@ describe("AdaptiveDashboard", () => {
       const first = screen.getByText(/Última actualización:/).textContent;
       expect(first).toMatch(/Última actualización: \d{1,2}:\d{2}/);
 
-      // Refetch en curso: se mantiene el último valor conocido
+
       mockHook({
         availableModules: ["sales"],
         dashboardData: {
@@ -152,7 +152,7 @@ describe("AdaptiveDashboard", () => {
       rerender(<AdaptiveDashboard />);
       expect(screen.getByText(/Última actualización:/).textContent).toBe(first);
 
-      // Termina el refetch 5 min después → la hora se actualiza
+
       vi.setSystemTime(new Date(2026, 7, 11, 13, 50));
       mockHook({
         availableModules: ["sales"],
@@ -186,7 +186,7 @@ describe("AdaptiveDashboard", () => {
     });
     render(<AdaptiveDashboard />);
 
-    // sales + inventory are primary (priority), cash + clients secondary
+
     expect(screen.getByText("Ventas de Hoy")).toBeInTheDocument();
     expect(screen.getByText("Productos en Stock")).toBeInTheDocument();
     expect(screen.getByText("Cajas Abiertas")).toBeInTheDocument();
@@ -207,8 +207,8 @@ describe("AdaptiveDashboard", () => {
     });
     render(<AdaptiveDashboard />);
     expect(screen.getByText(/Mostrando datos de 1 módulo:/)).toBeInTheDocument();
-    // La etiqueta del footer es exactamente "Gastos" (no confundir con el
-    // título del widget "Gastos del Mes")
+
+
     expect(screen.getByText(/^Gastos$/)).toBeInTheDocument();
   });
 

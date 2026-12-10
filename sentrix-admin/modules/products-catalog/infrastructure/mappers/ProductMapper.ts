@@ -1,4 +1,4 @@
-// ProductMapper - Maps Prisma entities to DTOs
+
 import type { ProductEntity } from "../../application/ports/ProductRepository"
 import type { ProductDTO } from "../../application/dto/ProductDTO"
 import type { ProductCatalogEntity } from "../../application/ports/ProductCatalogRepository"
@@ -6,37 +6,37 @@ import type { ProductCatalogDTO } from "../../application/dto/ProductDTO"
 import type { InventoryEntity } from "../../application/ports/InventoryRepository"
 import type { InventoryDTO } from "../../application/dto/ProductDTO"
 
-/**
- * Serializes a Date to an ISO string but ensures the date portion reflects
- * the Bolivia calendar day (UTC-4), not the UTC day.
- *
- * For date-only fields (nextArrivalDate, saleStartDate, saleEndDate) that are
- * stored as DateTime in Postgres (always UTC), the plain .toISOString() can
- * return "2026-08-04T00:00:00.000Z" which a client running on UTC-4 would
- * read as "2026-08-03T20:00:00" — showing the previous day in a date picker.
- *
- * By keeping the full ISO string but ensuring the stored time is noon Bolivia
- * (16:00 UTC) any .slice(0,10) extraction will yield the correct local date.
- * If the value was already stored correctly we just forward the ISO string as-is.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
 function toBoliviaDateIso(value: Date | string | null | undefined): string | null {
   if (!value) return null
   const d = value instanceof Date ? value : new Date(value)
   if (isNaN(d.getTime())) return null
-  // Extract the calendar date in Bolivia (UTC-4) and return a noon-Bolivia ISO.
+
   const boliviaDate = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/La_Paz",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(d)
-  // Return as a Bolivia-noon timestamp so that any slice(0,10) yields the right day.
+
   return new Date(`${boliviaDate}T12:00:00-04:00`).toISOString()
 }
 
-/**
- * Admin product query type (migrated from admin-compat.ts)
- */
+
+
+
 export type AdminProductQuery = {
   search?: string
   categoryId?: string | null
@@ -48,12 +48,12 @@ export type AdminProductQuery = {
   activeOnly?: boolean
 }
 
-/**
- * Maps a Product Prisma entity to ProductDTO
- * Handles both new brand relations and legacy string brand
- */
+
+
+
+
 export function mapProductToDTO(entity: ProductEntity): ProductDTO {
-  // brand puede ser el objeto relación { id, name, ... } o un string legacy
+
   const brandObj = entity.brand && typeof entity.brand === "object" ? entity.brand as Record<string, unknown> : null
   const brandName = (brandObj?.name as string | null) ?? (typeof entity.brand === "string" ? entity.brand : null) ?? entity.brandText ?? null
   const parentCategory = entity.parent && typeof entity.parent === "object" ? entity.parent as Record<string, unknown> : null
@@ -89,9 +89,9 @@ export function mapProductToDTO(entity: ProductEntity): ProductDTO {
   }
 }
 
-/**
- * Maps a ProductCatalog Prisma entity to ProductCatalogDTO
- */
+
+
+
 export function mapProductCatalogToDTO(entity: ProductCatalogEntity): ProductCatalogDTO {
   return {
     id: entity.id,
@@ -121,9 +121,9 @@ export function mapProductCatalogToDTO(entity: ProductCatalogEntity): ProductCat
   }
 }
 
-/**
- * Maps an Inventory Prisma entity to InventoryDTO
- */
+
+
+
 export function mapInventoryToDTO(entity: InventoryEntity, branchName?: string | null): InventoryDTO {
   return {
     id: entity.id,
@@ -137,9 +137,9 @@ export function mapInventoryToDTO(entity: InventoryEntity, branchName?: string |
   }
 }
 
-/**
- * Builds the where clause for product queries (migrated from admin-compat.ts)
- */
+
+
+
 export function buildAdminProductWhere(filter: {
   search?: string
   categoryId?: string | null
@@ -211,24 +211,24 @@ export function buildAdminProductWhere(filter: {
     clauses.push({ branchId: filter.branchId })
   }
 
-  // Note: lowStock filter needs to be applied after fetching
-  // because Prisma doesn't support comparing two columns directly in the same model
+
+
 
   if (clauses.length === 0) return {}
   if (clauses.length === 1) return clauses[0]
   return { AND: clauses }
 }
 
-/**
- * Filters products by low stock after fetching
- */
+
+
+
 export function filterLowStock<T extends { stock: number; minimumStock: number }>(products: T[]): T[] {
   return products.filter((p) => p.stock <= p.minimumStock)
 }
 
-// ============================================================================
-// Grouping and serialization for export - migrated from lib-compat
-// ============================================================================
+
+
+
 
 function getAdminProductGroupKey(product: {
   catalogProductId?: string | null
@@ -278,9 +278,9 @@ function compareAdminProducts(a: { branch?: { name?: string | null } | null; cre
   return dateA - dateB
 }
 
-/**
- * Serialize a single admin product (migrated from admin-compat.ts)
- */
+
+
+
 export function serializeAdminProduct(product: Record<string, unknown>) {
   const brandObj = product.brand && typeof product.brand === "object" ? product.brand as Record<string, unknown> : null
   const brandName = (brandObj?.name as string | null) ?? (typeof product.brand === "string" ? product.brand as string : null) ?? (product.brandText as string | null) ?? null
@@ -330,9 +330,9 @@ export function serializeAdminProduct(product: Record<string, unknown>) {
   }
 }
 
-/**
- * Serialize grouped admin products for export
- */
+
+
+
 export function serializeGroupedAdminProducts(products: Record<string, unknown>[]) {
   const grouped = new Map<string, Record<string, unknown>[]>()
 
@@ -351,8 +351,8 @@ export function serializeGroupedAdminProducts(products: Record<string, unknown>[
     .map((group) => {
       const sortedGroup = [...group].sort((a, b) => compareAdminProducts(a as { branch?: { name?: string | null } | null; createdAt: Date | string }, b as { branch?: { name?: string | null } | null; createdAt: Date | string }))
 
-      // Dedupe rows by branch inside a group. If duplicates exist in the same
-      // branch, keep the newest one to avoid inflating stock totals.
+
+
       const byBranch = new Map<string, Record<string, unknown>>()
       for (const product of sortedGroup) {
         const branchId =
@@ -403,9 +403,9 @@ export function serializeGroupedAdminProducts(products: Record<string, unknown>[
     .sort((a, b) => (a.name as string).localeCompare(b.name as string, "es"))
 }
 
-// ============================================================================
-// Inventory metrics - migrated from lib/products/inventory-metrics.ts
-// ============================================================================
+
+
+
 
 type InventoryEntry = {
   id: string
@@ -433,9 +433,9 @@ type InventoryEntry = {
   }
 }
 
-/**
- * Groups inventory entries by catalog product
- */
+
+
+
 export function groupInventoryEntriesByCatalog(entries: InventoryEntry[]) {
   const grouped = new Map<
     string,
@@ -484,9 +484,9 @@ export function groupInventoryEntriesByCatalog(entries: InventoryEntry[]) {
   return Array.from(grouped.values())
 }
 
-/**
- * Get summary statistics by catalog product
- */
+
+
+
 export function getInventorySummaryByCatalog(entries: InventoryEntry[]) {
   const products = groupInventoryEntriesByCatalog(entries)
   const totalInvestment = products.reduce((sum, product) => {
@@ -508,9 +508,9 @@ export function getInventorySummaryByCatalog(entries: InventoryEntry[]) {
   }
 }
 
-/**
- * Deduplicate admin products for export (migrated from admin-compat.ts)
- */
+
+
+
 export function dedupeAdminProductsForExport<T extends {
   code: string
   brand?: string | null

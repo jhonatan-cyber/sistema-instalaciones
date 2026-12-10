@@ -44,7 +44,7 @@ export function SaleFormDialog({
     form,
     fields,
     isSubmitting,
-    
+
     clients,
     setClients,
     branches,
@@ -68,13 +68,13 @@ export function SaleFormDialog({
     handleProductSelect,
     handleAddItem,
     handleRemoveItem,
-    
-    
+
+
     onSubmit,
     setValidateProducts,
   } = useSaleFormLogic({ sale, quotation, onSuccess: () => { onSuccess(); onOpenChange(false) }, user })
 
-  // Load data when dialog opens
+
   useEffect(() => {
     if (!open) return
 
@@ -87,7 +87,7 @@ export function SaleFormDialog({
     fetchOpenCashBranches()
   }, [open])
 
-  // Fetch products when branch changes
+
   const selectedBranchId = form.watch("branchId")
 
   useEffect(() => {

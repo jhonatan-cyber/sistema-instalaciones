@@ -85,7 +85,7 @@ export function ConfirmDialog({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="w-full max-w-[calc(100%-1rem)] sm:max-w-md p-0 overflow-hidden rounded-lg z-[50]">
-        {/* Header con gradiente */}
+
         <div
           className={`bg-gradient-to-r ${config.gradient} ${config.text} px-4 py-4 sm:-mx-0 sm:-mt-0 rounded-t-lg`}
         >
@@ -104,14 +104,14 @@ export function ConfirmDialog({
           </div>
         </div>
 
-        {/* Content */}
+
         {children && (
           <div className="px-4 py-4 text-sm text-muted-foreground">
             {children}
           </div>
         )}
 
-        {/* Footer con botones centrados */}
+
         <div className="flex flex-col sm:flex-row justify-center gap-2 px-4 py-3 border-t">
           <Button
             type="button"

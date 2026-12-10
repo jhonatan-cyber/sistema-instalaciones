@@ -1,23 +1,23 @@
 import { logger } from "@/lib/server/logger";
-/**
- * Network Status Manager
- * Detecta estado de conexión, tipo de red y maneja acciones offline
- * 
- * Uso:
- * - getStatus() → Obtiene estado actual
- * - listen() → Suscribirse a cambios
- * - queueAction() → Encola acciones offline
- * - executeQueue() → Ejecuta acciones cuando vuelve conexión
- */
+
+
+
+
+
+
+
+
+
+
 
 export type ConnectionType = 'wifi' | '4g' | '3g' | 'slow-2g' | '2g' | 'ethernet' | 'unknown'
 
 export interface NetworkStatus {
   isOnline: boolean
   connectionType: ConnectionType
-  downlink?: number // Mbps
+  downlink?: number
   effectiveType?: '4g' | '3g' | '2g' | 'slow-2g'
-  rtt?: number // Round trip time in ms
+  rtt?: number
   saveData?: boolean
   timestamp: number
 }
@@ -51,9 +51,9 @@ export interface QueueExecutionResult {
 type StatusListener = (status: NetworkStatus) => void
 type QueueListener = (action: QueuedAction) => void
 
-/**
- * NetworkManager - Singleton para gestionar estado de red
- */
+
+
+
 class NetworkManager {
   private statusListeners: Set<StatusListener> = new Set()
   private queueListeners: Set<QueueListener> = new Set()
@@ -71,25 +71,25 @@ class NetworkManager {
     this.updateStatus()
   }
 
-  /**
-   * Initialize network event listeners
-   */
+
+
+
   private initializeNetworkListeners(): void {
     if (typeof window === 'undefined') return
 
     window.addEventListener('online', () => {
-    
+
       this.updateStatus()
-      this.executeQueue() // Ejecutar acciones encoladas
+      this.executeQueue()
     })
 
     window.addEventListener('offline', () => {
-   
+
       this.offline = true
       this.updateStatus()
     })
 
-    // Connection info changes
+
     if ('connection' in navigator) {
       (navigator.connection as unknown as NetworkConnectionInfo).addEventListener?.('change', () => {
         this.updateStatus()
@@ -97,9 +97,9 @@ class NetworkManager {
     }
   }
 
-  /**
-   * Update current network status
-   */
+
+
+
   private updateStatus(): void {
     if (typeof window === 'undefined') return
 
@@ -119,7 +119,7 @@ class NetworkManager {
       rtt = conn.rtt
       saveData = conn.saveData
 
-      // Map effectiveType to connectionType
+
       switch (effectiveType) {
         case '4g':
           connectionType = '4g'
@@ -136,10 +136,10 @@ class NetworkManager {
       }
     }
 
-    // Detección simplificada para navegadores sin Connection API
+
     if (connectionType === 'unknown') {
       if (isOnline) {
-        connectionType = 'ethernet' // Default to ethernet if online
+        connectionType = 'ethernet'
       }
     }
 
@@ -156,9 +156,9 @@ class NetworkManager {
     this.notifyStatusListeners(this.currentStatus)
   }
 
-  /**
-   * Get current network status
-   */
+
+
+
   getStatus(): NetworkStatus {
     if (typeof window !== 'undefined' && !this.currentStatus) {
       this.updateStatus()
@@ -166,9 +166,9 @@ class NetworkManager {
     return this.currentStatus
   }
 
-  /**
-   * Check if connection is slow
-   */
+
+
+
   isSlowConnection(): boolean {
     const status = this.getStatus()
     return (
@@ -180,17 +180,17 @@ class NetworkManager {
     )
   }
 
-  /**
-   * Check if should save data
-   */
+
+
+
   shouldSaveData(): boolean {
     const status = this.getStatus()
     return status.saveData === true || this.isSlowConnection()
   }
 
-  /**
-   * Queue an action for offline execution
-   */
+
+
+
   queueAction(
     name: string,
     execute: () => Promise<unknown>,
@@ -215,9 +215,9 @@ class NetworkManager {
     this.actionQueue.set(id, action)
     this.notifyQueueListeners(action)
 
-  
 
-    // Si estamos online, intentar ejecutar inmediatamente
+
+
     if (this.getStatus().isOnline && !this.isProcessing) {
       this.executeQueue()
     }
@@ -225,27 +225,27 @@ class NetworkManager {
     return id
   }
 
-  /**
-   * Execute queued actions
-   */
+
+
+
   async executeQueue(maxActions?: number): Promise<QueueExecutionResult[]> {
     if (this.isProcessing) {
-  
+
       return []
     }
 
     const results: QueueExecutionResult[] = []
 
-    // Si estamos offline, no procesar
+
     if (this.offline) {
- 
+
       return results
     }
 
     this.isProcessing = true
 
     try {
-      // Ordenar por prioridad
+
       const actions = Array.from(this.actionQueue.values()).sort((a, b) => {
         const priorityMap = { high: 0, normal: 1, low: 2 }
         return (priorityMap[a.priority ?? 'normal'] - priorityMap[b.priority ?? 'normal'])
@@ -255,7 +255,7 @@ class NetworkManager {
 
       for (const action of toProcess) {
         try {
-          
+
           await action.execute()
 
           results.push({
@@ -266,16 +266,16 @@ class NetworkManager {
           })
 
           this.actionQueue.delete(action.id)
-         
+
         } catch (error) {
           action.retry = (action.retry ?? 0) + 1
 
           if (action.retry < (action.maxRetries ?? 3)) {
-      
-            // Reintentar más tarde
+
+
             setTimeout(() => {
               this.executeQueue(1)
-            }, 1000 * action.retry) // Backoff exponencial
+            }, 1000 * action.retry)
           } else {
             logger.error(`[Network] ✗ Falló después de ${action.retry} intentos: ${action.name}`)
             results.push({
@@ -296,54 +296,54 @@ class NetworkManager {
     return results
   }
 
-  /**
-   * Get queued actions
-   */
+
+
+
   getQueuedActions(): QueuedAction[] {
     return Array.from(this.actionQueue.values())
   }
 
-  /**
-   * Get queue size
-   */
+
+
+
   getQueueSize(): number {
     return this.actionQueue.size
   }
 
-  /**
-   * Clear queue
-   */
+
+
+
   clearQueue(): void {
     this.actionQueue.clear()
   }
 
-  /**
-   * Remove action from queue
-   */
+
+
+
   removeAction(id: string): boolean {
     const removed = this.actionQueue.delete(id)
     return removed
   }
 
-  /**
-   * Listen to network status changes
-   */
+
+
+
   onChange(listener: StatusListener): () => void {
     this.statusListeners.add(listener)
     return () => this.statusListeners.delete(listener)
   }
 
-  /**
-   * Listen to queue changes
-   */
+
+
+
   onQueueChange(listener: QueueListener): () => void {
     this.queueListeners.add(listener)
     return () => this.queueListeners.delete(listener)
   }
 
-  /**
-   * Notify status listeners
-   */
+
+
+
   private notifyStatusListeners(status: NetworkStatus): void {
     this.statusListeners.forEach((listener) => {
       try {
@@ -354,9 +354,9 @@ class NetworkManager {
     })
   }
 
-  /**
-   * Notify queue listeners
-   */
+
+
+
   private notifyQueueListeners(action: QueuedAction): void {
     this.queueListeners.forEach((listener) => {
       try {
@@ -367,9 +367,9 @@ class NetworkManager {
     })
   }
 
-  /**
-   * Simulate offline mode (for testing)
-   */
+
+
+
   simulateOffline(duration?: number): void {
     this.offline = true
     this.updateStatus()
@@ -382,9 +382,9 @@ class NetworkManager {
     }
   }
 
-  /**
-   * Cleanup
-   */
+
+
+
   destroy(): void {
     this.statusListeners.clear()
     this.queueListeners.clear()
@@ -392,8 +392,8 @@ class NetworkManager {
   }
 }
 
-// Lazy initialization function - only creates instance when needed
-// This prevents HMR issues during development
+
+
 let instance: NetworkManager | undefined
 
 export function getNetworkManager(): NetworkManager {

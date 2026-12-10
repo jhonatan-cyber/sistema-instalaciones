@@ -1,4 +1,4 @@
-// Prisma repository implementations for Supplier module
+
 
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"

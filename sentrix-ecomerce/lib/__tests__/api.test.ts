@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 
-// Mock process.env for image URL rewriting tests
+
 const ORIGINAL_ENV = { ...process.env }
 
 describe("rewriteImageUrl", () => {

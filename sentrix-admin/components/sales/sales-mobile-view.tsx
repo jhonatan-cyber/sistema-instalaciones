@@ -74,11 +74,11 @@ export function SalesMobileView({
   isLoading,
   emptyMessage = "No hay ventas registradas",
   onEdit,
-  
+
   onView,
   onCancel,
-  
-  
+
+
   canViewDetails = true,
   canToggleStatus = true,
 }: SalesMobileViewProps) {
@@ -102,7 +102,7 @@ export function SalesMobileView({
       ) : (
         sales.map((sale) => {
           const canEditSale = sale.status !== "cancelada";
-          
+
           const statusInfo = STATUS_COLORS[sale.status] || {
             variant: "outline",
             color: "text-slate-600",
@@ -242,7 +242,7 @@ export function SalesMobileView({
                   </div>
                 </div>
 
-                {/* Detalles Financieros */}
+
                 <div className="pt-3 border-t space-y-2">
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <div className="flex justify-between">

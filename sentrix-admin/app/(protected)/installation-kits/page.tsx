@@ -21,24 +21,24 @@ import { NoPermission } from "@/components/common/no-permission";
 export default function InstallationKitsPage() {
   const { hasPermission } = useAuth();
 
-  // Estado local para diálogos
+
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
   const [selectedKit, setSelectedKit] = useState<InstallationKit | null>(null);
 
-  // Estado para modales de confirmación
+
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [toggleStatusDialogOpen, setToggleStatusDialogOpen] = useState(false);
   const [kitToDelete, setKitToDelete] = useState<InstallationKit | null>(null);
   const [kitToToggle, setKitToToggle] = useState<InstallationKit | null>(null);
 
-  // Estado para filtros
+
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Hooks de React Query
+
   const { data: kitsData, isLoading } = useInstallationKits({
     search: searchQuery || undefined,
     status:
@@ -54,14 +54,14 @@ export default function InstallationKitsPage() {
     setCurrentPage(totalPages);
   }
 
-  
-  
+
+
   const deleteKitMutation = useDeleteInstallationKit();
   const toggleStatusMutation = useToggleInstallationKitStatus();
 
-  // Manejadores de eventos
+
   const handleCreateKit = () => {
-    setSelectedKit(null); // Limpiar kit al crear nuevo
+    setSelectedKit(null);
     setIsFormDialogOpen(true);
   };
 
@@ -109,7 +109,7 @@ export default function InstallationKitsPage() {
 
   const handleFormSuccess = () => {
     setIsFormDialogOpen(false);
-    // Limpiar selectedKit después de un breve delay
+
     setTimeout(() => {
       setSelectedKit(null);
     }, 100);
@@ -174,7 +174,7 @@ export default function InstallationKitsPage() {
         kitDetails={selectedKit}
       />
 
-      {/* Modal de confirmación para eliminar */}
+
       <ConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={(open) => {
@@ -201,7 +201,7 @@ export default function InstallationKitsPage() {
         </p>
       </ConfirmDialog>
 
-      {/* Modal de confirmación para activar/desactivar */}
+
       <ConfirmDialog
         open={toggleStatusDialogOpen}
         onOpenChange={(open) => {

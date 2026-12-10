@@ -1,5 +1,5 @@
 import { logger } from "@/lib/server/logger";
-// Auth Use Cases
+
 
 import bcrypt from "bcryptjs"
 import { generateSessionId, extractDeviceInfo, getSimulatedLocation } from "@/modules/auth/domain/services/SessionDomainService"
@@ -45,18 +45,18 @@ export class LoginUseCaseImpl implements LoginUseCase {
       throw new InvalidCredentialsError()
     }
 
-    // 1. Find user by email
+
     const user = await this.repository.getUserByEmail(email)
     if (!user) {
       throw new InvalidCredentialsError()
     }
 
-    // 2. Check user status
+
     if (user.status !== "active") {
       throw new UserInactiveError()
     }
 
-    // 3. Check role
+
     if (!user.role) {
       throw new UserNoRoleError()
     }
@@ -64,15 +64,15 @@ export class LoginUseCaseImpl implements LoginUseCase {
       throw new UserForbiddenError()
     }
 
-    // 4. Verify password
+
     const isValidPassword = await bcrypt.compare(password, user.password)
     if (!isValidPassword) {
       throw new InvalidCredentialsError()
     }
 
-    // 5. Create session
+
     const sessionId = generateSessionId()
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
     const deviceInfo = extractDeviceInfo(userAgent || "")
     const location = getSimulatedLocation(ipAddress)
 
@@ -99,10 +99,10 @@ export class LoginUseCaseImpl implements LoginUseCase {
         userAgent: userAgent || "",
       })
 
-      // Cleanup expired sessions
+
       await this.repository.cleanupExpiredSessions(user.id)
     } catch (err) {
-      // Non-critical tasks: no deben bloquear un login ya autenticado y con sesion persistida.
+
       logger.error("Login post-session side effects error:", err)
     }
 
@@ -140,7 +140,7 @@ export class ForceRefreshUseCaseImpl implements ForceRefreshUseCase {
       throw new AuthUserNotFoundError()
     }
 
-    // Find user
+
     let user
     if (userId) {
       user = await this.repository.getUserById(userId)
@@ -152,11 +152,11 @@ export class ForceRefreshUseCaseImpl implements ForceRefreshUseCase {
       throw new AuthUserNotFoundError()
     }
 
-    // Delete all sessions
+
     const deletedCount = await this.repository.deleteAllUserSessions(user.id)
 
     const permissions = user.role?.name ? [user.role.name] : []
-    
+
     return {
       user: {
         id: user.id,

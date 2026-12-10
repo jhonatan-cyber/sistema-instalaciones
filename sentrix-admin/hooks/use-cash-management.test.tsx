@@ -65,7 +65,7 @@ describe("useCashManagement", () => {
     expect(apiFetchJson).toHaveBeenCalledWith("/api/branches")
 
     expect(result.current.stats.totalRecords).toBe(2)
-    expect(result.current.stats.totalIncome).toBe(85) // 50+20+10+5
+    expect(result.current.stats.totalIncome).toBe(85)
     expect(result.current.stats.totalExpense).toBe(60)
     expect(result.current.stats.balance).toBe(25)
     expect(result.current.stats.openCashes).toBe(1)
@@ -87,7 +87,7 @@ describe("useCashManagement", () => {
 
     act(() => result.current.setItemsPerPage(5))
     expect(result.current.totalPages).toBe(5)
-    // El efecto reinicia a la página 1 cuando cambian los filtros
+
     expect(result.current.currentPage).toBe(1)
     expect(result.current.paginatedCashRecords).toHaveLength(5)
   })
@@ -189,7 +189,7 @@ describe("useCashManagement", () => {
     })
 
     expect(apiFetchJson).toHaveBeenCalledWith("/api/cash-records/r1", { method: "DELETE" })
-    // refetch tras el borrado: vuelve a pedir la lista
+
     expect(
       vi.mocked(apiFetchJson).mock.calls.some(([url]) => url === "/api/cash-records"),
     ).toBe(true)

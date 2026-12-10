@@ -10,7 +10,7 @@ interface CommissionsStatsProps {
 }
 
 export function CommissionsStats({ commissions = [] }: CommissionsStatsProps) {
-  // Verificación de seguridad
+
   if (!commissions || !Array.isArray(commissions)) {
     return (
       <div className="grid grid-cols-2 gap-2 md:gap-3 md:grid-cols-4">
@@ -32,8 +32,8 @@ export function CommissionsStats({ commissions = [] }: CommissionsStatsProps) {
 
   const totalAmount = commissions.reduce((sum, c) => sum + (c.amount || 0), 0);
   const totalCommissions = commissions.length;
-  
-  
+
+
   const uniqueSellers = new Set(commissions.map(c => c.sellerId)).size;
 
   const avgCommissionAmount = totalCommissions > 0 ? totalAmount / totalCommissions : 0;

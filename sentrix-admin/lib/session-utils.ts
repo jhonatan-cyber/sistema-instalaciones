@@ -1,7 +1,7 @@
-/**
- * Get client IP from request headers
- * Stays here because it depends on Request object (HTTP — not pure domain)
- */
+
+
+
+
 function validateIP(ip: string): boolean {
   if (!ip) return false
   const ipPattern = /^(\d{1,3}\.){3}\d{1,3}$/

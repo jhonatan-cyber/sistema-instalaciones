@@ -6,14 +6,14 @@ import {
   createSupplier,
 } from "@/modules/suppliers/interface/api/suppliers";
 import {
-  
+
   isSupplierValidationError,
-  
-  
+
+
 } from "@/modules/suppliers/domain/supplier";
 export async function GET(request: NextRequest) {
   try {
-    // Verificar permiso de lectura
+
     const permissionCheck = await requirePermission(request, "suppliers", "view")
     if (isPermissionError(permissionCheck)) {
       return permissionCheck

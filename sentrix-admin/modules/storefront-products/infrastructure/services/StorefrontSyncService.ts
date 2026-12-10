@@ -1,8 +1,8 @@
 import { logger } from "@/lib/server/logger";
-/**
- * StorefrontSyncService - Notifica al storefront sobre cambios en contenido
- * Migrated from lib/storefront-sync.ts
- */
+
+
+
+
 import { pusherServer, PUSHER_CHANNELS, PUSHER_EVENTS } from "@/lib/pusher"
 
 let storefrontSyncDisabled = false

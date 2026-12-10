@@ -54,7 +54,7 @@ export default function ClientsPage() {
     handleFormSuccess,
   } = useClientsManagement();
 
-  // Verificar permisos
+
   if (!canView("clients")) {
     return <NoPermission />;
   }

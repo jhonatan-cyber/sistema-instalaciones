@@ -1,23 +1,23 @@
-/**
- * Storefront Product Domain Types
- * Core business types for storefront product operations
- */
 
-/* ============================================================================
- * Filter Types (framework-agnostic)
- * ============================================================================ */
 
-/**
- * Base filter params for catalog product queries
- * Framework-agnostic - used by application layer
- */
+
+
+
+
+
+
+
+
+
+
+
 export interface StorefrontCatalogProductWhereParams {
   search?: string | null
 }
 
-/* ============================================================================
- * DTOs (Data Transfer Objects)
- * ============================================================================ */
+
+
+
 
 export interface StorefrontProductDto {
   id: string
@@ -74,9 +74,9 @@ export interface StorefrontCategoryTreeDto {
   children: StorefrontCategoryTreeDto[]
 }
 
-/* ============================================================================
- * Input Types
- * ============================================================================ */
+
+
+
 
 export interface ListStorefrontProductsParams {
   search?: string
@@ -91,9 +91,9 @@ export interface GetStorefrontProductParams {
   id: string
 }
 
-/* ============================================================================
- * Pagination Types
- * ============================================================================ */
+
+
+
 
 export interface StorefrontProductsPagination {
   page: number

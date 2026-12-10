@@ -52,7 +52,7 @@ export function SalesFilters({
 }: SalesFiltersProps) {
   const filterContent = (
     <div className="space-y-4">
-      {/* Primera fila: Buscador - Siempre en su propia fila en desktop */}
+
       <div className="w-full">
         <label
           htmlFor="sales-search-input"
@@ -85,7 +85,7 @@ export function SalesFilters({
         </div>
       </div>
 
-      {/* Segunda fila: Selects - Grid responsivo */}
+
       <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-5 gap-4">
         <div className="flex flex-col gap-1">
           <label
@@ -269,13 +269,13 @@ export function SalesFilters({
 
   return (
     <>
-      {/* En móvil: sin Card */}
+
       <div className="md:hidden">
         <div className="p-4">
           {filterContent}
         </div>
       </div>
-      {/* En escritorio: con Card */}
+
       <div className="hidden md:block">
         <Card>
           <CardContent className="p-4">

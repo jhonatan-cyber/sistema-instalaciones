@@ -6,17 +6,17 @@ import { PrismaCloseCashRecordRepository } from "./prisma-close-cash-record-repo
 import { buildTestDatabaseUrl, truncateAllTables } from "@/test/integration-db"
 import { postCashMovement } from "./cash-movement"
 
-// ---------------------------------------------------------------------------
-// Test de integración REAL contra PostgreSQL del cierre de caja cuando la caja
-// tiene movimientos publicados en el event ledger (CashMovement).
-//
-// Requisitos:
-//   - PostgreSQL local accesible desde DATABASE_URL (.env)
-//   - Ejecutar con: bun run test:integration
-//
-// El globalSetup (test/integration-global-setup.ts) recrea la base aislada
-// `somme_test` y aplica las migraciones antes de correr este archivo.
-// ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
 
 loadEnv({ path: resolve(process.cwd(), ".env") })
 
@@ -190,12 +190,12 @@ describe("PrismaCloseCashRecordRepository (integración real con PostgreSQL)", (
       closedByLabel: "cashier-ledger@test.local",
     })
 
-    // opening(100) + IN(80+20) - OUT(15+25) = 160
+
     expect(result.reconciliation.totalIncome).toBe(100)
     expect(result.reconciliation.totalExpenses).toBe(15)
     expect(result.reconciliation.totalPurchases).toBe(25)
     expect(result.reconciliation.expectedBalance).toBe(160)
-    // efectivo en caja = expectedBalance - ingresos no cash (qr 20) = 140
+
     expect(result.reconciliation.expectedCash).toBe(140)
     expect(result.reconciliation.cashDiscrepancy).toBe(0)
     expect(result.reconciliation.paymentTotals).toEqual({ efectivo: 80, qr: 20 })
@@ -207,7 +207,7 @@ describe("PrismaCloseCashRecordRepository (integración real con PostgreSQL)", (
   it("cae al cálculo legacy cuando la caja no tiene movimientos publicados", async () => {
     const cashRecord = await createOpenCashRecord({ openingBalance: 100 })
 
-    // Datos legacy: venta + gasto SIN movimientos en el ledger.
+
     await prisma.sale.create({
       data: {
         date: new Date(),
@@ -249,10 +249,10 @@ describe("PrismaCloseCashRecordRepository (integración real con PostgreSQL)", (
       closedByLabel: "cashier-ledger@test.local",
     })
 
-    // Sin movimientos: totalIncome sale de los campos legacy del cashRecord.
+
     expect(result.reconciliation.totalIncome).toBe(80)
     expect(result.reconciliation.expectedBalance).toBe(165)
-    // opening(100) + cashIncome(80) - gasto(15) = 165
+
     expect(result.reconciliation.expectedCash).toBe(165)
   })
 
@@ -261,7 +261,7 @@ describe("PrismaCloseCashRecordRepository (integración real con PostgreSQL)", (
     await createSaleWithMovement(cashRecord.id, 80, "efectivo")
     await createSaleWithMovement(cashRecord.id, 20, "qr")
 
-    // Se cancela la venta de QR: su IN pasa a reversed y deja de contar.
+
     await prisma.cashMovement.updateMany({
       where: {
         cashRecordId: cashRecord.id,

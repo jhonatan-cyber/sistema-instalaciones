@@ -3,13 +3,13 @@ import { auth } from "@/lib/auth";
 import { logger } from "@/lib/server/logger";
 import { isAdministratorRoleName } from "@/modules/roles/domain/permissions";
 
-/**
- * Verifica si un usuario tiene un permiso específico
- * @param userId - ID del usuario
- * @param module - Módulo/recurso (ej: "categories", "products")
- * @param action - Acción (ej: "view", "create", "edit", "delete")
- * @returns true si tiene permiso, false si no
- */
+
+
+
+
+
+
+
 export async function checkPermission(
   userId: string,
   module: string,
@@ -46,9 +46,9 @@ export async function checkPermission(
   }
 }
 
-/**
- * Middleware para verificar autenticación y permisos en una API route
- */
+
+
+
 export async function requirePermission(
   request: Request,
   module: string,

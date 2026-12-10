@@ -49,7 +49,7 @@ export function useClientsManagement() {
   const filteredClients = useMemo(() => {
     let filtered = clients;
 
-    // Filter by search query
+
     if (search) {
       const term = search.toLowerCase();
       filtered = filtered.filter((client) =>
@@ -60,7 +60,7 @@ export function useClientsManagement() {
       );
     }
 
-    // Filter by status
+
     if (statusFilter !== "all") {
       filtered = filtered.filter((client) =>
         statusFilter === "active" ? client.active : !client.active
@@ -185,7 +185,7 @@ export function useClientsManagement() {
     : "No hay clientes registrados";
 
   return {
-    // Data
+
     clients,
     isLoading,
     search,
@@ -201,15 +201,15 @@ export function useClientsManagement() {
     nextActive,
     isToggling,
     detailsOpen,
-    
-    // Computed
+
+
     filteredClients,
     paginatedClients,
     totalPages,
     stats,
     emptyMessage,
-    
-    // Setters
+
+
     setSearch,
     setStatusFilter,
     setItemsPerPage,
@@ -222,8 +222,8 @@ export function useClientsManagement() {
     setClientToToggle,
     setNextActive,
     setDetailsOpen,
-    
-    // Handlers
+
+
     handleNew,
     handleEdit,
     handleDelete,

@@ -152,10 +152,10 @@ describe("PrismaCreateWithdrawalRepository", () => {
       }),
     );
 
-    // Stock adjustment was called
+
     expect(adjustStockMock).toHaveBeenCalled();
 
-    // No vehicle auto-registration (vehiculo.findFirst returned null)
+
     expect(supplyVehicleStockMock).not.toHaveBeenCalled();
   });
 
@@ -242,7 +242,7 @@ describe("PrismaCreateWithdrawalRepository", () => {
       status: "completed",
     });
 
-    // Vehicle auto-registration should have been called
+
     expect(supplyVehicleStockMock).toHaveBeenCalledWith(
       expect.objectContaining({
         tx,

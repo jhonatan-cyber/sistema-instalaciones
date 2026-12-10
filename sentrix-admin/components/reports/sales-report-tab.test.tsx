@@ -15,7 +15,7 @@ vi.mock("@/lib/export-sales-report-pdf", () => ({
   exportSalesReportPDF: vi.fn(),
 }));
 
-// El modal de detalle usa react-to-print / jspdf / html2canvas
+
 vi.mock("react-to-print", () => ({ useReactToPrint: () => vi.fn() }));
 vi.mock("jspdf", () => ({
   default: class {
@@ -33,7 +33,7 @@ vi.mock("html2canvas", () => ({
     }),
 }));
 
-// Ambos paths de lazy-charts apuntan al mock compartido
+
 vi.mock("@/components/charts/lazy-charts", () => import("../../test/reports-charts-mock"));
 vi.mock("@/components/reports/lazy-charts", () => import("../../test/reports-charts-mock"));
 
@@ -83,7 +83,7 @@ describe("SalesReportTab", () => {
 
   it("muestra el skeleton mientras carga sin datos", () => {
     render(<SalesReportTab branches={branches} isLoading={false} />);
-    // isLoading inicial = true y sin datos → ReportSkeleton (Skeleton usa animate-pulse)
+
     expect(document.querySelector(".animate-pulse")).toBeInTheDocument();
   });
 
@@ -98,18 +98,18 @@ describe("SalesReportTab", () => {
     );
     await waitFor(() => expect(screen.getByText("Listado de Ventas")).toBeInTheDocument());
 
-    // KPIs (Bs 12.500 aparece también en los tooltips renderizados por el stub)
+
     expect(screen.getByText("Total Ventas")).toBeInTheDocument();
     expect(screen.getAllByText(/Bs\s*12\.500/).length).toBeGreaterThan(0);
     expect(screen.getByText("Total Órdenes")).toBeInTheDocument();
-    // Gráficos (stubs)
+
     expect(screen.getAllByTestId("chart-stub").length).toBeGreaterThan(0);
-    // Ventas por sucursal (selectedBranch === "all")
+
     expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument();
-    // Listado de ventas
+
     expect(screen.getByText("Ana Gómez")).toBeInTheDocument();
     expect(screen.getByText("V-001")).toBeInTheDocument();
-    // Sin skeleton
+
     expect(document.querySelector(".animate-pulse")).not.toBeInTheDocument();
   });
 
@@ -145,7 +145,7 @@ describe("SalesReportTab", () => {
 
     await waitFor(() => expect(screen.getByText(/Transferencia:/)).toBeInTheDocument());
     expect(screen.getByText(/QR:/)).toBeInTheDocument();
-    // El tooltip (SAMPLE_PAYLOAD con method "efectivo") usa el label legible
+
     expect(screen.getAllByText("Efectivo").length).toBeGreaterThan(0);
   });
 
@@ -159,7 +159,7 @@ describe("SalesReportTab", () => {
     });
     render(<SalesReportTab branches={branches} isLoading={false} />);
 
-    // La leyenda ordena por total desc y muestra label + monto + porcentaje
+
     await waitFor(() => expect(screen.getAllByText("Bs 8.000").length).toBeGreaterThan(0));
     expect(screen.getAllByText("64.0%").length).toBeGreaterThan(0);
     expect(screen.getAllByText("36.0%").length).toBeGreaterThan(0);
@@ -178,22 +178,22 @@ describe("SalesReportTab", () => {
     render(<SalesReportTab branches={branches} isLoading={false} />);
 
     await waitFor(() => expect(screen.getByText(/Efectivo:/)).toBeInTheDocument());
-    // El pie inicial muestra ambos métodos con sus colores
+
     expect(screen.getByText(/QR:/)).toBeInTheDocument();
     let cells = screen.getAllByTestId("chart-cell");
     expect(cells.some((el) => el.dataset.fill === "#3b82f6")).toBe(true);
     expect(cells.some((el) => el.dataset.fill === "#d1d5db")).toBe(false);
 
-    // Ocultar QR desde la leyenda: el segmento del pie queda atenuado (gris,
-    // como el BarChart del dashboard) y aparece "Mostrar todos"
+
+
     await user.click(screen.getByRole("button", { name: /QR/ }));
     expect(screen.getByText("Mostrar todos")).toBeInTheDocument();
     expect(screen.getByText(/QR:/)).toBeInTheDocument();
     cells = screen.getAllByTestId("chart-cell");
     expect(cells.some((el) => el.dataset.fill === "#d1d5db")).toBe(true);
-    // Efectivo conserva su color
+
     expect(cells.some((el) => el.dataset.fill === "#10b981")).toBe(true);
-    // El dot de la leyenda de QR también pasa a gris (coherente con el segmento)
+
     const qrDot = screen
       .getByRole("button", { name: /QR/ })
       .querySelector("[data-color]");
@@ -203,7 +203,7 @@ describe("SalesReportTab", () => {
       .querySelector("[data-color]");
     expect(efectivoDot?.getAttribute("data-color")).toBe("#10b981");
 
-    // Re-mostrar con "Mostrar todos": QR recupera su color
+
     await user.click(screen.getByRole("button", { name: "Mostrar todos" }));
     expect(screen.getByText(/QR:/)).toBeInTheDocument();
     expect(screen.queryByText("Mostrar todos")).not.toBeInTheDocument();
@@ -224,15 +224,15 @@ describe("SalesReportTab", () => {
     render(<SalesReportTab branches={branches} isLoading={false} />);
 
     await waitFor(() => expect(screen.getByText(/Efectivo:/)).toBeInTheDocument());
-    // Sin ocultos: el tooltip del pie no muestra la línea "Oculto"
+
     expect(screen.queryByText(/Oculto:/)).not.toBeInTheDocument();
 
-    // Ocultar QR (4500/12500 = 36% del total)
+
     await user.click(screen.getByRole("button", { name: /QR/ }));
     expect(screen.getByText(/Oculto:/)).toBeInTheDocument();
     expect(screen.getByText(/36.0% del total/)).toBeInTheDocument();
 
-    // Re-mostrar todos → desaparece
+
     await user.click(screen.getByRole("button", { name: "Mostrar todos" }));
     expect(screen.queryByText(/Oculto:/)).not.toBeInTheDocument();
   });
@@ -248,7 +248,7 @@ describe("SalesReportTab", () => {
     render(<SalesReportTab branches={branches} isLoading={false} />);
 
     await waitFor(() => expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument());
-    // Monto y %: Centro 64% (8000/12500), Norte 16% (2000/12500)
+
     expect(screen.getAllByText("Bs 8.000").length).toBeGreaterThan(0);
     expect(screen.getAllByText("64.0%").length).toBeGreaterThan(0);
     expect(screen.getAllByText("16.0%").length).toBeGreaterThan(0);
@@ -280,22 +280,22 @@ describe("SalesReportTab", () => {
     await waitFor(() => expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument());
     expect(screen.getByText(/Click en una barra para ver la primera venta de esa sucursal/)).toBeInTheDocument();
 
-    // Ambas filas visibles como botones
+
     expect(screen.getByRole("button", { name: /Sucursal Centro/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sucursal Norte/ })).toBeInTheDocument();
 
-    // Click en Sucursal Norte → solo esa fila, con la selección marcada
+
     await user.click(screen.getByRole("button", { name: /Sucursal Norte/ }));
     expect(screen.getByRole("button", { name: "Mostrar todas las sucursales" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Sucursal Centro/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sucursal Norte/ })).toHaveAttribute("aria-pressed", "true");
 
-    // Click de nuevo en la misma fila → vuelve a mostrar todas
+
     await user.click(screen.getByRole("button", { name: /Sucursal Norte/ }));
     expect(screen.queryByText("Mostrar todas las sucursales")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sucursal Centro/ })).toBeInTheDocument();
 
-    // Y el botón "Mostrar todas" también restaura
+
     await user.click(screen.getByRole("button", { name: /Sucursal Norte/ }));
     await user.click(screen.getByRole("button", { name: "Mostrar todas las sucursales" }));
     expect(screen.getByRole("button", { name: /Sucursal Centro/ })).toBeInTheDocument();
@@ -309,17 +309,17 @@ describe("SalesReportTab", () => {
     await waitFor(() => expect(screen.getByText("Listado de Ventas")).toBeInTheDocument());
     expect(screen.getByText(/Click en una fila para ver el detalle/)).toBeInTheDocument();
 
-    // Click en la fila V-001
+
     await user.click(screen.getByText("V-001"));
     expect(screen.getByText("Detalle de Venta #V-001")).toBeInTheDocument();
-    // Desglose por sucursal en el modal (también está en la tabla → getAllByText)
+
     expect(screen.getAllByText("Sucursal").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Centro").length).toBeGreaterThan(0);
     expect(screen.getByText("Venta del reporte")).toBeInTheDocument();
-    // Método de pago de la venta
+
     expect(screen.getAllByText("Efectivo").length).toBeGreaterThan(0);
 
-    // Cerrar el modal
+
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByText("Detalle de Venta #V-001")).not.toBeInTheDocument();
   });
@@ -345,7 +345,7 @@ describe("SalesReportTab", () => {
     render(<SalesReportTab branches={branches} isLoading={false} />);
 
     await waitFor(() => expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument());
-    // El stub expone la barra clicable (SAMPLE_PAYLOAD.branch = "Sucursal Centro")
+
     await user.click(screen.getByTestId("chart-bar-click"));
 
     expect(screen.getByText("Detalle de Venta #V-001")).toBeInTheDocument();
@@ -367,21 +367,21 @@ describe("SalesReportTab", () => {
     render(<SalesReportTab branches={branches} isLoading={false} />);
 
     await waitFor(() => expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument());
-    // Sin modal: todas las barras en verde
+
     let cells = screen.getAllByTestId("chart-cell");
     expect(cells.some((el) => el.dataset.fill === "#10b981")).toBe(true);
     expect(cells.some((el) => el.dataset.fill === "#d97706")).toBe(false);
 
-    // Abrir el modal desde la barra (SAMPLE_PAYLOAD.branch = "Sucursal Centro")
+
     await user.click(screen.getByTestId("chart-bar-click"));
     expect(screen.getByText("Detalle de Venta #V-001")).toBeInTheDocument();
 
-    // La sucursal de la venta abierta en ámbar, la otra atenuada
+
     cells = screen.getAllByTestId("chart-cell");
     expect(cells.some((el) => el.dataset.fill === "#d97706")).toBe(true);
     expect(cells.some((el) => el.dataset.fill === "#d1d5db")).toBe(true);
 
-    // Cerrar el modal: se restaura el verde
+
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
     cells = screen.getAllByTestId("chart-cell");
     expect(cells.some((el) => el.dataset.fill === "#10b981")).toBe(true);
@@ -403,26 +403,26 @@ describe("SalesReportTab", () => {
     render(<SalesReportTab branches={branches} isLoading={false} />);
 
     await waitFor(() => expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument());
-    // Radix oculta el fondo con aria-hidden cuando el modal está abierto, así
-    // que las consultas de filas usan hidden: true.
+
+
     const rowState = (name: RegExp) =>
       screen.getByRole("button", { name, hidden: true }).getAttribute("data-state");
 
-    // Sin modal ni filtro: ambas filas en estado default
+
     expect(rowState(/Sucursal Centro/)).toBe("default");
     expect(rowState(/Sucursal Norte/)).toBe("default");
 
-    // Abrir el modal desde la barra → la fila de la sucursal pasa a "detail"
+
     await user.click(screen.getByTestId("chart-bar-click"));
     expect(screen.getByText("Detalle de Venta #V-001")).toBeInTheDocument();
     expect(rowState(/Sucursal Centro/)).toBe("detail");
     expect(rowState(/Sucursal Norte/)).toBe("default");
 
-    // Cerrar el modal → vuelve a default
+
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(rowState(/Sucursal Centro/)).toBe("default");
 
-    // Click en la fila → pasa a "filtered" (foco de tabla)
+
     await user.click(screen.getByRole("button", { name: /Sucursal Norte/ }));
     expect(rowState(/Sucursal Norte/)).toBe("filtered");
   });
@@ -451,24 +451,24 @@ describe("SalesReportTab", () => {
     const rowState = (name: RegExp) =>
       screen.getByRole("button", { name, hidden: true }).getAttribute("data-state");
 
-    // Filtrar la tabla a Sucursal Norte → la fila Centro desaparece
+
     await user.click(screen.getByRole("button", { name: /Sucursal Norte/ }));
     expect(
       screen.queryByRole("button", { name: /Sucursal Centro/, hidden: true }),
     ).not.toBeInTheDocument();
 
-    // Abrir el modal desde la barra (Sucursal Centro) → su fila reaparece en ámbar
+
     await user.click(screen.getByTestId("chart-bar-click"));
     expect(screen.getByText("Detalle de Venta #V-001")).toBeInTheDocument();
     expect(rowState(/Sucursal Centro/)).toBe("detail");
     expect(rowState(/Sucursal Norte/)).toBe("filtered");
 
-    // Navegar dentro del modal (misma sucursal) → el resaltado se mantiene
+
     await user.click(screen.getByRole("button", { name: "Siguiente →" }));
     expect(screen.getByText("Detalle de Venta #V-002")).toBeInTheDocument();
     expect(rowState(/Sucursal Centro/)).toBe("detail");
 
-    // Cerrar el modal → la fila Centro vuelve a ocultarse por el filtro
+
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(
       screen.queryByRole("button", { name: /Sucursal Centro/, hidden: true }),
@@ -481,7 +481,7 @@ describe("SalesReportTab", () => {
     vi.mocked(apiFetchJson).mockResolvedValue({
       ...salesData,
       salesByBranch: [{ branch: "Sucursal Centro", total: 9000, count: 30 }],
-      // El listado no incluye ventas de "Sucursal Centro" → no hay detalle
+
       salesList: [
         {
           ...salesData.salesList[0],
@@ -495,7 +495,7 @@ describe("SalesReportTab", () => {
     await waitFor(() => expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument());
     await user.click(screen.getByTestId("chart-bar-click"));
 
-    // No abre el modal; filtra la tabla a la sucursal de la barra
+
     expect(screen.queryByText(/Detalle de Venta/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mostrar todas las sucursales" })).toBeInTheDocument();
   });
@@ -520,7 +520,7 @@ describe("SalesReportTab", () => {
     await user.click(screen.getByText("V-001"));
     expect(screen.getByText("Detalle de Venta #V-001")).toBeInTheDocument();
 
-    // Navegar a la siguiente venta de la misma sucursal
+
     await user.click(screen.getByRole("button", { name: "Siguiente →" }));
     expect(screen.getByText("Detalle de Venta #V-002")).toBeInTheDocument();
     expect(screen.getAllByText("Carlos Ruiz").length).toBeGreaterThan(0);
@@ -541,7 +541,7 @@ describe("SalesReportTab", () => {
         expect.objectContaining({ title: "Error al cargar datos", variant: "destructive" })
       )
     );
-    // Sin skeleton: el contenido se renderiza con ceros
+
     await waitFor(() => expect(screen.getByText("Total Ventas")).toBeInTheDocument());
     expect(document.querySelector(".animate-pulse")).not.toBeInTheDocument();
   });
@@ -575,12 +575,12 @@ describe("SalesReportTab", () => {
     await waitFor(() =>
       expect(apiFetchJson).toHaveBeenCalledWith(expect.stringContaining("branchId=2"))
     );
-    // Con sucursal específica el card se muestra con la sucursal del filtro global
+
     expect(screen.getByText("Ventas por Sucursal")).toBeInTheDocument();
     expect(screen.getByText(/Rendimiento de Sucursal Norte/)).toBeInTheDocument();
     const cells = screen.getAllByTestId("chart-cell");
     expect(cells.some((el) => el.dataset.fill === "#059669")).toBe(true);
-    // La fila de la sucursal queda sincronizada en estado "filtered"
+
     expect(
       screen.getByRole("button", { name: /Sucursal Norte/ }).getAttribute("data-state"),
     ).toBe("filtered");
@@ -596,7 +596,7 @@ describe("SalesReportTab", () => {
     await waitFor(() =>
       expect(apiFetchJson).toHaveBeenCalledWith(expect.stringContaining("compare=true"))
     );
-    // El trend de Total Ventas: (12500-10000)/10000 = 25% positivo
+
     await waitFor(() => expect(screen.getByText("25.0%")).toBeInTheDocument());
     expect(screen.getAllByText("vs período anterior").length).toBeGreaterThan(0);
   });

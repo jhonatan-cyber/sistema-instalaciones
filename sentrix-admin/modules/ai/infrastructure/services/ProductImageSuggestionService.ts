@@ -1,7 +1,7 @@
-/**
- * ProductImageSuggestionService - AI-powered product image suggestion
- * Migrated from lib/server/product-image-suggestions.ts
- */
+
+
+
+
 import path from "path"
 
 import OpenAI from "openai"
@@ -331,7 +331,7 @@ function getRelevanceScore(
   const nameComparable = normalizeText(input.name)
   const brandComparable = normalizeText(input.brandName)
   const modelComparable = normalizeText(input.model)
-  
+
   const nameTokens = tokenize(input.name)
   const categoryTokens = tokenize(input.categoryName)
   const isBrandLogo = input.assetKind === "brand_logo"

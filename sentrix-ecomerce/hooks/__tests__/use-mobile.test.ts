@@ -18,7 +18,7 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   })
-  // vitest 4 / jsdom reciente no provee window.matchMedia: definirlo si falta.
+
   if (typeof window.matchMedia === "function") {
     vi.spyOn(window, "matchMedia").mockImplementation(impl)
   } else {

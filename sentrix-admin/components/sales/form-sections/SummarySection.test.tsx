@@ -32,8 +32,8 @@ describe("SummarySection", () => {
     })
 
     expect(screen.getByText("Resumen y Pago")).toBeInTheDocument()
-    expect(screen.getByText("Bs 100")).toBeInTheDocument() // Subtotal
-    expect(screen.getByText("Bs 16")).toBeInTheDocument() // Impuestos (IVA)
+    expect(screen.getByText("Bs 100")).toBeInTheDocument()
+    expect(screen.getByText("Bs 16")).toBeInTheDocument()
     expect(screen.getByLabelText("Total a pagar")).toHaveTextContent("Bs 116")
   })
 
@@ -97,11 +97,11 @@ describe("SummarySection", () => {
       context: { subtotal: 100, tax: 16, total: 116 },
     })
 
-    // Bajar el efectivo a 50
+
     fireEvent.change(screen.getByTestId("payment-amount-efectivo"), {
       target: { value: "50" },
     })
-    // Marcar QR: recibe el saldo restante (66)
+
     await user.click(screen.getByRole("checkbox", { name: "QR" }))
 
     expect(getForm().getValues("payments")).toEqual([

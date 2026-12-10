@@ -44,9 +44,9 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Obtener total de registros para paginación y estadísticas
+
     const totalCount = await prisma.storeQuotationRequest.count({ where })
-    
+
     const requests = await prisma.storeQuotationRequest.findMany({
       where,
       include: {
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
       take: limit,
     })
 
-    // Calcular estadísticas de forma optimizada
+
     const stats = await prisma.storeQuotationRequest.groupBy({
       by: ['status'],
       where,
@@ -82,8 +82,8 @@ export async function GET(request: NextRequest) {
 
     const totalPages = Math.ceil(totalCount / limit)
 
-    return NextResponse.json({ 
-      data: requests, 
+    return NextResponse.json({
+      data: requests,
       stats: statsFormatted,
       pagination: {
         page,
@@ -95,21 +95,21 @@ export async function GET(request: NextRequest) {
       }
     })
   } catch (error) {
-    // Logging mejorado con contexto
-    
+
+
     const errorId = Math.random().toString(36).slice(2, 9)
-    
-    // Log error without console.error for production
-    
-    
-    // Use a proper logging service in production
 
 
-    // Respuesta específica según tipo de error
+
+
+
+
+
+
     if (error instanceof Error) {
       if (error.message.includes('database')) {
         return NextResponse.json(
-          { 
+          {
             error: "Error en la base de datos. Por favor, intente nuevamente.",
             errorId,
             retryable: true
@@ -117,10 +117,10 @@ export async function GET(request: NextRequest) {
           { status: 503 },
         )
       }
-      
+
       if (error.message.includes('timeout')) {
         return NextResponse.json(
-          { 
+          {
             error: "La consulta tomó demasiado tiempo. Por favor, refine los filtros.",
             errorId,
             retryable: false
@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { 
+      {
         error: "No se pudieron cargar las solicitudes. Por favor, contacte al soporte.",
         errorId,
         retryable: false

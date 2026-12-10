@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { reducer, toast } from "@/hooks/use-toast"
 
-// The reducer and toast function from use-toast.ts
+
 
 describe("toast reducer", () => {
   const baseState = { toasts: [] as any[] }

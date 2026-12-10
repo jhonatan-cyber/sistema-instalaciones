@@ -24,13 +24,13 @@ export async function GET(request: NextRequest) {
     const { prisma } = await import("@/lib/prisma")
     const scope = await getBranchScope(permissionCheck)
     if (!scope.isAdmin) branchId = scope.branchId
-    // Construir where con los mismos filtros usados por el listado de ventas.
+
     const where: Prisma.SaleWhereInput = {}
     if (branchId && branchId !== "all") where.branchId = branchId
     if (status && status !== "all") where.status = status
     if (installerId) where.installerId = installerId
     if (paymentMethod && paymentMethod !== "all") {
-      // Incluir ventas mixtas que contienen el método seleccionado.
+
       const method = paymentMethod.toLowerCase().trim()
       if (method === "mixto") {
         where.paymentMethod = "mixto"
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
         where.OR = searchOr
       }
     }
-    // Aplicar dateFilter/date/startDate/endDate igual que en prisma-sales-query-repository
+
     const { boliviaDateRange, startOfDayBolivia, endOfDayBolivia, todayBoliviaRange, weekBoliviaRange, monthBoliviaRange, previousMonthBoliviaRange, yearBoliviaRange } = await import("@/lib/server/date-utils")
     let dateRange: { gte?: Date; lte?: Date } | undefined
     if (date) {
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
     }
     if (dateRange) where.date = dateRange
 
-    // Métricas desde PostgreSQL (Fase 10)
+
     const [totalSales, completedSales, pendingSales, cancelledSales, aggregates] = await Promise.all([
       prisma.sale.count({ where }),
       prisma.sale.count({ where: { ...where, status: "completada" } }),

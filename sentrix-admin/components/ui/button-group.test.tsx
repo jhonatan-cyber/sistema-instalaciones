@@ -12,7 +12,7 @@ describe("ButtonGroup", () => {
     const { container } = render(<ButtonGroup>Contenido</ButtonGroup>);
     const group = container.querySelector('[data-slot="button-group"]');
     expect(group).toHaveAttribute("role", "group");
-    // Sin orientación explícita React no pinta el atributo (default horizontal)
+
     expect(group).not.toHaveAttribute("data-orientation");
     expect(screen.getByText("Contenido")).toBeInTheDocument();
   });

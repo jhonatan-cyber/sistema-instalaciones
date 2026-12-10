@@ -9,7 +9,7 @@ import type {
   RolePagination,
 } from "@/types/roles";
 
-// Keys para React Query
+
 export const roleKeys = {
   all: ["roles"] as const,
   lists: () => [...roleKeys.all, "list"] as const,
@@ -18,7 +18,7 @@ export const roleKeys = {
   detail: (id: string) => [...roleKeys.details(), id] as const,
 };
 
-// Hook para obtener lista de roles
+
 export function useRoles(filters: RoleFilters = {}) {
   return useQuery({
     queryKey: roleKeys.list(filters),
@@ -40,11 +40,11 @@ export function useRoles(filters: RoleFilters = {}) {
 
       return response;
     },
-    staleTime: 1000 * 60 * 5, // 5 minutos
+    staleTime: 1000 * 60 * 5,
   });
 }
 
-// Hook para obtener detalles de un rol
+
 export function useRole(id: string) {
   return useQuery({
     queryKey: roleKeys.detail(id),
@@ -55,11 +55,11 @@ export function useRole(id: string) {
       return response;
     },
     enabled: !!id,
-    staleTime: 1000 * 60 * 10, // 10 minutos
+    staleTime: 1000 * 60 * 10,
   });
 }
 
-// Hook para crear rol
+
 export function useCreateRole() {
   const queryClient = useQueryClient();
 
@@ -83,7 +83,7 @@ export function useCreateRole() {
   });
 }
 
-// Hook para actualizar rol
+
 export function useUpdateRole() {
   const queryClient = useQueryClient();
 
@@ -108,7 +108,7 @@ export function useUpdateRole() {
   });
 }
 
-// Hook para eliminar rol
+
 export function useDeleteRole() {
   const queryClient = useQueryClient();
 
@@ -131,7 +131,7 @@ export function useDeleteRole() {
   });
 }
 
-// Hook para cambiar estado de rol
+
 export function useToggleRoleStatus() {
   const queryClient = useQueryClient();
 

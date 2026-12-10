@@ -49,7 +49,7 @@ export function BrandsDialogs({
 }: BrandsDialogsProps) {
   return (
     <>
-      {/* Form Dialog */}
+
       <BrandFormDialog
         open={formOpen}
         onOpenChange={onFormOpenChange}
@@ -57,7 +57,7 @@ export function BrandsDialogs({
         onSuccess={onFormSuccess}
       />
 
-      {/* Delete Confirmation */}
+
       <AlertDialog open={deleteDialogOpen} onOpenChange={onDeleteDialogOpenChange}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -77,7 +77,7 @@ export function BrandsDialogs({
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Toggle Active Confirmation */}
+
       <AlertDialog open={toggleDialogOpen} onOpenChange={onToggleDialogOpenChange}>
         <AlertDialogContent>
           <AlertDialogHeader>

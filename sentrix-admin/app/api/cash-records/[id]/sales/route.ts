@@ -10,7 +10,7 @@ export async function GET(
 ) {
   try {
     const { prisma } = await import("@/lib/prisma")
-    // Verificar permiso de lectura
+
     const permissionCheck = await requirePermission(request, "cash", "view");
     if (isPermissionError(permissionCheck)) {
       return permissionCheck;

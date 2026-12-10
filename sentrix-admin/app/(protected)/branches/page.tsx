@@ -9,7 +9,7 @@ import { NoPermission } from "@/components/common/no-permission";
 
 export default function BranchesPage() {
   const { canView, canCreate } = usePermissions();
-  
+
   const {
     branches,
     isLoading,
@@ -24,7 +24,7 @@ export default function BranchesPage() {
     branchToToggle,
     nextActive,
     isToggling,
-    
+
     paginatedBranches,
     totalPages,
     stats,
@@ -44,16 +44,16 @@ export default function BranchesPage() {
     confirmToggleActive,
   } = useBranchesManagement();
 
-  // Verificar permisos
+
   if (!canView("branches")) {
     return <NoPermission />;
   }
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <BranchesHeader 
-        onCreateNew={handleNew} 
-        canCreate={canCreate("branches")} 
+      <BranchesHeader
+        onCreateNew={handleNew}
+        canCreate={canCreate("branches")}
       />
 
       <BranchesContent

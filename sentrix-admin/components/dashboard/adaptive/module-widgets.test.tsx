@@ -3,10 +3,10 @@ import { describe, it, expect, vi } from "vitest";
 import type { ModuleStats } from "@/hooks/use-adaptive-dashboard";
 import { ModuleWidgets } from "./module-widgets";
 
-// Mock framer-motion to render immediately (no animation delay in tests)
+
 vi.mock("framer-motion", () => {
   const passthrough = ({ children, ...props }: { children: React.ReactNode; [key: string]: unknown }) => {
-    // Only pass through `children`, `className`, `style`, `onClick`, `key`, and `data-*` props
+
     const safeProps: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(props)) {
       if (k === "children" || k === "className" || k === "style" || k.startsWith("data-") || k === "key") {
@@ -139,7 +139,7 @@ describe("ModuleWidgets", () => {
     expect(screen.getByText("Conversión del Mes")).toBeInTheDocument();
     expect(screen.getByText("25.0%")).toBeInTheDocument();
     expect(screen.getByText("2 convertidas")).toBeInTheDocument();
-    // El valor de conversión es un string: se renderiza tal cual
+
     expect(screen.getByText("25.0%").closest("div")?.textContent).toBe("25.0%");
   });
 
@@ -169,7 +169,7 @@ describe("ModuleWidgets", () => {
     expect(screen.getByText("Clientes Activos")).toBeInTheDocument();
     expect(screen.getByText("3 nuevos este mes")).toBeInTheDocument();
     expect(screen.getByText("Compra Promedio")).toBeInTheDocument();
-    // 150 may be formatted by AnimatedNumber; verify via container
+
     expect(container.textContent).toContain("150");
     expect(screen.getByText("2 clientes VIP")).toBeInTheDocument();
   });
@@ -181,8 +181,8 @@ describe("ModuleWidgets", () => {
     expect(screen.getByText("Proveedores Activos")).toBeInTheDocument();
     expect(screen.getByText("3 principales")).toBeInTheDocument();
     expect(screen.getByText("Compras del Mes")).toBeInTheDocument();
-    // AnimatedNumber renders the value; check it exists in DOM
-    // AnimatedNumber renders the value; check it exists anywhere in DOM
+
+
     expect(container.textContent).toContain("900");
     expect(screen.getByText("2 órdenes pendientes")).toBeInTheDocument();
   });
@@ -216,7 +216,7 @@ describe("ModuleWidgets", () => {
         isRefreshing={true}
       />,
     );
-    // The ring class indicates isRefreshing is active
+
     expect(container.querySelector(".ring-1")).toBeInTheDocument();
   });
 });

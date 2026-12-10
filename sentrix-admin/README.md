@@ -180,9 +180,9 @@ monto; la suma debe cubrir el total de la venta (se muestra "Completo",
 ### Suite unitaria (Vitest)
 
 ```bash
-bun run test            # corre toda la suite unitaria una vez
-bun run test:watch      # modo watch
-bun run test:coverage   # con cobertura (umbrales en vitest.config.ts)
+bun run test
+bun run test:watch
+bun run test:coverage
 ```
 
 - Archivos `*.test.ts` / `*.test.tsx` en todo el proyecto (app/api, modules,
@@ -278,8 +278,8 @@ bun run test:coverage   # con cobertura (umbrales en vitest.config.ts)
 ### Cobertura
 
 ```bash
-bun run test:coverage   # genera reporte (text/json/html) y aplica umbrales
-bun run test:coverage:components   # cobertura SOLO de components/ (UI), con umbrales propios
+bun run test:coverage
+bun run test:coverage:components
 ```
 
 - **Provider: `istanbul`** (no `v8`), con `all: true`. Razón: el provider `v8`
@@ -390,14 +390,14 @@ Requisitos: PostgreSQL local accesible desde `DATABASE_URL` en `.env`.
 ### E2E (Playwright)
 
 ```bash
-bun run test:e2e            # toda la suite (requiere dev server en :5000)
-bun run test:e2e:critical   # auth crítica (acceso no autenticado + bloqueo por intentos)
-bun run test:e2e:business   # flujos críticos de negocio: login, venta, cierre de caja
-bun run test:e2e:purchases  # recepción de compras: parcial, completa y secuencial
-bun run test:e2e:cash       # ciclo completo de caja: abrir → vender → cerrar → conciliación
-bun run test:e2e:refund     # anulación de ventas (stock restaurado) y eliminación de compras
-bun run test:e2e:mixed-payments  # pagos mixtos: splits 50/50, 70/30, triple y vuelto
-bun run test:e2e:pie        # pie del reporte de ventas: método oculto atenuado
+bun run test:e2e
+bun run test:e2e:critical
+bun run test:e2e:business
+bun run test:e2e:purchases
+bun run test:e2e:cash
+bun run test:e2e:refund
+bun run test:e2e:mixed-payments
+bun run test:e2e:pie
 ```
 
 Configuración en `playwright.config.ts` (levanta `bun run dev` automáticamente;
@@ -431,12 +431,12 @@ local accesible desde `DATABASE_URL` en `.env`.
 
 ```bash
 bun install --frozen-lockfile
-bun run dev             # dev server (puerto 5000)
-bun run build           # build de producción
-bun run type-check      # tsc --noEmit
-bun run lint            # eslint
-bun run db:migrate      # prisma migrate dev
-bun run db:studio       # prisma studio
+bun run dev
+bun run build
+bun run type-check
+bun run lint
+bun run db:migrate
+bun run db:studio
 ```
 
 ### Reportes programados

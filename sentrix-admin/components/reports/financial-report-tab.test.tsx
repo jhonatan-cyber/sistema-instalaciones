@@ -70,18 +70,18 @@ describe("FinancialReportTab", () => {
     );
     await waitFor(() => expect(screen.getByText("Ingresos Totales")).toBeInTheDocument());
 
-    // KPIs
+
     expect(screen.getByText(/Bs\s*30\.000/)).toBeInTheDocument();
     expect(screen.getByText("Ganancia Neta")).toBeInTheDocument();
     expect(screen.getByText("Margen de Ganancia")).toBeInTheDocument();
-    // KPIs secundarios
-    expect(screen.getByText("22.5%")).toBeInTheDocument(); // ROI
-    expect(screen.getByText("2.50:1")).toBeInTheDocument(); // Ratio I/G
-    // Gráficos
+
+    expect(screen.getByText("22.5%")).toBeInTheDocument();
+    expect(screen.getByText("2.50:1")).toBeInTheDocument();
+
     expect(screen.getAllByTestId("chart-stub").length).toBeGreaterThan(0);
-    // Por sucursal
+
     expect(screen.getByText("Rendimiento por Sucursal")).toBeInTheDocument();
-    // Sin skeleton
+
     expect(document.querySelector(".animate-pulse")).not.toBeInTheDocument();
   });
 

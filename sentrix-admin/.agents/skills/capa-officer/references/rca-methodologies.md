@@ -4,7 +4,7 @@ Decision criteria, templates, and implementation guidance for RCA techniques.
 
 ---
 
-## Table of Contents
+
 
 - [Method Selection Matrix](#method-selection-matrix)
 - [5 Why Analysis](#5-why-analysis)

@@ -12,7 +12,7 @@ import {
   AlertCircle,
   Calendar,
   LogOut,
-  
+
 } from "lucide-react";
 import { ModalLayout } from "@/components/ui/modal-layout";
 import { apiFetchJson } from "@/lib/api-config";
@@ -51,17 +51,17 @@ export function CheckOutDialog({
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().split("T")[0],
   );
-  const [selectedTime, setSelectedTime] = useState("18:00"); // Hora de salida estándar
+  const [selectedTime, setSelectedTime] = useState("18:00");
 
   useEffect(() => {
     if (!open) return;
 
-    // Actualizar el reloj cada 30 segundos
+
     const interval = setInterval(() => {
       setCurrentTime(new Date());
     }, 30000);
 
-    // Cargar usuarios con entrada registrada
+
     fetchUsersWithCheckIn();
 
     return () => clearInterval(interval);
@@ -70,7 +70,7 @@ export function CheckOutDialog({
   const fetchUsersWithCheckIn = async () => {
     setIsFetchingUsers(true);
     try {
-      // Obtener asistencias del día seleccionado
+
       const attendances = await apiFetchJson<Array<{
         id: string;
         userId: string;
@@ -81,7 +81,7 @@ export function CheckOutDialog({
         `/api/attendances?startDate=${selectedDate}&endDate=${selectedDate}`,
       );
 
-      // Filtrar solo usuarios con entrada registrada pero sin salida
+
       const usersWithCheckIn = attendances
         .filter(attendance => attendance.checkIn && !attendance.checkOut)
         .map(attendance => ({
@@ -91,7 +91,7 @@ export function CheckOutDialog({
           ci: attendance.user.ci,
           attendanceId: attendance.id,
           checkInTime: attendance.checkIn,
-          individualCheckOutTime: selectedTime, // Hora por defecto
+          individualCheckOutTime: selectedTime,
           notes: "",
         }));
 
@@ -116,36 +116,36 @@ export function CheckOutDialog({
   const calculateWorkedHours = (checkIn: string, checkOut: string): number => {
     const checkInTime = new Date(checkIn);
     const checkOutTime = new Date(checkOut);
-    
-    // Calcular diferencia en milisegundos
+
+
     const diffMs = checkOutTime.getTime() - checkInTime.getTime();
-    
-    // Convertir a horas
+
+
     let hoursWorked = diffMs / (1000 * 60 * 60);
-    
-    // Descontar hora de almuerzo si trabajó más de 4 horas
+
+
     if (hoursWorked > 4) {
-      hoursWorked -= 1.5; // 1.5 horas de almuerzo
+      hoursWorked -= 1.5;
     }
-    
-    return Math.max(0, hoursWorked); // No permitir horas negativas
+
+    return Math.max(0, hoursWorked);
   };
 
   const validateCheckOutTime = (checkIn: string, checkOut: string): boolean => {
     const checkInTime = new Date(checkIn);
     const checkOutTime = new Date(checkOut);
-    
-    // La salida debe ser posterior a la entrada
+
+
     if (checkOutTime <= checkInTime) {
       return false;
     }
-    
-    // Validar que no sea más de 12 horas después (jornada máxima razonable)
-    const maxHours = 12 * 60 * 60 * 1000; // 12 horas en ms
+
+
+    const maxHours = 12 * 60 * 60 * 1000;
     if (checkOutTime.getTime() - checkInTime.getTime() > maxHours) {
       return false;
     }
-    
+
     return true;
   };
 
@@ -167,47 +167,47 @@ export function CheckOutDialog({
 
       for (const userStatus of users) {
         try {
-          // Usar hora individual o global
+
           const checkOutTime = userStatus.individualCheckOutTime || selectedTime;
-          
-          // Crear fecha completa de salida
+
+
           const dateTimeString = `${selectedDate}T${checkOutTime}:00`;
           const checkOutDate = new Date(dateTimeString);
-          
-          // Validar fecha
+
+
           if (isNaN(checkOutDate.getTime())) {
             throw new Error("Hora de salida inválida");
           }
-          
-          // Validar que la salida sea posterior a la entrada
+
+
           if (!validateCheckOutTime(userStatus.checkInTime, checkOutDate.toISOString())) {
             throw new Error("La hora de salida debe ser posterior a la entrada");
           }
-          
-          // Calcular horas trabajadas
+
+
           const hoursWorked = calculateWorkedHours(userStatus.checkInTime, checkOutDate.toISOString());
-          
+
           const updateData = {
             checkOut: checkOutDate.toISOString(),
             hoursWorked: hoursWorked,
             notes: userStatus.notes || null,
             approvedBy: user.id,
-            // NO incluir checkIn para no modificar la hora de entrada
+
           };
 
-          // Actualizar el registro de asistencia
+
           await apiFetchJson(`/api/attendances/${userStatus.attendanceId}`, {
             method: "PATCH",
             body: JSON.stringify(updateData),
           });
-          
+
           successCount++;
         } catch (error) {
           logger.error(
             `Error registering check-out for user ${userStatus.firstName} ${userStatus.lastName}:`,
             error,
           );
-          
+
           toast.error(`Error al registrar salida para ${userStatus.firstName} ${userStatus.lastName}: ${error instanceof Error ? error.message : String(error)}`);
           errorCount++;
         }
@@ -261,7 +261,7 @@ export function CheckOutDialog({
         },
       ]}
     >
-      {/* Información de fecha y hora */}
+
       <div className="mb-6">
         <div className="text-center p-4 bg-gradient-to-br from-red-50 to-orange-50 rounded-xl border border-red-200">
           <div className="text-3xl font-bold mb-1 text-red-600 tabular-nums">
@@ -281,7 +281,7 @@ export function CheckOutDialog({
         </div>
       </div>
 
-      {/* Controles de fecha y hora */}
+
       <div className="mb-6">
         <div className="flex items-center gap-2 pb-3 border-b">
           <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -325,7 +325,7 @@ export function CheckOutDialog({
 
       <Separator />
 
-      {/* Lista de usuarios */}
+
       <div className="mb-6">
         <div className="flex items-center gap-2 pb-3 border-b">
           <Users className="h-4 w-4 text-muted-foreground" />
@@ -363,7 +363,7 @@ export function CheckOutDialog({
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3 lg:items-center">
-                    {/* Input de hora individual para salida */}
+
                     <div className="min-w-[140px]">
                       <div className="relative">
                         <LogOut className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -383,7 +383,7 @@ export function CheckOutDialog({
                       </div>
                     </div>
 
-                    {/* Observaciones */}
+
                     <div className="min-w-[200px]">
                       <Input
                         placeholder="Observaciones..."

@@ -5,10 +5,10 @@ import type {
   BranchInventory,
 } from "../entities/Product"
 
-/**
- * Port interface for catalog persistence operations.
- * This abstracts any database/ORM details from the domain service.
- */
+
+
+
+
 export interface ICatalogRepository {
   findByCode(code: string): Promise<ProductCatalog | null>
   findById(id: string): Promise<ProductCatalog | null>
@@ -29,9 +29,9 @@ export interface IBranchInventoryRepository {
   ): Promise<BranchInventory>
 }
 
-/**
- * Normalize product photos - pure business logic for handling photo arrays
- */
+
+
+
 export function normalizeProductPhotos(
   photo: string | null | undefined,
   photos: string[] | null | undefined,
@@ -49,9 +49,9 @@ export function normalizeProductPhotos(
   }
 }
 
-/**
- * Transform snapshot input to catalog data format
- */
+
+
+
 export function transformSnapshotToCatalogData(
   input: ProductSnapshotInput,
   normalizedImages: NormalizedPhotos,
@@ -75,10 +75,10 @@ export function transformSnapshotToCatalogData(
   }
 }
 
-/**
- * Upsert catalog from product snapshot - business logic
- * Returns the catalog ID and whether it was created or updated
- */
+
+
+
+
 export async function upsertCatalogFromProduct(
   catalogRepo: ICatalogRepository,
   input: ProductSnapshotInput,
@@ -87,7 +87,7 @@ export async function upsertCatalogFromProduct(
   const normalizedImages = normalizeProductPhotos(input.photo, input.photos)
   const catalogData = transformSnapshotToCatalogData(input, normalizedImages)
 
-  // Check for existing catalog by ID or code
+
   const existingCatalog = existingCatalogId
     ? await catalogRepo.findById(existingCatalogId)
     : await catalogRepo.findByCode(input.code)
@@ -101,9 +101,9 @@ export async function upsertCatalogFromProduct(
   return { catalog: created, created: true }
 }
 
-/**
- * Calculate aggregated stock from legacy products
- */
+
+
+
 export function calculateAggregatedStock(
   products: Array<{ stock: number; active: boolean }>,
 ): { stock: number; hasActiveProducts: boolean } {
@@ -115,9 +115,9 @@ export function calculateAggregatedStock(
   return { stock, hasActiveProducts }
 }
 
-/**
- * Sync branch inventory from legacy products - business logic
- */
+
+
+
 export async function syncCatalogBranchInventory(
   inventoryRepo: IBranchInventoryRepository,
   products: Array<{ stock: number; active: boolean }>,
@@ -135,18 +135,18 @@ export async function syncCatalogBranchInventory(
   )
 }
 
-/**
- * Determine if catalog should be active based on legacy products
- */
+
+
+
 export function determineCatalogState(
   activeProducts: Array<{ [key: string]: unknown }>,
 ): boolean {
   return activeProducts.length > 0
 }
 
-/**
- * Get branch filter condition
- */
+
+
+
 export function getBranchFilter(branchId: string | null | undefined): {
   branchId: string | null
 } {

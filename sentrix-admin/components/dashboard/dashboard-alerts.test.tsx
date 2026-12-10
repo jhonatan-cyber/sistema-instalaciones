@@ -88,17 +88,17 @@ describe("DashboardAlerts", () => {
   it("renders recent sales in mobile and desktop views with formatted data", () => {
     renderAlerts({ recentSales: [sale] });
 
-    // Title and links
+
     expect(screen.getByText("Ventas Recientes")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ver todas/ })).toHaveAttribute("href", "/sales");
 
-    // Desktop table headers
+
     expect(screen.getByText("Cliente")).toBeInTheDocument();
     expect(screen.getByText("Vendedor")).toBeInTheDocument();
     expect(screen.getByText("Método")).toBeInTheDocument();
     expect(screen.getByText("Estado")).toBeInTheDocument();
 
-    // Data appears in both views
+
     expect(screen.getAllByText("Juan Perez").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("Efectivo").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("Completada").length).toBeGreaterThanOrEqual(2);
@@ -121,7 +121,7 @@ describe("DashboardAlerts", () => {
       ],
     });
 
-    // Aparece en la vista móvil y en la tabla desktop
+
     expect(screen.getAllByText(/Mixto/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/Efectivo Bs 25 \+ QR Bs 15/).length).toBeGreaterThanOrEqual(2);
   });
@@ -151,7 +151,7 @@ describe("DashboardAlerts", () => {
     expect(screen.getByText("Bajo")).toBeInTheDocument();
     expect(screen.getByText("Normal")).toBeInTheDocument();
 
-    // Stock values shown with unit
+
     expect(screen.getAllByText("0 un").length).toBeGreaterThan(0);
     expect(screen.getAllByText("12 un").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Mínimo: 10").length).toBeGreaterThan(0);

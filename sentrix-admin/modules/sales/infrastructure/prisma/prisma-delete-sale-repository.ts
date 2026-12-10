@@ -23,8 +23,8 @@ export class PrismaDeleteSaleRepository implements DeleteSaleRepository {
       throw new SalesDomainError("Venta no encontrada", 404)
     }
 
-    // Fase 8: proteger eliminación física — solo borradores/pendientes sin contabilizar
-    // Ventas completadas o canceladas deben anularse (reversa stock/caja/ledger) no eliminarse
+
+
     if (existingSale.status === "completada" || existingSale.status === "cancelada") {
       throw new SalesDomainError(
         "No se puede eliminar físicamente una venta completada o cancelada. Utilice la anulación para revertir stock y caja.",
@@ -69,7 +69,7 @@ export class PrismaDeleteSaleRepository implements DeleteSaleRepository {
               metadata: metadata as Prisma.InputJsonValue,
             },
           })
-          // Revertir ledger: los IN de esta venta dejan de contar
+
           await reverseCashMovements(tx, "sale", existingSale.id)
         }
       }

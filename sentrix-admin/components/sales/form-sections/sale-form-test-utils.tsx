@@ -4,7 +4,7 @@ import { FormProvider, useForm, UseFormReturn } from "react-hook-form"
 import { vi } from "vitest"
 import { SaleFormProvider } from "../use-sale-form-context"
 
-/** Valores por defecto del contexto del formulario de venta. */
+
 export function createSaleFormContext(overrides: Record<string, any> = {}) {
   return {
     form: undefined,
@@ -40,11 +40,11 @@ export function createSaleFormContext(overrides: Record<string, any> = {}) {
   }
 }
 
-/**
- * Renderiza una sección del formulario envuelta en el SaleFormProvider con un
- * useForm real (para que FormField funcione). Devuelve `getForm()` para
- * inspeccionar/actualizar los valores del formulario.
- */
+
+
+
+
+
 export function renderWithSaleForm(
   ui: ReactNode,
   {

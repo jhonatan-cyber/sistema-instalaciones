@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           }
 
-          // SOLO cargar permisos si hay roleId y no se han cargado ya
+
           if (validUser.roleId && userPermissions.length === 0) {
             try {
               const roleData = await apiFetchJson<RoleWithPermissions>(
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               );
               setUserPermissions(roleData.permissions || []);
             } catch (error) {
-              // Si el rol no existe, limpiar el roleId del usuario y continuar
+
               if (
                 error instanceof Error &&
                 error.message.includes("Rol no encontrado")
@@ -120,12 +120,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       };
 
-      // Solo ejecutar una vez
+
       validateSession();
     } else {
       setIsLoading(false);
     }
-  }, []); // Dependencias vacías - solo ejecutar una vez
+  }, []);
 
   const login = useCallback(async (email: string, password: string) => {
     try {
@@ -180,7 +180,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         credentials: "include",
       });
     } catch  {
-      // Logout error ignored - user already logged out locally
+
     }
 
     setUser(null);
@@ -225,7 +225,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
       setUserPermissions(roleData.permissions || []);
 
-      // Actualizar el usuario en localStorage (role es string, no objeto)
+
       if (typeof window !== "undefined") {
         localStorage.setItem("currentUser", JSON.stringify(user));
       }
@@ -242,7 +242,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
-      // Si el usuario es admin, dar acceso completo
+
       const role = user.role?.toLowerCase();
       if (role === "admin" || role === "administrador") {
         return true;

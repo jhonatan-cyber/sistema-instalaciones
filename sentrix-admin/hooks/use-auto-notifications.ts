@@ -4,16 +4,16 @@ import { useNotificationStatus } from "@/hooks/use-notification-status";
 
 interface AutoNotificationsOptions {
   enabled?: boolean;
-  delay?: number; // Delay en milisegundos antes de intentar activar
+  delay?: number;
   maxRetries?: number;
   retryDelay?: number;
 }
 
 export function useAutoNotifications({
   enabled = true,
-  delay = 3000, // 3 segundos por defecto
+  delay = 3000,
   maxRetries = 3,
-  retryDelay = 5000, // 5 segundos entre reintentos
+  retryDelay = 5000,
 }: AutoNotificationsOptions = {}) {
   const { requestPermission, subscribeToPush } = usePWANotifications();
   const { status, refresh: refreshStatus } = useNotificationStatus();
@@ -21,7 +21,7 @@ export function useAutoNotifications({
   const [attempts, setAttempts] = useState(0);
   const [lastAttempt, setLastAttempt] = useState<Date | null>(null);
 
-  // Usar refs para evitar re-renders infinitos
+
   const enabledRef = useRef(enabled);
   const attemptsRef = useRef(attempts);
   const isAttemptingRef = useRef(isAttempting);
@@ -30,7 +30,7 @@ export function useAutoNotifications({
     interval?: NodeJS.Timeout;
   }>({});
 
-  // Actualizar refs cuando cambien los valores
+
   useEffect(() => {
     enabledRef.current = enabled;
     attemptsRef.current = attempts;
@@ -40,13 +40,13 @@ export function useAutoNotifications({
   const attemptAutoActivation = useCallback(async (): Promise<boolean> => {
     if (!enabledRef.current || isAttemptingRef.current) return false;
 
-    // No intentar si ya está activo o fue denegado
+
     if (status.isActive || status.permission === "denied") return false;
 
-    // No intentar si ya se hicieron muchos intentos
+
     if (attemptsRef.current >= maxRetries) return false;
 
-    // Verificar si ya pasó suficiente tiempo desde el último intento
+
     if (lastAttempt && Date.now() - lastAttempt.getTime() < retryDelay) {
       return false;
     }
@@ -56,12 +56,12 @@ export function useAutoNotifications({
     setLastAttempt(new Date());
 
     try {
-      // Verificar soporte del navegador
+
       if (!("Notification" in window) || !("serviceWorker" in navigator)) {
         return false;
       }
 
-      // Verificar si ya existe una suscripción
+
       try {
         const registration = await navigator.serviceWorker.ready;
         const existingSubscription =
@@ -73,10 +73,10 @@ export function useAutoNotifications({
           return true;
         }
       } catch  {
-        // noop: si falla esta verificación inicial, seguimos con el flujo controlado de activación
+
       }
 
-      // Solo intentar si los permisos están en default (no han sido respondidos)
+
       if (Notification.permission === "default") {
         const permission = await requestPermission();
 
@@ -87,7 +87,7 @@ export function useAutoNotifications({
         return false;
       }
 
-      // Intentar suscribirse
+
       try {
         const subscribed = await subscribeToPush();
 
@@ -96,13 +96,13 @@ export function useAutoNotifications({
           localStorage.setItem("notifications-auto-activated", "true");
           refreshStatus();
 
-          // Mostrar notificación de éxito discreta
+
           if (Notification.permission === "granted") {
             new Notification("🔔 Notificaciones activadas", {
               body: "Recibirás alertas importantes automáticamente.",
               icon: "/icons/manifest-icon-192.maskable.png",
               tag: "auto-activation",
-              silent: true, // Notificación silenciosa
+              silent: true,
             });
           }
 
@@ -111,7 +111,7 @@ export function useAutoNotifications({
 
         return false;
       } catch (subscribeError) {
-        // Si es error de autorización o de servicio push del navegador, no reintentar
+
         if (
           subscribeError instanceof Error &&
           (
@@ -121,11 +121,11 @@ export function useAutoNotifications({
             subscribeError.message.includes("servicio push del navegador")
           )
         ) {
-          setAttempts(maxRetries); // Marcar como máximo intentos para no reintentar
+          setAttempts(maxRetries);
           return false;
         }
 
-        // Para otros errores, permitir reintentos
+
         return false;
       }
     } catch  {
@@ -144,7 +144,7 @@ export function useAutoNotifications({
     refreshStatus,
   ]);
 
-  // Efecto principal - solo se ejecuta una vez al montar
+
   useEffect(() => {
     if (!enabled || typeof window === "undefined") {
       if (timersRef.current.timeout) {
@@ -158,21 +158,21 @@ export function useAutoNotifications({
       return;
     }
 
-    // No intentar si ya está activo o fue denegado permanentemente
+
     if (status.isActive || status.permission === "denied") return;
 
-    // No intentar si ya se activó automáticamente antes
+
     const wasAutoActivated =
       localStorage.getItem("notifications-auto-activated") === "true";
     if (wasAutoActivated) return;
 
-    // No intentar si fue rechazado recientemente por el usuario
+
     const dismissedUntil = localStorage.getItem(
       "notifications-dismissed-until",
     );
     if (dismissedUntil && Date.now() < parseInt(dismissedUntil)) return;
 
-    // Limpiar timers anteriores
+
     if (timersRef.current.timeout) {
       clearTimeout(timersRef.current.timeout);
     }
@@ -180,12 +180,12 @@ export function useAutoNotifications({
       clearInterval(timersRef.current.interval);
     }
 
-    // Programar intento automático inicial
+
     timersRef.current.timeout = setTimeout(() => {
       attemptAutoActivation();
     }, delay);
 
-    // Programar reintentos periódicos
+
     timersRef.current.interval = setInterval(() => {
       if (
         !isAttemptingRef.current &&
@@ -198,7 +198,7 @@ export function useAutoNotifications({
       }
     }, retryDelay * 2);
 
-    // Cleanup
+
     return () => {
       if (timersRef.current.timeout) {
         clearTimeout(timersRef.current.timeout);
@@ -217,7 +217,7 @@ export function useAutoNotifications({
     status.permission,
   ]);
 
-  // Cleanup al desmontar
+
   useEffect(() => {
     return () => {
       if (timersRef.current.timeout) {

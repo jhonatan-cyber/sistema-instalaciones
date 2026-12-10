@@ -13,12 +13,12 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 Use Bun for package management and scripts (`bun.lock` present). Use `bunx` instead of `npx` for Expo/EAS CLIs.
 
 ```bash
-bunx expo install <package>  # ALWAYS use instead of bun add — resolves SDK-compatible versions
-bunx expo start              # start the dev server
-bun run lint                 # lint
-bun run typecheck            # typecheck
-bunx expo-doctor             # diagnose dependency and config issues
-bunx expo install --fix      # fix incompatible package versions
+bunx expo install <package>
+bunx expo start
+bun run lint
+bun run typecheck
+bunx expo-doctor
+bunx expo install --fix
 ```
 
 Run lint and typecheck before declaring any task done.

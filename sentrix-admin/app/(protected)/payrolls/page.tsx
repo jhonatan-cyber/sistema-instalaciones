@@ -204,7 +204,7 @@ export default function PayrollsPage() {
     setCurrentPage(1);
   }, [search, itemsPerPage, statusFilter, dateFilter, typeFilter]);
 
-  // Verificar permisos
+
   if (!canView("payrolls")) {
     return <NoPermission />;
   }

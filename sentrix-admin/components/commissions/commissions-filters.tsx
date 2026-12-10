@@ -30,7 +30,7 @@ export function CommissionsFilters({
     <Card>
       <CardContent className="p-4">
         <div className="flex flex-col lg:flex-row gap-4 items-center">
-          {/* Búsqueda principal */}
+
           <div className="relative flex-1 w-full lg:w-auto">
             <label htmlFor="search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
             <div className="relative mt-1">
@@ -54,7 +54,7 @@ export function CommissionsFilters({
             </div>
           </div>
 
-          {/* Filtros en una sola fila */}
+
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             <div className="flex flex-col gap-1 min-w-[140px]">
               <label htmlFor="type-filter" className="text-xs font-medium text-muted-foreground">Tipo:</label>

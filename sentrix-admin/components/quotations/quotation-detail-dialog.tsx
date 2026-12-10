@@ -21,11 +21,11 @@ export function QuotationDetailDialog({
   onOpenChange,
   quotation,
 }: QuotationDetailDialogProps) {
-  const printRef = useRef<HTMLDivElement>(null);
+  const printRef = useRef<Element | Text | null | undefined>(null);
   const [, ] = useState(false);
 
   const handlePrint = useReactToPrint({
-    // @ts-expect-error - react-to-print v3 uses contentRef but types might be mismatching
+
     contentRef: printRef,
   });
 
@@ -55,11 +55,11 @@ export function QuotationDetailDialog({
   const installationDetail = quotation.installationDetail || "";
   const notes = quotation.notes || "";
 
-  // Verificar si algún producto tiene marca o modelo
+
   const hasBrand = quotation.items?.some((item) => item.product?.brand);
   const hasModel = quotation.items?.some((item) => item.product?.model);
 
-  // Estilos seguros para PDF (hexadecimales) para sobrescribir variables oklch que rompen html2canvas
+
   const pdfStyles = {
     "--background": "#ffffff",
     "--foreground": "#0f172a",
@@ -116,9 +116,9 @@ export function QuotationDetailDialog({
       ]}
     >
       <div className="space-y-6">
-        {/* Vista en pantalla - NO se imprime */}
+
         <div className="print:hidden space-y-6">
-          {/* Información General */}
+
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <FileText className="h-5 w-5" />
@@ -154,14 +154,14 @@ export function QuotationDetailDialog({
             </div>
           </div>
 
-          {/* Productos */}
+
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <Package className="h-5 w-5" />
               Productos
             </h3>
 
-            {/* Vista de tabla para desktop */}
+
             <div className="hidden sm:block border rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[500px]">
@@ -227,7 +227,7 @@ export function QuotationDetailDialog({
               </div>
             </div>
 
-            {/* Vista de cards para móvil */}
+
             <div className="sm:hidden space-y-3">
               {quotation.items?.map((item, index) => (
                 <div key={index} className="border rounded-lg p-3 bg-card">
@@ -294,7 +294,7 @@ export function QuotationDetailDialog({
             </div>
           </div>
 
-          {/* Totales */}
+
           <div className="flex justify-end mt-6">
             <div className="w-full sm:w-96 space-y-2 border-t pt-4">
               <div className="flex justify-between text-xs sm:text-sm">
@@ -346,7 +346,7 @@ export function QuotationDetailDialog({
             </div>
           </div>
 
-          {/* Detalles y Notas */}
+
           {(installationDetail || notes) && (
             <div className="space-y-4">
               {installationDetail && (
@@ -373,20 +373,22 @@ export function QuotationDetailDialog({
           )}
         </div>
 
-        {/* Vista de impresión - Solo se muestra al imprimir */}
+
         <div
-          ref={printRef}
+          ref={(element) => {
+            printRef.current = element;
+          }}
           className="hidden print:block p-12 bg-white text-slate-950"
           style={pdfStyles}
         >
-          {/* Encabezado de impresión */}
+
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-center text-slate-800 mb-8">
               Detalle Cotización
             </h1>
 
             <div className="flex flex-row justify-between items-start gap-6 mb-6">
-              {/* Logo y datos de la empresa */}
+
               <div className="space-y-1 text-slate-700">
                 <h2 className="text-4xl font-bold text-slate-900">SOMME</h2>
                 <p className="text-sm">Cochabamba - Cercado</p>
@@ -397,7 +399,7 @@ export function QuotationDetailDialog({
                 <p className="text-sm">Fecha: {formatDate(new Date())}</p>
               </div>
 
-              {/* Logo */}
+
               <div className="flex justify-end">
                 <div className="w-32 h-32 flex items-center justify-center">
                   <Image
@@ -411,7 +413,7 @@ export function QuotationDetailDialog({
               </div>
             </div>
 
-            {/* Información de contacto */}
+
             <div className="text-right mb-6 text-slate-700">
               <p className="text-sm font-semibold text-slate-900">
                 ING. Edgar Martinez Mamani
@@ -419,7 +421,7 @@ export function QuotationDetailDialog({
               <p className="text-sm">Contactos: +591 79960578</p>
             </div>
 
-            {/* Información de la cotización */}
+
             <div className="grid grid-cols-2 gap-6 mb-6 text-slate-700">
               <div className="space-y-2">
                 <div>
@@ -452,7 +454,7 @@ export function QuotationDetailDialog({
               </div>
             </div>
 
-            {/* Detalles de Instalación */}
+
             {installationDetail && (
               <div className="mb-6">
                 <h3 className="text-lg font-semibold text-slate-800 mb-3 border-b border-slate-200 pb-2">
@@ -466,7 +468,7 @@ export function QuotationDetailDialog({
               </div>
             )}
 
-            {/* Tabla de productos */}
+
             <div className="mb-6 overflow-x-auto">
               <h3 className="text-lg font-semibold text-slate-800 mb-3 uppercase tracking-wide">
                 Detalle Productos
@@ -538,7 +540,7 @@ export function QuotationDetailDialog({
               </div>
             </div>
 
-            {/* Totales */}
+
             <div className="flex justify-end">
               <div className="w-1/2 space-y-2">
                 <div className="flex justify-between text-sm">

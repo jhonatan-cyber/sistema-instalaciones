@@ -39,7 +39,7 @@ interface BrandsContentProps {
 }
 
 export function BrandsContent({
-  
+
   paginatedBrands,
   isLoading,
   emptyMessage,
@@ -64,7 +64,7 @@ export function BrandsContent({
 
   return (
     <div className="space-y-4">
-      {/* Stats */}
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="bg-card rounded-lg p-3 border">
           <div className="text-sm text-muted-foreground">Total</div>
@@ -87,9 +87,9 @@ export function BrandsContent({
         </div>
       </div>
 
-      {/* Filters */}
+
       <>
-        {/* En móvil: sin Card */}
+
         <div className="md:hidden">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
@@ -123,7 +123,7 @@ export function BrandsContent({
             </Select>
           </div>
         </div>
-        {/* En escritorio: con Card */}
+
         <div className="hidden md:block">
           <Card>
             <CardContent className="p-4">
@@ -163,7 +163,7 @@ export function BrandsContent({
         </div>
       </>
 
-      {/* Grid con cards de tamaño fijo */}
+
       {isLoading ? (
         <div className="flex flex-wrap gap-4">
           {Array.from({ length: 12 }).map((_, i) => (
@@ -190,7 +190,7 @@ export function BrandsContent({
         </div>
       )}
 
-      {/* Pagination */}
+
       <UsersPagination
         currentPage={currentPage}
         totalPages={totalPages}

@@ -45,7 +45,7 @@ const STATUS_LABELS: Record<string, string> = {
   convertida: "Convertida",
 };
 
-// Función para verificar si todos los productos de la cotización están en la base de datos
+
 const allProductsInDatabase = (quotation: Quotation): boolean => {
   return quotation.items.every(item => item.productId !== null);
 };

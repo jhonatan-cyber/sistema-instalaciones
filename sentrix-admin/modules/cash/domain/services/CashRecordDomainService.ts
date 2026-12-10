@@ -1,13 +1,13 @@
-/**
- * CashRecordDomainService - Pure domain logic for cash record operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 export type CashRecordStatus = "open" | "closed"
 
-/**
- * Determine if a cash record should be considered open or closed
- */
+
+
+
 export function resolveCashRecordStatus(
   closedAt: Date | string | null | undefined,
   statusOverride?: string | null,
@@ -18,9 +18,9 @@ export function resolveCashRecordStatus(
   return "open"
 }
 
-/**
- * Check if a cash record is currently open
- */
+
+
+
 export function isCashRecordOpen(
   closedAt: Date | string | null | undefined,
   statusOverride?: string | null,
@@ -28,9 +28,9 @@ export function isCashRecordOpen(
   return resolveCashRecordStatus(closedAt, statusOverride) === "open"
 }
 
-/**
- * Check if a cash record is currently closed
- */
+
+
+
 export function isCashRecordClosed(
   closedAt: Date | string | null | undefined,
   statusOverride?: string | null,
@@ -38,9 +38,9 @@ export function isCashRecordClosed(
   return resolveCashRecordStatus(closedAt, statusOverride) === "closed"
 }
 
-/**
- * Validate that a cash record can be closed
- */
+
+
+
 export function canCloseCashRecord(input: {
   totalExpenses: number
   totalIncome: number
@@ -48,7 +48,7 @@ export function canCloseCashRecord(input: {
 }): { canClose: boolean; reason?: string } {
   const expectedClosing = input.totalIncome - input.totalExpenses
 
-  // Allow 1% tolerance for floating point arithmetic
+
   const tolerance = expectedClosing * 0.01
 
   if (
@@ -65,16 +65,16 @@ export function canCloseCashRecord(input: {
   return { canClose: true }
 }
 
-/**
- * Calculate cash record balance
- */
+
+
+
 export function calculateCashRecordBalance(income: number, expenses: number): number {
   return income - expenses
 }
 
-/**
- * Determine which income bucket a payment method belongs to
- */
+
+
+
 export function getIncomeBucketField(
   paymentMethod: string,
 ): "cashIncome" | "qrIncome" | "cardIncome" | "transferIncome" {
@@ -92,9 +92,9 @@ export function getIncomeBucketField(
   }
 }
 
-/**
- * Check if a branch already has an open cash record
- */
+
+
+
 export function hasOpenRecordConflict(
   existingRecords: Array<{ branchId: string; status: string; closedAt?: Date | string | null }>,
   targetBranchId: string,

@@ -1,8 +1,8 @@
-/**
- * CategoryCanonicalizationService - Infrastructure-level operations for category canonicalization
- * These functions require Prisma (transaction client) and cannot live in the domain layer.
- * Migrated from lib/categories/canonicalization.ts
- */
+
+
+
+
+
 
 import type { Prisma } from "@prisma/client"
 import {
@@ -20,9 +20,9 @@ type CategoryTx = Omit<
   "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
 >
 
-// ============================================================================
-// QUERY HELPERS
-// ============================================================================
+
+
+
 
 async function getParentCategories(tx: CategoryTx) {
   return tx.category.findMany({
@@ -62,9 +62,9 @@ async function getChildCategories(tx: CategoryTx, parentId: string) {
   })
 }
 
-// ============================================================================
-// CANONICAL OPERATIONS
-// ============================================================================
+
+
+
 
 export async function findCanonicalParentCategoryByName(tx: CategoryTx, name: string) {
   const semanticKey = getCategorySemanticKey(name)

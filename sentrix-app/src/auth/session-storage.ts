@@ -35,7 +35,7 @@ export function createSessionStorage(
     try {
       getStorage()?.removeItem(key)
     } catch {
-      // Session state remains usable in memory if browser storage is restricted.
+
     }
   }
 

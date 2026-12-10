@@ -34,7 +34,7 @@ export async function updateProductPromotion(params: {
   })
 }
 
-// Re-export types for convenience
+
 export type {
   ProductCatalogResponse,
 } from "../../application/ports/product-catalog-repository"

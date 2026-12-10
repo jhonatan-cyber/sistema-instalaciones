@@ -27,7 +27,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
   async updateFull(input: FullUpdateSaleInput) {
     const id = input.id;
 
-    // 1. Buscar venta existente con items incluidos
+
     const existingSale = await this.prisma.sale.findUnique({
       where: { id },
       include: {
@@ -41,7 +41,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
 
     if (input.branchId !== existingSale.branchId)
       throw new SalesDomainError("La sucursal no coincide con la venta", 400);
-    // 2. Validar que la venta no esté cancelada
+
     if (existingSale.status === "cancelada") {
       throw new SalesDomainError("No se puede editar una venta cancelada", 400);
     }
@@ -63,10 +63,10 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
       payments: validatedPayments,
       paymentMethod: summarizePaymentMethod(validatedPayments),
     };
-    // 3. Preparar datos de actualización
+
     const { updateData, newItems } = buildFullSaleUpdateData(input);
 
-    // Pre-calcular pagos para decidir si caja debe actualizarse (dentro de la transacción atómica)
+
     const oldTotal = existingSale.total;
     const newTotal = input.total;
     const oldPayments = normalizeSalePayments(
@@ -85,11 +85,11 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
 
     const prisma = this.prisma;
     try {
-      // 4. Ejecutar transacción ATÓMICA: venta + stock + caja + ledger en un solo commit
-      // Si cualquier operación falla, TODO se hace rollback (Fase 2 - integridad)
+
+
       await prisma.$transaction(
         async (tx) => {
-          // a. Fetch all involved products in a SINGLE batch query
+
           const productIds = [
             ...new Set([
               ...existingSale.items.map((i) => i.productId),
@@ -126,7 +126,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
             });
           }
 
-          // b. Validate every referenced product exists
+
           for (const newItem of input.items) {
             const product = productMap.get(newItem.productId);
             if (!product) {
@@ -142,7 +142,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
               );
           }
 
-          // c. Agrupar cantidades por producto (existentes y nuevas)
+
           const existingItemsQtyMap = new Map<string, number>();
           for (const item of existingSale.items) {
             existingItemsQtyMap.set(
@@ -159,8 +159,8 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
             );
           }
 
-          // d. Validar stock solo para incrementos (delta positivo)
-          // Esto evita re-descontar productos existentes al editar una venta.
+
+
           for (const [productId, newQty] of newItemsQtyMap) {
             const product = productMap.get(productId)!;
             const existingQty = existingItemsQtyMap.get(productId) || 0;
@@ -174,33 +174,33 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
             }
           }
 
-          // f. Identificar items a devolver, items a descontar y calcular deltas
-          // - Items a devolver: productos que ya no estan en la nueva lista o tienen menos cantidad
-          // - Items a descontar: productos nuevos o con mas cantidad que antes
+
+
+
 
           const itemsToReturn: { productId: string; quantity: number }[] = [];
           const itemsToDiscount: { productId: string; quantity: number }[] = [];
 
-          // Determinar que devolver: productos que ya no estan o tienen menos cantidad
+
           for (const [productId, existingQty] of existingItemsQtyMap) {
             const newQty = newItemsQtyMap.get(productId) || 0;
             if (!newQty) {
-              // Producto ya no esta en la venta, devolver todo el stock
+
               itemsToReturn.push({ productId, quantity: existingQty });
             } else if (newQty < existingQty) {
-              // Cantidad reducida, devolver la diferencia
+
               itemsToReturn.push({ productId, quantity: existingQty - newQty });
             }
           }
 
-          // Determinar que descontar: productos nuevos o con mas cantidad
+
           for (const [productId, newQty] of newItemsQtyMap) {
             const existingQty = existingItemsQtyMap.get(productId) || 0;
             if (!existingQty) {
-              // Producto nuevo, descontar todo
+
               itemsToDiscount.push({ productId, quantity: newQty });
             } else if (newQty > existingQty) {
-              // Cantidad aumentada, descontar la diferencia
+
               itemsToDiscount.push({
                 productId,
                 quantity: newQty - existingQty,
@@ -208,32 +208,32 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
             }
           }
 
-          // g. Devolver stock de items que ya no están o tienen menos cantidad
+
           for (const item of itemsToReturn) {
             await adjustProductStockWithPrisma(tx, {
               productId: item.productId,
-              delta: item.quantity, // delta positivo porque devolvemos stock
+              delta: item.quantity,
             });
           }
 
-          // h. Descontar stock de items nuevos o con más cantidad
+
           for (const item of itemsToDiscount) {
             await adjustProductStockWithPrisma(tx, {
               productId: item.productId,
-              delta: -item.quantity, // delta negativo porque descontamos stock
+              delta: -item.quantity,
               branchId: existingSale.branchId,
               requireActive: true,
             });
           }
 
-          // i. Eliminar SaleItems existentes
+
           await tx.saleItem.deleteMany({
             where: { saleId: id },
           });
 
-          // j. Actualizar Sale con updateData y crear nuevos items.
-          // Las lineas se recrean, asi que vuelven a congelar el costo vigente:
-          // una venta editada representa una operacion nueva en el tiempo.
+
+
+
           const newItemsWithCost = newItems.map((newItem) => ({
             ...newItem,
             unitCost: productMap.get(newItem.productId)?.unitCost ?? 0,
@@ -250,12 +250,12 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
             },
           });
 
-          // k. Ajustar cashRecord y ledger ATÓMICAMENTE dentro de la misma transacción
+
           if (paymentsChanged) {
             const cashRecordId = existingSale.cashRecordId;
 
             if (cashRecordId) {
-              // Fallback para tests legacy que no mockean tx.cashRecord
+
               const cashRecordDelegate =
                 (tx as unknown as { cashRecord?: typeof prisma.cashRecord })
                   .cashRecord ?? prisma.cashRecord;
@@ -264,7 +264,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
               });
 
               if (cashRecord) {
-                // Remover la venta de TODOS los buckets de método de pago anteriores
+
                 let metadata = structuredClone(
                   (cashRecord.metadata as Record<string, unknown>) || {},
                 );
@@ -277,7 +277,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
                   );
                 }
 
-                // Agregar la venta a los buckets de los nuevos pagos (por método)
+
                 const { metadata: metadataWithNew, incomeIncrements } =
                   registerSalePaymentsInMetadata({
                     metadata,
@@ -288,7 +288,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
                     timestamp: new Date().toISOString(),
                   });
 
-                // Trazabilidad para el cierre de caja: registrar la reclasificación
+
                 let finalMetadata = metadataWithNew;
                 if (
                   oldPayments.length === 1 &&
@@ -307,7 +307,7 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
                   finalMetadata = metadataWithReclass;
                 }
 
-                // Deltas netos por campo de ingreso: restar los montos viejos por método y sumar los nuevos
+
                 const fieldDeltas: Record<string, number> = {};
                 for (const payment of oldPayments) {
                   const field = resolveCashIncomeField(payment.method);
@@ -363,14 +363,14 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
     } catch (error) {
       if (error instanceof InventoryDomainError)
         throw new SalesDomainError(error.message, 400);
-      // Error de stock insuficiente dentro de la transaction
+
       if (error instanceof SalesDomainError) {
         throw error;
       }
       throw new SalesDomainError("Error al actualizar la venta", 500);
     }
 
-    // 8. Buscar la venta actualizada con todos los includes
+
     const updatedSale = await this.prisma.sale.findUnique({
       where: { id },
       include: {
@@ -394,15 +394,15 @@ export class PrismaFullUpdateSaleRepository implements FullUpdateSaleRepository 
       );
     }
 
-    // 9. Retornar la venta formateada
+
     return presentSale(updatedSale);
   }
 }
 
-/**
- * Remueve una venta del metadata de métodos de pago del cashRecord.
- * Se usa cuando se edita una venta y cambia el método de pago o el total.
- */
+
+
+
+
 function removeSaleFromPaymentMetadata(
   metadata: unknown,
   saleId: string,
@@ -429,7 +429,7 @@ function removeSaleFromPaymentMetadata(
       sales,
     };
 
-    // Si no quedan ventas en este método, eliminar la entrada
+
     if (sales.length === 0) {
       delete paymentMethods[paymentMethod];
     }

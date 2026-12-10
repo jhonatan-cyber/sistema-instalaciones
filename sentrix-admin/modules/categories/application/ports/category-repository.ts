@@ -1,8 +1,8 @@
 import type { CategoryInput, ToggleCategoryInput } from "../../domain/category"
 
-// ============================================
-// RESPONSE TYPES
-// ============================================
+
+
+
 
 export interface CategoryResponse {
   id: string
@@ -61,9 +61,9 @@ export interface CategoryWithCatalogCount {
   }>
 }
 
-// ============================================
-// REPOSITORY INTERFACES
-// ============================================
+
+
+
 
 export interface ListCategoryRepository {
   list(params: {

@@ -19,7 +19,7 @@ interface AttendanceCardsProps {
   canDelete: boolean;
   canViewDetails: boolean;
   canQuickCheckOut: boolean;
-  showTimeColumns?: boolean; // Nueva prop para mostrar/ocultar información de hora
+  showTimeColumns?: boolean;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -42,15 +42,15 @@ export function AttendanceCards({
   attendances,
   isLoading,
   emptyMessage = "No se encontraron registros de asistencia",
-  
-  
+
+
   onView,
   onQuickCheckOut,
-  
-  
+
+
   canViewDetails,
   canQuickCheckOut,
-  showTimeColumns = true, // Por defecto mostrar la información de hora
+  showTimeColumns = true,
 }: AttendanceCardsProps) {
   if (isLoading) {
     return (
@@ -77,7 +77,7 @@ export function AttendanceCards({
 
   return (
     <>
-      {/* Vista de Cards Solo para móvil */}
+
       <div className="md:hidden">
         <div className="space-y-2">
           {attendances.map((attendance) => {
@@ -86,14 +86,14 @@ export function AttendanceCards({
               : "Usuario desconocido";
 
             const statusColor = STATUS_COLORS[attendance.status] || "bg-slate-100 text-slate-700 border border-slate-200";
-            // Extraer color del borde para el card
+
             const borderClass = statusColor.split(' ').find(c => c.startsWith('border-')) || 'border-border/40';
 
             return (
               <Card key={attendance.id} className={`hover:shadow-sm transition-shadow border ${borderClass.replace('border-', 'border-')}/50 overflow-hidden`}>
                 <CardContent className="p-3">
                   <div className="flex flex-col gap-2">
-                    {/* Header: Nombre, Fecha y Estado */}
+
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-xs truncate leading-none mb-1">{userName}</h3>
@@ -107,7 +107,7 @@ export function AttendanceCards({
                       </Badge>
                     </div>
 
-                    {/* Fila única para Horarios */}
+
                     {showTimeColumns && (
                       <div className="flex items-center justify-between bg-muted/30 rounded-lg px-2.5 py-1.5 border border-border/20">
                         <div className="flex items-center gap-3">
@@ -137,14 +137,14 @@ export function AttendanceCards({
                       </div>
                     )}
 
-                    {/* Notas minimalistas */}
+
                     {attendance.notes && (
                       <p className="text-[10px] text-muted-foreground italic line-clamp-1 px-1">
                         <span className="font-bold not-italic">Nota: </span>"{attendance.notes}"
                       </p>
                     )}
 
-                    {/* Acciones compactas */}
+
                     {(canViewDetails || (canQuickCheckOut && attendance.checkIn && !attendance.checkOut)) && (
                       <div className="flex gap-2 mt-1">
                         {canViewDetails && (

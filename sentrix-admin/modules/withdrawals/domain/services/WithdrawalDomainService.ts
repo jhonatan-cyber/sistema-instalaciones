@@ -1,13 +1,13 @@
-/**
- * WithdrawalDomainService - Pure domain logic for withdrawal operations
- * NO Prisma imports - framework-agnostic business rules
- */
+
+
+
+
 
 import type {   WithdrawalStatus } from "../withdrawal"
 
-/**
- * Validate withdrawal creation input
- */
+
+
+
 export function validateWithdrawalInput(
   input: unknown,
 ): { valid: boolean; errors: Array<{ code: string; message: string }> } {
@@ -39,32 +39,32 @@ export function validateWithdrawalInput(
   return { valid: errors.length === 0, errors }
 }
 
-/**
- * Calculate total quantity being withdrawn
- */
+
+
+
 export function calculateTotalWithdrawalQuantity(
   products: Array<{ productId: string; quantity: number }>,
 ): number {
   return products.reduce((sum, p) => sum + Number(p.quantity ?? 0), 0)
 }
 
-/**
- * Check if withdrawal can be cancelled
- */
+
+
+
 export function canCancelWithdrawal(status: WithdrawalStatus): boolean {
   return status === "pending"
 }
 
-/**
- * Check if withdrawal can be completed
- */
+
+
+
 export function canCompleteWithdrawal(status: WithdrawalStatus): boolean {
   return status === "pending"
 }
 
-/**
- * Determine next status for withdrawal lifecycle
- */
+
+
+
 export function getNextWithdrawalStatus(
   currentStatus: WithdrawalStatus,
   action: "complete" | "cancel",
@@ -80,9 +80,9 @@ export function getNextWithdrawalStatus(
   return null
 }
 
-/**
- * Validate withdrawal products have valid quantities
- */
+
+
+
 export function validateWithdrawalQuantities(
   products: Array<{ quantity: number }>,
 ): { valid: boolean; error?: string } {
@@ -95,9 +95,9 @@ export function validateWithdrawalQuantities(
   return { valid: true }
 }
 
-/**
- * Check if user can perform action on withdrawal
- */
+
+
+
 export function canUserModifyWithdrawal(
   withdrawal: { userId: string; status: WithdrawalStatus },
   currentUserId: string,

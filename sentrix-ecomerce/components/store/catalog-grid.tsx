@@ -10,11 +10,11 @@ import type { Brand, Product } from "@/lib/types"
 
 type SortOption = "default" | "price-asc" | "price-desc" | "name-asc"
 
-// Paginación cliente sobre el catálogo cacheado (ISR): el cuello real no es
-// el fetch (cacheado 120s) sino hidratar/renderizar cientos de ProductCards.
-// Solo aplica a la vista plana (con filtros); el modo agrupado usa sliders.
-// Paginación de servidor queda en backlog: requiere soporte page/offset
-// en la API del dashboard, que hoy solo acepta limit.
+
+
+
+
+
 export const CATALOG_PAGE_SIZE = 24
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
@@ -29,9 +29,9 @@ interface CatalogGridProps {
   brands?: Brand[]
   grouped?: boolean
   search?: string
-  // Ruta base para sort/page en la URL. /catalog por defecto; las páginas
-  // /category/[slug], /brands/[slug] y /new-arrivals pasan la suya para no
-  // redirigir la paginación al catálogo general.
+
+
+
   basePath?: string
 }
 
@@ -85,7 +85,7 @@ function groupByFirstLetter(products: Product[]): { letter: string; items: Produ
   }
   return Array.from(map.entries())
     .sort(([a], [b]) => {
-      // Sort letters A-Z, then # at the end
+
       if (a === "#") return 1
       if (b === "#") return -1
       return a.localeCompare(b, "es")
@@ -105,28 +105,28 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
   const [onSaleOnly, setOnSaleOnly] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Get initial sort from URL params or default to "default"
+
   const sort = (searchParams.get("sort") as SortOption) || "default"
 
   const handleSelect = useCallback((option: SortOption) => {
     setOpen(false)
-    
-    // Update URL with new sort parameter
+
+
     const newParams = new URLSearchParams(searchParams.toString())
     if (option === "default") {
       newParams.delete("sort")
     } else {
       newParams.set("sort", option)
     }
-    
+
     const newUrl = newParams.toString()
       ? `${basePath}?${newParams.toString()}`
       : basePath
-    
+
     router.push(newUrl, { scroll: false })
   }, [router, searchParams, basePath])
 
-  // Close dropdown on outside click
+
   useEffect(() => {
     if (!open) return
 
@@ -193,19 +193,19 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
     setInStockOnly(false)
     setOnSaleOnly(false)
   }
-  
-  // Determine grouping behavior based on sort type
+
+
   const shouldIgnoreGrouping = sort !== "default"
   const isAlphabeticalSort = sort === "name-asc"
-  
-  // Group by categories when no sorting, by letters when alphabetical, or no grouping
+
+
   const groups = useMemo(() => {
     if (!shouldIgnoreGrouping && grouped) {
-      // Default: group by categories
+
       return groupByCategory(filtered)
     }
     if (isAlphabeticalSort && grouped) {
-      // Alphabetical: group by first letter
+
       return groupByFirstLetter(sortProducts(filtered, sort)).map(group => ({
         category: group.letter,
         items: group.items
@@ -213,8 +213,8 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
     }
     return null
   }, [filtered, sort, shouldIgnoreGrouping, grouped, isAlphabeticalSort])
-  
-  // Apply global sorting when not grouping or when using price sorting
+
+
   const sorted = useMemo(() => {
     if (!groups) {
       return sortProducts(filtered, sort)
@@ -222,7 +222,7 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
     return []
   }, [filtered, sort, groups])
 
-  // Paginación sincronizada a URL (?page=), solo en vista plana.
+
   const rawPage = Number.parseInt(searchParams.get("page") ?? "1", 10)
   const totalPages = Math.max(1, Math.ceil(sorted.length / CATALOG_PAGE_SIZE))
   const page = Number.isNaN(rawPage) ? 1 : Math.min(Math.max(1, rawPage), totalPages)
@@ -242,12 +242,12 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
     }
     const newUrl = newParams.toString() ? `${basePath}?${newParams.toString()}` : basePath
     router.push(newUrl, { scroll: false })
-    // scrollIntoView no existe en jsdom (tests): acceso defensivo.
+
     gridTopRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" })
   }, [router, searchParams, basePath])
 
-  // Al cambiar filtros/orden (no al montar ni al navegar de página),
-  // volver a la primera página para no quedar en un ?page= vacío.
+
+
   const firstRender = useRef(true)
   useEffect(() => {
     if (firstRender.current) {
@@ -261,9 +261,9 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
       const newUrl = newParams.toString() ? `${basePath}?${newParams.toString()}` : basePath
       router.push(newUrl, { scroll: false })
     }
-    // Solo al cambiar el conjunto filtrado u orden, no al navegar de página.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtered, sort])
+
+
+  }, [filtered, sort, searchParams, basePath, router])
 
   return (
     <div className="space-y-6 overflow-x-hidden">
@@ -374,7 +374,7 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
         </div>
       </section>
 
-      {/* Sort toolbar */}
+
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
           <p className="text-sm text-muted-foreground">
@@ -395,7 +395,7 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
           )}
         </div>
 
-        {/* Sort selector */}
+
         <div ref={dropdownRef} className="relative w-full sm:w-auto">
           <button
             type="button"
@@ -438,7 +438,7 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
         </div>
       </div>
 
-      {/* Grouped by category */}
+
       {filtered.length === 0 ? (
         <div role="status" className="rounded-xl border border-dashed border-border bg-card/70 px-5 py-12 text-center">
           <p className="font-semibold text-foreground">No encontramos productos con estos criterios.</p>
@@ -475,7 +475,7 @@ function CatalogGridContent({ products, brands = [], grouped = false, search, ba
           ))}
         </div>
       ) : (
-        /* Flat grid con paginación */
+
         <div ref={gridTopRef} className="scroll-mt-24">
           <div
             data-tour="catalog-grid"

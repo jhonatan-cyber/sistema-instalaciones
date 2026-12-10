@@ -1,7 +1,7 @@
-/**
- * Stock Movement Infrastructure Service
- * Implements stock validation and adjustment logic with Prisma
- */
+
+
+
+
 
 import type { PrismaClient } from "@prisma/client"
 import { applyInventoryStockAdjustment } from "@/modules/inventory/infrastructure/prisma/stock-adjustments"
@@ -20,10 +20,10 @@ type InventoryTx = import("@prisma/client").Prisma.TransactionClient | PrismaCli
 export class StockMovementService {
   constructor(private readonly tx: InventoryTx) {}
 
-  /**
-   * Validates if sufficient stock is available for a given product at a branch.
-   * Returns true if stock >= quantity, false otherwise.
-   */
+
+
+
+
   async validateStockAvailability(
     catalogProductId: string,
     branchId: string,
@@ -47,10 +47,10 @@ export class StockMovementService {
     return product.stock >= quantity
   }
 
-  /**
-   * Adjusts stock for a product by the given delta.
-   * Throws StockNegativeError if stock would become negative.
-   */
+
+
+
+
   async adjustStock(
     catalogProductId: string,
     branchId: string | null,
@@ -87,7 +87,7 @@ export class StockMovementService {
       )
     }
 
-    // Check if stock would go negative for negative deltas
+
     if (delta < 0 && product.stock + delta < 0) {
       throw new StockNegativeError(
         product.id,
@@ -108,10 +108,10 @@ export class StockMovementService {
     }
   }
 
-  /**
-   * Reserves stock for a product with a time-to-live.
-   * Returns a reservation result with expiration time.
-   */
+
+
+
+
   async reserveStock(
     catalogProductId: string,
     branchId: string,
@@ -138,14 +138,14 @@ export class StockMovementService {
       )
     }
 
-    // Create stock reservation (simplified - uses expiration timestamp)
+
     const expiresAt = new Date()
     expiresAt.setMinutes(expiresAt.getMinutes() + ttlMinutes)
 
     const reservationId = `res-${product.id}-${Date.now()}`
 
-    // Store reservation in memory (in production, this would be a database table)
-    // For now, return the reservation info
+
+
     return {
       reservationId,
       expiresAt,
@@ -153,12 +153,12 @@ export class StockMovementService {
     }
   }
 
-  /**
-   * Releases a previously reserved stock.
-   * Note: In this simplified implementation, reservations are not persisted.
-   */
+
+
+
+
   async releaseReservation(): Promise<void> {
-    // Reservation logic would go here
-    // For now, this is a no-op as we're not persisting reservations
+
+
   }
 }

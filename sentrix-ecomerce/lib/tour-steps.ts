@@ -3,7 +3,7 @@ import type { DriveStep, Side } from "driver.js"
 type TourStep = DriveStep & { page: string }
 
 export const allTourSteps: TourStep[] = [
-  // Home page
+
   {
     page: "home",
     element: "[data-tour='header-logo']",
@@ -84,7 +84,7 @@ export const allTourSteps: TourStep[] = [
       align: "center",
     },
   },
-  // Catalog page
+
   {
     page: "catalog",
     element: "[data-tour='catalog-grid']",
@@ -105,7 +105,7 @@ export const allTourSteps: TourStep[] = [
       align: "center",
     },
   },
-  // Product page
+
   {
     page: "product",
     element: "[data-tour='product-gallery']",
@@ -136,7 +136,7 @@ export const allTourSteps: TourStep[] = [
       align: "center",
     },
   },
-  // Cart page
+
   {
     page: "cart",
     element: "[data-tour='cart-items']",

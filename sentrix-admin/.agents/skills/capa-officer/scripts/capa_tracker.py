@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+
 """
 CAPA Tracker - Corrective and Preventive Action Management Tool
 
@@ -84,7 +84,7 @@ class CAPAMetrics:
 class CAPATracker:
     """CAPA tracking and metrics calculator."""
 
-    # Target cycle times by severity (days)
+
     TARGET_CYCLE_TIMES = {
         CAPASeverity.CRITICAL: 30,
         CAPASeverity.MAJOR: 60,
@@ -115,19 +115,19 @@ class CAPATracker:
         """Calculate comprehensive CAPA metrics."""
         total = len(self.capas)
 
-        # Status counts
+
         closed_statuses = [CAPAStatus.CLOSED_EFFECTIVE, CAPAStatus.CLOSED_INEFFECTIVE]
         open_capas = [c for c in self.capas if c.status not in closed_statuses]
         closed_capas = [c for c in self.capas if c.status in closed_statuses]
         overdue_capas = [c for c in self.capas if c.is_overdue]
 
-        # Average cycle time (closed CAPAs only)
+
         if closed_capas:
             avg_cycle = sum(c.days_open for c in closed_capas) / len(closed_capas)
         else:
             avg_cycle = 0.0
 
-        # Effectiveness rate
+
         effective = [c for c in self.capas if c.status == CAPAStatus.CLOSED_EFFECTIVE]
         ineffective = [c for c in self.capas if c.status == CAPAStatus.CLOSED_INEFFECTIVE]
         if effective or ineffective:
@@ -135,7 +135,7 @@ class CAPATracker:
         else:
             effectiveness = 0.0
 
-        # Counts by category
+
         by_status = {}
         for status in CAPAStatus:
             count = len([c for c in self.capas if c.status == status])
@@ -154,7 +154,7 @@ class CAPATracker:
             if count > 0:
                 by_source[source.value] = count
 
-        # Overdue list
+
         overdue_list = []
         for capa in sorted(overdue_capas, key=lambda c: c.days_open, reverse=True):
             target = datetime.strptime(capa.target_date, "%Y-%m-%d")
@@ -168,7 +168,7 @@ class CAPATracker:
                 "owner": capa.owner
             })
 
-        # Generate recommendations
+
         recommendations = self._generate_recommendations(
             open_capas, overdue_capas, effectiveness, avg_cycle
         )
@@ -197,7 +197,7 @@ class CAPATracker:
         """Generate actionable recommendations."""
         recommendations = []
 
-        # Overdue CAPAs
+
         if overdue_capas:
             critical_overdue = [c for c in overdue_capas if c.severity == CAPASeverity.CRITICAL]
             if critical_overdue:
@@ -211,21 +211,21 @@ class CAPATracker:
                     "Review and update target dates or expedite closure."
                 )
 
-        # Effectiveness rate
+
         if effectiveness < 80 and effectiveness > 0:
             recommendations.append(
                 f"CONCERN: Effectiveness rate at {effectiveness:.0f}%. "
                 "Review root cause analysis quality and corrective action adequacy."
             )
 
-        # Cycle time
+
         if avg_cycle > 60:
             recommendations.append(
                 f"IMPROVEMENT: Average cycle time is {avg_cycle:.0f} days. "
                 "Target is 60 days. Review investigation and approval bottlenecks."
             )
 
-        # Investigation backlog
+
         in_investigation = [c for c in open_capas if c.status == CAPAStatus.INVESTIGATION]
         if len(in_investigation) > 5:
             recommendations.append(
@@ -233,7 +233,7 @@ class CAPATracker:
                 "Consider additional resources or prioritization."
             )
 
-        # Stuck in verification
+
         in_verification = [c for c in open_capas if c.status == CAPAStatus.VERIFICATION]
         old_verification = [c for c in in_verification if c.days_open > 120]
         if old_verification:
@@ -242,7 +242,7 @@ class CAPATracker:
                 "Complete effectiveness checks or extend with justification."
             )
 
-        # Source patterns
+
         complaint_capas = [c for c in self.capas if c.source == CAPASource.COMPLAINT]
         if len(complaint_capas) > len(self.capas) * 0.4:
             recommendations.append(
@@ -582,7 +582,7 @@ def main():
                 close_date=c.get("close_date")
             ))
     else:
-        # Demo data if no file provided
+
         capas = [
             CAPA(
                 capa_number="CAPA-2024-001",

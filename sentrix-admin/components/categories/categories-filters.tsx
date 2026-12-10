@@ -27,7 +27,7 @@ export function CategoriesFilters({
 }: CategoriesFiltersProps) {
   return (
     <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center w-full">
-      {/* Búsqueda principal */}
+
       <div className="relative flex-1 w-full">
         <label htmlFor="categories-search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
         <div className="relative mt-1">
@@ -51,7 +51,7 @@ export function CategoriesFilters({
         </div>
       </div>
 
-      {/* Filtros en una sola fila */}
+
       <div className="flex flex-row items-end gap-3 w-full lg:w-auto">
         {onSubcategoriesFilterChange && (
           <div className="flex flex-col gap-1 flex-1 sm:min-w-[180px] sm:flex-initial">

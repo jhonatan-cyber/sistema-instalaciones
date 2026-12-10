@@ -1,11 +1,11 @@
 import { logger } from "@/lib/server/logger";
-import { NextRequest, NextResponse } from "next/server"import { requirePermission, isPermissionError } from "@/lib/api-permissions"// GET /api/products-vehicles
-// Optional query param: vehicleId
+import { NextRequest, NextResponse } from "next/server"
+import { requirePermission, isPermissionError } from "@/lib/api-permissions"
+
 export const dynamic = "force-dynamic"
 
 export async function GET(req: NextRequest) {
   try {
-    // Verificar permiso de lectura
     const permissionCheck = await requirePermission(req, "vehiculos", "view")
     if (isPermissionError(permissionCheck)) {
       return permissionCheck
@@ -40,20 +40,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/products-vehicles
-// Add or update product stock in vehicle, or register withdrawals
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const { vehicleId, productId, stock, quantity, type, reason, installationId, sourceBranchId } =
       body
 
-    // For installation withdrawals, check installation permissions instead of vehicle permissions
     let permissionCheck
     if (type === "withdrawal" && installationId) {
       permissionCheck = await requirePermission(req, "installations", "edit")
     } else {
-      // For regular vehicle product operations, check vehicle permissions
       permissionCheck = await requirePermission(req, "vehiculos", "edit")
     }
 
@@ -61,7 +57,6 @@ export async function POST(req: NextRequest) {
       return permissionCheck
     }
 
-    // Get userId from the permission check
     const { userId } = permissionCheck
 
     if (!vehicleId || !productId) {
@@ -73,7 +68,6 @@ export async function POST(req: NextRequest) {
       createProductVehicleWithPrisma,
     } = await import("@/modules/products-vehicles/interface/api/products-vehicles")
 
-    // Si es un retiro (withdrawal), usar caso de uso CA
     if (type === "withdrawal" && quantity) {
       const result = await withdrawProductVehicleWithPrisma({
         vehicleId,
@@ -87,7 +81,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result, { status: 200 })
     }
 
-    // OperaciÃ³n normal de asignaciÃ³n/actualizaciÃ³n de stock via Clean Architecture
     const result = await createProductVehicleWithPrisma({
       vehicleId,
       productId,

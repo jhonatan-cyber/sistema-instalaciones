@@ -52,7 +52,7 @@ describe("AttendanceTable", () => {
     expect(screen.getByText("Entrada")).toBeInTheDocument();
     expect(screen.getByText("Salida")).toBeInTheDocument();
     expect(screen.getByText("8.00h")).toBeInTheDocument();
-    // Horas y columnas de hora
+
     expect(screen.getAllByRole("columnheader")).toHaveLength(7);
   });
 
@@ -126,7 +126,7 @@ describe("AttendanceTable", () => {
     const { container } = render(
       <AttendanceTable {...baseProps} attendances={[attendance]} />
     );
-    // El icono de salida de la columna no es un botón de acción
+
     expect(container.querySelector("button svg.lucide-log-out")).toBeNull();
     expect(container.querySelector("button svg.lucide-eye")).not.toBeNull();
   });

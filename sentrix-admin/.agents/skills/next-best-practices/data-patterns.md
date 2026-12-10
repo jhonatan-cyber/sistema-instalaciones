@@ -27,12 +27,12 @@ Need to fetch data?
 Fetch data directly in Server Components - no API layer needed.
 
 ```tsx
-// app/users/page.tsx
+
 async function UsersPage() {
-  // Direct database access - no API round-trip
+
   const users = await db.user.findMany();
 
-  // Or fetch from external API
+
   const posts = await fetch('https://api.example.com/posts').then(r => r.json());
 
   return (
@@ -54,7 +54,7 @@ async function UsersPage() {
 Server Actions are the recommended way to handle mutations.
 
 ```tsx
-// app/actions.ts
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -75,7 +75,7 @@ export async function deletePost(id: string) {
 ```
 
 ```tsx
-// app/posts/new/page.tsx
+
 import { createPost } from '@/app/actions';
 
 export default function NewPost() {
@@ -104,16 +104,16 @@ export default function NewPost() {
 Use Route Handlers when you need a REST API.
 
 ```tsx
-// app/api/posts/route.ts
+
 import { NextRequest, NextResponse } from 'next/server';
 
-// GET is cacheable
+
 export async function GET(request: NextRequest) {
   const posts = await db.post.findMany();
   return NextResponse.json(posts);
 }
 
-// POST for mutations
+
 export async function POST(request: NextRequest) {
   const body = await request.json();
   const post = await db.post.create({ data: body });
@@ -136,11 +136,11 @@ export async function POST(request: NextRequest) {
 ### Problem: Sequential Fetches
 
 ```tsx
-// Bad: Sequential waterfalls
+
 async function Dashboard() {
-  const user = await getUser();        // Wait...
-  const posts = await getPosts();      // Then wait...
-  const comments = await getComments(); // Then wait...
+  const user = await getUser();
+  const posts = await getPosts();
+  const comments = await getComments();
 
   return <div>...</div>;
 }
@@ -149,7 +149,7 @@ async function Dashboard() {
 ### Solution 1: Parallel Fetching with Promise.all
 
 ```tsx
-// Good: Parallel fetching
+
 async function Dashboard() {
   const [user, posts, comments] = await Promise.all([
     getUser(),
@@ -164,7 +164,7 @@ async function Dashboard() {
 ### Solution 2: Streaming with Suspense
 
 ```tsx
-// Good: Show content progressively
+
 import { Suspense } from 'react';
 
 async function Dashboard() {
@@ -181,12 +181,12 @@ async function Dashboard() {
 }
 
 async function UserSection() {
-  const user = await getUser(); // Fetches independently
+  const user = await getUser();
   return <div>{user.name}</div>;
 }
 
 async function PostsSection() {
-  const posts = await getPosts(); // Fetches independently
+  const posts = await getPosts();
   return <PostList posts={posts} />;
 }
 ```
@@ -194,7 +194,7 @@ async function PostsSection() {
 ### Solution 3: Preload Pattern
 
 ```tsx
-// lib/data.ts
+
 import { cache } from 'react';
 
 export const getUser = cache(async (id: string) => {
@@ -202,23 +202,23 @@ export const getUser = cache(async (id: string) => {
 });
 
 export const preloadUser = (id: string) => {
-  void getUser(id); // Fire and forget
+  void getUser(id);
 };
 ```
 
 ```tsx
-// app/user/[id]/page.tsx
+
 import { getUser, preloadUser } from '@/lib/data';
 
 export default async function UserPage({ params }) {
   const { id } = await params;
 
-  // Start fetching early
+
   preloadUser(id);
 
-  // Do other work...
 
-  // Data likely ready by now
+
+
   const user = await getUser(id);
   return <div>{user.name}</div>;
 }
@@ -231,17 +231,17 @@ When Client Components need data:
 ### Option 1: Pass from Server Component (Preferred)
 
 ```tsx
-// Server Component
+
 async function Page() {
   const data = await fetchData();
   return <ClientComponent initialData={data} />;
 }
 
-// Client Component
+
 'use client';
 function ClientComponent({ initialData }) {
   const [data, setData] = useState(initialData);
-  // ...
+
 }
 ```
 

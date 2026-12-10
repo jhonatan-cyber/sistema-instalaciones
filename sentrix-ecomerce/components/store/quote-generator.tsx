@@ -584,7 +584,7 @@ export function QuoteGenerator({
                       value={customerInfo.name}
                       onChange={(event) => {
                         setCustomerInfo({ ...customerInfo, name: event.target.value })
-                        // Clear name error when user starts typing
+
                         if (formErrors.name) {
                           setFormErrors(prev => ({ ...prev, name: "" }))
                         }
@@ -644,7 +644,7 @@ export function QuoteGenerator({
                     value={customerInfo.address}
                     onChange={(event) => {
                       setCustomerInfo({ ...customerInfo, address: event.target.value })
-                      // Clear address error when user starts typing
+
                       if (formErrors.address) {
                         setFormErrors(prev => ({ ...prev, address: "" }))
                       }

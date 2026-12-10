@@ -6,7 +6,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  
+
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -53,7 +53,7 @@ export function PayrollPaymentDialog({
   const handlePayment = async () => {
     if (!payroll) return
 
-    // Validaciones
+
     if (paymentMethod === "bank_transfer" && (!bankName || !accountNumber || !transactionReference)) {
       toast.error("Completa todos los campos de transferencia bancaria")
       return
@@ -141,7 +141,7 @@ export function PayrollPaymentDialog({
         </DialogHeader>
 
         <div className="modal-body-scroll overflow-y-auto max-h-[calc(90vh-200px)] px-6 py-4 space-y-5">
-          {/* Resumen de Pago */}
+
           <div className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30 rounded-xl border-2 border-green-200 dark:border-green-800">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ export function PayrollPaymentDialog({
             </div>
           </div>
 
-          {/* Método de Pago */}
+
           <div className="space-y-2">
             <Label>Método de Pago *</Label>
             <Select value={paymentMethod} onValueChange={(value: "cash" | "bank_transfer" | "check" | "qr_wallet") => setPaymentMethod(value)}>
@@ -200,7 +200,7 @@ export function PayrollPaymentDialog({
             </Select>
           </div>
 
-          {/* Fecha de Pago */}
+
           <div className="space-y-2">
             <Label>Fecha de Pago *</Label>
             <Input
@@ -210,7 +210,7 @@ export function PayrollPaymentDialog({
             />
           </div>
 
-          {/* Campos específicos por método */}
+
           {paymentMethod === "bank_transfer" && (
             <>
               <div className="space-y-2">
@@ -280,7 +280,7 @@ export function PayrollPaymentDialog({
             </>
           )}
 
-          {/* Notas */}
+
           <div className="space-y-2">
             <Label>Notas (Opcional)</Label>
             <Textarea

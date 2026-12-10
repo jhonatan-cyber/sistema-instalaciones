@@ -92,7 +92,7 @@ export function ProductGallery({ name, imageUrl, images = [] }: ProductGalleryPr
 
   return (
     <div data-tour="product-gallery" className="flex flex-col gap-3 sm:gap-4">
-      {/* Main image */}
+
       <div
         className="relative -mx-4 w-screen overflow-hidden border-y border-border/60 bg-muted/20 sm:mx-0 sm:w-full sm:rounded-xl sm:border"
         onTouchStart={handleTouchStart}
@@ -136,7 +136,7 @@ export function ProductGallery({ name, imageUrl, images = [] }: ProductGalleryPr
             >
               <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
-            
+
             <div className="pointer-events-none absolute bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-background/95 px-3 py-1.5 text-sm font-semibold text-foreground">
               <span>{activeIndex + 1}</span>
               <span className="text-white/50">/</span>
@@ -147,9 +147,9 @@ export function ProductGallery({ name, imageUrl, images = [] }: ProductGalleryPr
 
       </div>
 
-      {/* Thumbnails */}
+
       {hasMultiple && (
-        <div 
+        <div
           ref={thumbnailsRef}
           className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide"
           style={{

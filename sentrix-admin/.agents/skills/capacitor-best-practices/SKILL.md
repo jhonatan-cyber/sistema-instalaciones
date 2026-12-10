@@ -40,7 +40,7 @@ const config: CapacitorConfig = {
   appName: 'My App',
   webDir: 'dist',
   server: {
-    // Only enable for development
+
     ...(process.env.NODE_ENV === 'development' && {
       url: 'http://localhost:5173',
       cleartext: true,
@@ -83,21 +83,21 @@ bunx cap sync
 
 **CORRECT**:
 ```bash
-# 1. Install the package
+
 bun add @capgo/capacitor-native-biometric
 
-# 2. Sync native projects
+
 bunx cap sync
 
-# 3. For iOS: Install pods (or use SPM)
+
 cd ios/App && pod install && cd ../..
 ```
 
 **INCORRECT**:
 ```bash
-# Missing sync step
+
 bun add @capgo/capacitor-native-biometric
-# App crashes because native code not linked
+
 ```
 
 ### Plugin Initialization
@@ -110,7 +110,7 @@ async function authenticate() {
   const { isAvailable, biometryType } = await NativeBiometric.isAvailable();
 
   if (!isAvailable) {
-    // Fallback to password
+
     return authenticateWithPassword();
   }
 
@@ -121,7 +121,7 @@ async function authenticate() {
     });
     return true;
   } catch (error) {
-    // User cancelled or biometric failed
+
     return false;
   }
 }
@@ -129,7 +129,7 @@ async function authenticate() {
 
 **INCORRECT** - No availability check:
 ```typescript
-// Will crash if biometrics not available
+
 await NativeBiometric.verifyIdentity({ reason: 'Login' });
 ```
 
@@ -139,7 +139,7 @@ await NativeBiometric.verifyIdentity({ reason: 'Login' });
 
 **CORRECT** - Dynamic imports:
 ```typescript
-// Only load when needed
+
 async function scanDocument() {
   const { DocumentScanner } = await import('@capgo/capacitor-document-scanner');
   return DocumentScanner.scanDocument();
@@ -148,25 +148,25 @@ async function scanDocument() {
 
 **INCORRECT** - Import everything at startup:
 ```typescript
-// Increases initial bundle size
+
 import { DocumentScanner } from '@capgo/capacitor-document-scanner';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
 import { Camera } from '@capacitor/camera';
-// ... 20 more plugins
+
 ```
 
 ### HIGH: Optimize WebView Performance
 
 **CORRECT** - Use hardware acceleration:
 ```xml
-<!-- android/app/src/main/AndroidManifest.xml -->
+
 <application
     android:hardwareAccelerated="true"
     android:largeHeap="true">
 ```
 
 ```xml
-<!-- ios/App/App/Info.plist -->
+
 <key>UIViewGroupOpacity</key>
 <false/>
 ```
@@ -175,7 +175,7 @@ import { Camera } from '@capacitor/camera';
 
 **CORRECT** - Batch operations:
 ```typescript
-// Single call with batch data
+
 await Storage.set({
   key: 'userData',
   value: JSON.stringify({ name, email, preferences }),
@@ -184,7 +184,7 @@ await Storage.set({
 
 **INCORRECT** - Multiple bridge calls:
 ```typescript
-// Each call crosses the JS-native bridge
+
 await Storage.set({ key: 'name', value: name });
 await Storage.set({ key: 'email', value: email });
 await Storage.set({ key: 'preferences', value: JSON.stringify(preferences) });
@@ -197,9 +197,9 @@ await Storage.set({ key: 'preferences', value: JSON.stringify(preferences) });
 import { Camera, CameraResultType } from '@capacitor/camera';
 
 const photo = await Camera.getPhoto({
-  quality: 80,           // Not 100
-  width: 1024,           // Reasonable max
-  resultType: CameraResultType.Uri,  // Not Base64 for large images
+  quality: 80,
+  width: 1024,
+  resultType: CameraResultType.Uri,
   correctOrientation: true,
 });
 ```
@@ -208,8 +208,8 @@ const photo = await Camera.getPhoto({
 ```typescript
 const photo = await Camera.getPhoto({
   quality: 100,
-  resultType: CameraResultType.Base64,  // Memory intensive
-  // No size limits
+  resultType: CameraResultType.Base64,
+
 });
 ```
 
@@ -221,14 +221,14 @@ const photo = await Camera.getPhoto({
 ```typescript
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
 
-// Store credentials securely
+
 await NativeBiometric.setCredentials({
   username: 'user@example.com',
   password: 'secret',
   server: 'api.myapp.com',
 });
 
-// Retrieve with biometric verification
+
 const credentials = await NativeBiometric.getCredentials({
   server: 'api.myapp.com',
 });
@@ -238,10 +238,10 @@ const credentials = await NativeBiometric.getCredentials({
 ```typescript
 import { Preferences } from '@capacitor/preferences';
 
-// NEVER store sensitive data in plain preferences
+
 await Preferences.set({
   key: 'password',
-  value: 'secret',  // Stored in plain text!
+  value: 'secret',
 });
 ```
 
@@ -250,7 +250,7 @@ await Preferences.set({
 For production apps handling sensitive data:
 
 ```typescript
-// capacitor.config.ts
+
 const config: CapacitorConfig = {
   plugins: {
     CapacitorHttp: {
@@ -258,7 +258,7 @@ const config: CapacitorConfig = {
     },
   },
   server: {
-    // Disable cleartext in production
+
     cleartext: false,
   },
 };
@@ -273,7 +273,7 @@ async function checkDeviceSecurity() {
   const { isRooted } = await IsRoot.isRooted();
 
   if (isRooted) {
-    // Show warning or restrict functionality
+
     showSecurityWarning('Device appears to be rooted/jailbroken');
   }
 }
@@ -288,7 +288,7 @@ async function requestTracking() {
   const { status } = await AppTrackingTransparency.requestPermission();
 
   if (status === 'authorized') {
-    // Enable analytics
+
   }
 }
 ```
@@ -310,15 +310,15 @@ async function takePhoto() {
     return image;
   } catch (error) {
     if (error.message === 'User cancelled photos app') {
-      // User cancelled, not an error
+
       return null;
     }
     if (error.message.includes('permission')) {
-      // Permission denied
+
       showPermissionDialog();
       return null;
     }
-    // Unexpected error
+
     console.error('Camera error:', error);
     throw error;
   }
@@ -327,7 +327,7 @@ async function takePhoto() {
 
 **INCORRECT**:
 ```typescript
-// No error handling
+
 const image = await Camera.getPhoto({ quality: 90 });
 ```
 
@@ -338,18 +338,18 @@ const image = await Camera.getPhoto({ quality: 90 });
 ```typescript
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 
-// Notify when app is ready
+
 CapacitorUpdater.notifyAppReady();
 
-// Listen for updates
+
 CapacitorUpdater.addListener('updateAvailable', async (update) => {
-  // Download in background
+
   const bundle = await CapacitorUpdater.download({
     url: update.url,
     version: update.version,
   });
 
-  // Apply on next app start
+
   await CapacitorUpdater.set(bundle);
 });
 ```
@@ -358,20 +358,20 @@ CapacitorUpdater.addListener('updateAvailable', async (update) => {
 
 **CORRECT** - Background download, apply on restart:
 ```typescript
-// Download silently
+
 const bundle = await CapacitorUpdater.download({ url, version });
 
-// User continues using app...
 
-// Apply when they close/reopen
+
+
 await CapacitorUpdater.set(bundle);
 ```
 
 **INCORRECT** - Interrupt user:
 ```typescript
-// Don't force reload while user is active
+
 const bundle = await CapacitorUpdater.download({ url, version });
-await CapacitorUpdater.reload();  // Disrupts user
+await CapacitorUpdater.reload();
 ```
 
 ## Native Project Management
@@ -391,7 +391,6 @@ end
 ### Android: Gradle Configuration
 
 ```groovy
-// android/app/build.gradle
 android {
     defaultConfig {
         minSdkVersion 22
@@ -412,7 +411,7 @@ android {
 ### Plugin Mocking
 
 ```typescript
-// Mock for web testing
+
 jest.mock('@capgo/capacitor-native-biometric', () => ({
   NativeBiometric: {
     isAvailable: jest.fn().mockResolvedValue({
@@ -430,14 +429,14 @@ jest.mock('@capgo/capacitor-native-biometric', () => ({
 import { Capacitor } from '@capacitor/core';
 
 if (Capacitor.isNativePlatform()) {
-  // Native-specific code
+
 } else {
-  // Web fallback
+
 }
 
-// Or check specific platform
+
 if (Capacitor.getPlatform() === 'ios') {
-  // iOS-specific code
+
 }
 ```
 

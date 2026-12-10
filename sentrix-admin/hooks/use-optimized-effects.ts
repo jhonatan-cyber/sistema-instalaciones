@@ -2,21 +2,21 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { logger } from "@/lib/server/logger";
-/**
- * Hook optimizado para manejar efectos que pueden causar re-renders infinitos
- * Especialmente ÃƒÆ’Ã‚ºtil para pÃƒÆ’Ã‚¡ginas de mÃƒÆ’Ã‚³dulos que cargan datos
- */
+
+
+
+
 export function useOptimizedEffects() {
   const mountedRef = useRef(false);
   const timersRef = useRef<{ [key: string]: NodeJS.Timeout }>({});
   const callbacksRef = useRef<{ [key: string]: () => void }>({});
 
-  // Marcar como montado
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      // Limpiar todos los timers al desmontar
+
       Object.values(timersRef.current).forEach(timer => {
         if (timer) clearTimeout(timer);
       });
@@ -24,22 +24,22 @@ export function useOptimizedEffects() {
     };
   }, []);
 
-  /**
-   * Ejecuta un callback solo si el componente estÃƒÆ’Ã‚¡ montado
-   */
+
+
+
   const safeCallback = useCallback((callback: () => void) => {
     if (mountedRef.current) {
       callback();
     }
   }, []);
 
-  /**
-   * Programa un timeout que se limpia automÃƒÆ’Ã‚¡ticamente al desmontar
-   */
+
+
+
   const safeTimeout = useCallback((callback: () => void, delay: number, key?: string) => {
     const timeoutKey = key || `timeout_${Date.now()}_${Math.random()}`;
-    
-    // Limpiar timeout anterior si existe
+
+
     if (timersRef.current[timeoutKey]) {
       clearTimeout(timersRef.current[timeoutKey]);
     }
@@ -52,13 +52,13 @@ export function useOptimizedEffects() {
     return timeoutKey;
   }, [safeCallback]);
 
-  /**
-   * Programa un interval que se limpia automÃƒÆ’Ã‚¡ticamente al desmontar
-   */
+
+
+
   const safeInterval = useCallback((callback: () => void, delay: number, key?: string) => {
     const intervalKey = key || `interval_${Date.now()}_${Math.random()}`;
-    
-    // Limpiar interval anterior si existe
+
+
     if (timersRef.current[intervalKey]) {
       clearInterval(timersRef.current[intervalKey]);
     }
@@ -70,9 +70,9 @@ export function useOptimizedEffects() {
     return intervalKey;
   }, [safeCallback]);
 
-  /**
-   * Limpia un timer especÃƒÆ’Ã‚­fico
-   */
+
+
+
   const clearTimer = useCallback((key: string) => {
     if (timersRef.current[key]) {
       clearTimeout(timersRef.current[key]);
@@ -81,14 +81,14 @@ export function useOptimizedEffects() {
     }
   }, []);
 
-  /**
-   * Debounce una funciÃƒÆ’Ã‚³n para evitar llamadas excesivas
-   */
+
+
+
   const debounce = useCallback((callback: (...args: unknown[]) => void, delay: number, key?: string) => {
     const debounceKey = key || `debounce_${Date.now()}_${Math.random()}`;
-    
+
     return (...args: unknown[]) => {
-      // Limpiar timeout anterior
+
       if (timersRef.current[debounceKey]) {
         clearTimeout(timersRef.current[debounceKey]);
       }
@@ -100,13 +100,13 @@ export function useOptimizedEffects() {
     };
   }, [safeCallback]);
 
-  /**
-   * Throttle una funciÃƒÆ’Ã‚³n para limitar la frecuencia de llamadas
-   */
+
+
+
   const throttle = useCallback((callback: (...args: unknown[]) => void, delay: number, _key?: string) => {
-    
+
     let lastCall = 0;
-    
+
     return (...args: unknown[]) => {
       const now = Date.now();
       if (now - lastCall >= delay) {
@@ -116,9 +116,9 @@ export function useOptimizedEffects() {
     };
   }, [safeCallback]);
 
-  /**
-   * Ejecuta un efecto solo una vez, incluso si las dependencias cambian
-   */
+
+
+
   const useOnceEffect = useCallback((effect: () => void | (() => void), key?: string) => {
     const effectKey = key || 'once_effect';
     if (callbacksRef.current[effectKey]) return;
@@ -127,7 +127,7 @@ export function useOptimizedEffects() {
     if (typeof cleanup === 'function') {
       callbacksRef.current[`cleanup_${effectKey}`] = cleanup;
     }
-  }, []); // Dependencias vacÃƒÆ’Ã‚­as intencionalmente
+  }, []);
 
   return {
     safeCallback,
@@ -141,9 +141,9 @@ export function useOptimizedEffects() {
   };
 }
 
-/**
- * Hook especÃƒÆ’Ã‚­fico para optimizar la carga de datos en mÃƒÆ’Ã‚³dulos
- */
+
+
+
 export function useOptimizedDataLoading<T>(
   loadFunction: () => Promise<T>,
   dependencies: unknown[] = [],
@@ -155,7 +155,7 @@ export function useOptimizedDataLoading<T>(
 ) {
   const { safeCallback, debounce, safeTimeout } = useOptimizedEffects();
   const { debounceMs = 300, retryAttempts = 3, retryDelay = 1000 } = options;
-  
+
   const loadingRef = useRef(false);
   const attemptsRef = useRef(0);
   const lastDepsRef = useRef<string>('');
@@ -163,16 +163,16 @@ export function useOptimizedDataLoading<T>(
   const debouncedLoad = useCallback(
     debounce(async () => {
       const currentDeps = JSON.stringify(dependencies);
-      
-      // Solo cargar si las dependencias realmente cambiaron
+
+
       if (currentDeps === lastDepsRef.current && attemptsRef.current === 0) {
         return;
       }
-      
+
       lastDepsRef.current = currentDeps;
-      
+
       if (loadingRef.current) return;
-      
+
       loadingRef.current = true;
       attemptsRef.current = 0;
 
@@ -182,7 +182,7 @@ export function useOptimizedDataLoading<T>(
           attemptsRef.current = 0;
         } catch (error) {
           attemptsRef.current++;
-          
+
           if (attemptsRef.current < retryAttempts) {
             safeTimeout(() => {
               attemptLoad();

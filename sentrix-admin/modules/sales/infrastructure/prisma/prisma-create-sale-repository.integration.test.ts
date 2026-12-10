@@ -6,17 +6,17 @@ import { CashDomainError } from "@/modules/cash/domain/errors"
 import { PrismaCreateSaleRepository } from "./prisma-create-sale-repository"
 import { buildTestDatabaseUrl, truncateAllTables } from "@/test/integration-db"
 
-// ---------------------------------------------------------------------------
-// Test de integración REAL contra PostgreSQL.
-//
-// Requisitos:
-//   - PostgreSQL local accesible desde DATABASE_URL (.env)
-//   - Ejecutar con: bun run test:integration
-//
-// El globalSetup (test/integration-global-setup.ts) recrea la base aislada
-// `somme_test` y aplica las migraciones de Prisma antes de correr este archivo.
-// Cada test arranca con tablas vacías (truncateAllTables + seed en beforeEach).
-// ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
 
 loadEnv({ path: resolve(process.cwd(), ".env") })
 
@@ -257,14 +257,14 @@ describe("PrismaCreateSaleRepository (integración real con PostgreSQL)", () => 
     const repository = new PrismaCreateSaleRepository(prisma)
     const sale = await repository.create(baseSaleInput())
 
-    // Venta persistida con sus totales
+
     expect(sale.id).toBeTruthy()
     expect(sale.status).toBe("completada")
     expect(sale.installationStatus).toBe("sin_instalacion")
     expect(Number(sale.total)).toBe(20)
     expect(sale.cashRecordId).toBeTruthy()
 
-    // Ítems de venta
+
     const items = await prisma.saleItem.findMany({
       where: { saleId: sale.id },
     });
@@ -273,13 +273,13 @@ describe("PrismaCreateSaleRepository (integración real con PostgreSQL)", () => 
     expect(Number(items[0].price)).toBe(10)
     expect(Number(items[0].subtotal)).toBe(20)
 
-    // Stock descontado: 5 - 2 = 3
+
     const product = await prisma.product.findUniqueOrThrow({
       where: { id: productId },
     })
     expect(product.stock).toBe(3)
 
-    // Caja actualizada: cashIncome +20, closingBalance 100 -> 120
+
     const cashRecord = await prisma.cashRecord.findFirstOrThrow({
       where: { branchId, status: "open" },
     })
@@ -306,7 +306,7 @@ describe("PrismaCreateSaleRepository (integración real con PostgreSQL)", () => 
       ],
     })
 
-    // paymentMethod resumido + payments persistidos en la venta
+
     const persistedSale = await prisma.sale.findUniqueOrThrow({
       where: { id: sale.id },
     })
@@ -316,7 +316,7 @@ describe("PrismaCreateSaleRepository (integración real con PostgreSQL)", () => 
       { method: "qr", amount: 15 },
     ])
 
-    // Caja: cada método recibe SOLO su monto
+
     const cashRecord = await prisma.cashRecord.findFirstOrThrow({
       where: { branchId, status: "open" },
     })
@@ -383,15 +383,15 @@ describe("PrismaCreateSaleRepository (integración real con PostgreSQL)", () => 
       installationCost: 50,
     })
 
-    // Cotización convertida
+
     const converted = await prisma.quotation.findUniqueOrThrow({
       where: { id: quotation.id },
     })
     expect(converted.status).toBe("convertida")
     expect(converted.convertedToSaleId).toBe(sale.id)
 
-    // La venta devuelta conserva el estado inicial; en la DB debe quedar
-    // marcada como instalación programada tras createInstallationIfNeeded.
+
+
     expect(sale.installationStatus).toBe("pendiente")
     expect(sale.installerId).toBe(installerUserId)
 
@@ -400,7 +400,7 @@ describe("PrismaCreateSaleRepository (integración real con PostgreSQL)", () => 
     })
     expect(persistedSale.installationStatus).toBe("programada")
 
-    // Instalación persistida con su instalador
+
     const installation = await prisma.installation.findFirstOrThrow({
       where: { saleId: sale.id },
     })

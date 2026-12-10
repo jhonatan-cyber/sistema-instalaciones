@@ -66,8 +66,8 @@ function serializeWithdrawal(w: WithdrawalRecord): WithdrawalResponse {
     id: w.id,
     productId: w.productId,
     productCatalogId: w.productCatalogId ?? null,
-    // El nombre congelado en el retiro gana sobre el nombre vigente: renombrar el
-    // producto no debe reescribir el historial del kardex.
+
+
     productName: w.productName || w.product?.name || null,
     productCode: w.product?.code ?? null,
     productUnit: w.product?.unit ?? null,
@@ -147,8 +147,8 @@ export class PrismaCreateWithdrawalRepository implements CreateWithdrawalReposit
       }
     }
 
-    // Validar que el receptor existe (cualquier rol: admin, operador, etc.)
-    // para garantizar que el retiro registre al usuario que recibe.
+
+
     if (input.userId) {
       const receiver = await prisma.user.findUnique({
         where: { id: input.userId },
@@ -159,8 +159,8 @@ export class PrismaCreateWithdrawalRepository implements CreateWithdrawalReposit
       }
     }
 
-    // 1. Retiro + descuento de stock en sucursal (transacción principal).
-    // Esto siempre debe registrarse, sin importar el vehículo del receptor.
+
+
     const withdrawals = await prisma.$transaction(async (tx) => {
       const createdWithdrawals: WithdrawalRecord[] = [];
       const stockService = new StockMovementService(tx);
@@ -209,8 +209,8 @@ export class PrismaCreateWithdrawalRepository implements CreateWithdrawalReposit
       return createdWithdrawals;
     });
 
-    // 2. Abastecimiento automático al vehículo del receptor (fuera de la
-    // transacción principal para que un fallo aquí NUNCA anule el retiro).
+
+
     if (input.userId) {
       try {
         const receiverVehicle = await prisma.vehiculo.findFirst({
@@ -225,7 +225,7 @@ export class PrismaCreateWithdrawalRepository implements CreateWithdrawalReposit
 
         if (receiverVehicle) {
           const vehicleId = receiverVehicle.id;
-          // Registrar al usuario que RECIBE en el movimiento del vehículo.
+
           const movementUserId = input.userId;
           const sourceBranch = input.branchId
             ? await prisma.branch.findUnique({
@@ -259,7 +259,7 @@ export class PrismaCreateWithdrawalRepository implements CreateWithdrawalReposit
           );
         }
       } catch (vehicleError) {
-        // No revertir el retiro: el receptor ya quedó registrado.
+
         logger.error(
           "[WITHDRAWAL] No se pudo abastecer al vehiculo del receptor:",
           vehicleError,
@@ -385,7 +385,7 @@ export class PrismaUpdateWithdrawalRepository implements UpdateWithdrawalReposit
               data: {
                 productId: productUpdate.productId,
                 productCatalogId: newCatalogId ?? null,
-                // El producto de la linea cambio: se vuelve a congelar el nombre.
+
                 productName:
                   newProductReference?.catalogProduct?.name ??
                   newProductReference?.name ??

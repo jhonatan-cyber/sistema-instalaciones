@@ -2,7 +2,7 @@ import type {
   NotificationResponse,
   NotificationListResponse,
   NotificationListParams,
-  
+
 } from "../../application/ports/notification-repository"
 import {
   ListNotificationsUseCase,
@@ -28,7 +28,7 @@ import {
 } from "../../infrastructure/prisma/prisma-notification-repository"
 import { parsePushDispatchInput, parsePushSubscriptionInput } from "../../domain/notification"
 
-// Use cases with Prisma repositories
+
 const listUseCase = new ListNotificationsUseCase(new PrismaListNotificationRepository())
 const getUseCase = new GetNotificationUseCase(new PrismaGetNotificationRepository())
 const createUseCase = new CreateNotificationUseCase(new PrismaCreateNotificationRepository())
@@ -43,42 +43,42 @@ const sendTestNotificationUseCase = new SendTestNotificationUseCase(
   new PrismaSendTestNotificationRepository(),
 )
 
-// Public API functions for route handlers
 
-/**
 
-* List notifications for a user
- */
+
+
+
+
 export async function listNotificationsWithPrisma(
   params: NotificationListParams
 ): Promise<NotificationListResponse> {
   return listUseCase.execute(params)
 }
 
-/**
- * Get a notification by ID
- */
+
+
+
 export async function getNotificationWithPrisma(id: string): Promise<NotificationResponse | null> {
   return getUseCase.execute(id)
 }
 
-/**
- * Create a new notification (includes push notification side effect)
- */
+
+
+
 export async function createNotificationWithPrisma(input: unknown): Promise<NotificationResponse> {
   return createUseCase.execute(input)
 }
 
-/**
- * Mark a notification as read
- */
+
+
+
 export async function markReadNotificationWithPrisma(id: string, userId: string): Promise<void> {
   return markReadUseCase.execute(id, userId)
 }
 
-/**
- * Delete a notification
- */
+
+
+
 export async function deleteNotificationWithPrisma(id: string, userId: string): Promise<void> {
   return deleteUseCase.execute(id, userId)
 }

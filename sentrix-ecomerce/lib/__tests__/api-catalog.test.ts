@@ -40,8 +40,8 @@ describe("getProducts", () => {
   })
 
   it("propaga search/categoryId/brandId/limit a la URL", async () => {
-    // Respuesta fresca por llamada: el fallback de brandId refetchea y un
-    // mismo objeto Response solo permite leer el body una vez.
+
+
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(jsonResponse({ data: [] })))
     vi.stubGlobal("fetch", fetchMock)
     await getProducts({ search: "camara", categoryId: "c1", brandId: "b1", limit: 24 })

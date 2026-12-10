@@ -1,4 +1,4 @@
-// Prisma repository implementations for Role module
+
 
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
@@ -134,7 +134,7 @@ export class PrismaUpdateRoleRepository implements UpdateRoleRepository {
       permissions: input.permissions !== undefined ? { set: input.permissions } : undefined,
     }
 
-    // Remove undefined values
+
     Object.keys(updateData).forEach((key) => {
       if (updateData[key as keyof typeof updateData] === undefined) {
         delete updateData[key as keyof typeof updateData]
@@ -175,13 +175,13 @@ export class PrismaUpdateRoleRepository implements UpdateRoleRepository {
 
 export class PrismaDeleteRoleRepository implements DeleteRoleRepository {
   async delete(id: string): Promise<{ deleted: boolean; affectedUsers: number }> {
-    // Get users count before deletion
+
     const userCount = await prisma.user.count({
       where: { roleId: id },
     })
 
-    // Delete users first (or deactivate) - in this case we just delete the role
-    // The use case handles the "in use" check
+
+
 
     await prisma.role.delete({
       where: { id },
@@ -228,7 +228,7 @@ export class PrismaToggleRoleRepository implements ToggleRoleRepository {
         },
       })
 
-      // Also update users with this role
+
       await prisma.user.updateMany({
         where: { roleId: id },
         data: { status },
@@ -285,7 +285,7 @@ export class PrismaUpdateRolePermissionsRepository
 {
   async updatePermissionsByName(name: string, permissions: string[]): Promise<RoleResponse | null> {
     try {
-      // Primero buscar el rol con case-insensitive
+
       const existingRole = await prisma.role.findFirst({
         where: { name: { equals: name, mode: "insensitive" } },
         select: { id: true },
@@ -293,7 +293,7 @@ export class PrismaUpdateRolePermissionsRepository
 
       if (!existingRole) return null
 
-      // Actualizar por ID (usa la constraint unique)
+
       const role = await prisma.role.update({
         where: { id: existingRole.id },
         data: { permissions },

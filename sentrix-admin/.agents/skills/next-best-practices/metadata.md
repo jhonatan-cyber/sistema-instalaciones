@@ -61,7 +61,7 @@ export const viewport: Viewport = {
   themeColor: '#000000',
 }
 
-// Or dynamic
+
 export function generateViewport({ params }): Viewport {
   return { themeColor: getThemeColor(params) }
 }
@@ -125,18 +125,18 @@ Generate dynamic Open Graph images using `next/og`.
 3. **Avoid Edge runtime** - Use default Node.js runtime
 
 ```tsx
-// Good
+
 import { ImageResponse } from 'next/og'
 
-// Bad
-// import { ImageResponse } from '@vercel/og'
-// export const runtime = 'edge'
+
+
+
 ```
 
 ## Basic OG Image
 
 ```tsx
-// app/opengraph-image.tsx
+
 import { ImageResponse } from 'next/og'
 
 export const alt = 'Site Name'
@@ -168,7 +168,7 @@ export default function Image() {
 ## Dynamic OG Image
 
 ```tsx
-// app/blog/[slug]/opengraph-image.tsx
+
 import { ImageResponse } from 'next/og'
 
 export const alt = 'Blog Post'
@@ -249,7 +249,7 @@ ImageResponse uses Flexbox layout:
 Use `generateImageMetadata` for multiple images per route:
 
 ```tsx
-// app/blog/[slug]/opengraph-image.tsx
+
 import { ImageResponse } from 'next/og'
 
 export async function generateImageMetadata({ params }) {
@@ -265,7 +265,7 @@ export async function generateImageMetadata({ params }) {
 export default async function Image({ params, id }) {
   const images = await getPostImages(params.slug)
   const image = images[id]
-  return new ImageResponse(/* ... */)
+  return new ImageResponse( )
 }
 ```
 
@@ -274,11 +274,11 @@ export default async function Image({ params, id }) {
 Use `generateSitemaps` for large sites:
 
 ```tsx
-// app/sitemap.ts
+
 import type { MetadataRoute } from 'next'
 
 export async function generateSitemaps() {
-  // Return array of sitemap IDs
+
   return [{ id: 0 }, { id: 1 }, { id: 2 }]
 }
 

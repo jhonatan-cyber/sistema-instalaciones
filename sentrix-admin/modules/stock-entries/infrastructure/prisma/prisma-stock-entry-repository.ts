@@ -13,7 +13,7 @@ import type {
   StockEntryResponse,
 } from "../../application/ports/stock-entry-repository";
 
-// Cast to access stockEntry model
+
 
 export class PrismaStockEntryQueryRepository implements StockEntryQueryRepository {
   async list(params: {
@@ -114,7 +114,7 @@ export class PrismaStockEntryByIdRepository implements StockEntryByIdRepository 
 
 export class PrismaStockEntryCreateRepository implements StockEntryCreateRepository {
   async create(input: CreateStockEntryInput): Promise<StockEntryResponse> {
-    // Validate branchId is provided
+
     if (!input.branchId) {
       throw new StockEntryDomainError(
         "INVALID_BRANCH",
@@ -122,7 +122,7 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
       );
     }
 
-    // Verify product exists and belongs to the branch
+
     const productReference = await prisma.product.findUnique({
       where: { id: input.productId },
       select: {
@@ -168,7 +168,7 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
         );
       }
 
-      // Handle transfer logic
+
       if (input.reason === "transferencia") {
         if (!input.originBranchId) {
           throw new StockEntryDomainError(
@@ -220,13 +220,13 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
         createdTransferId = transfer.id;
       }
 
-      // Create stock entry
+
       const created = await tx.stockEntry.create({
         data: {
           productId: input.productId,
           productCatalogId: productReference.catalogProductId ?? null,
-          // El kardex congela el nombre: renombrar el producto no debe
-          // reescribir movimientos ya registrados.
+
+
           productName:
             productReference.catalogProduct?.name ?? productReference.name,
           quantity: input.quantity,
@@ -249,7 +249,7 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
         },
       });
 
-      // Adjust product stock (except for transfers)
+
       if (input.reason !== "transferencia") {
         await adjustCatalogProductStock(tx, input.productId, input.quantity, {
           purchasePrice:
@@ -263,7 +263,7 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
         });
       }
 
-      // Handle purchase logic
+
       if (input.reason === "compra") {
         const fallbackSupplier = await tx.supplier.findFirst({
           where: { name: { equals: "Compra directa", mode: "insensitive" } },
@@ -339,7 +339,7 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
       };
     });
 
-    // Trigger inventory update event (outside transaction)
+
     try {
       await triggerInventoryUpdate({
         type: "stock_entry",
@@ -348,7 +348,7 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
         message: `Stock actualizado para: ${stockEntry.product.name}`,
       });
     } catch (error) {
-      // Log error but don't fail the entire operation
+
       logger.error("Error triggering inventory update:", error);
     }
 
@@ -365,7 +365,7 @@ export class PrismaStockEntryCreateRepository implements StockEntryCreateReposit
       reason: stockEntry.reason,
       notes: stockEntry.notes,
       branchId: stockEntry.branchId,
-      branchName: null, // Branch not included in response after create
+      branchName: null,
       date: stockEntry.date.toISOString(),
       createdAt: stockEntry.createdAt.toISOString(),
       transferId: stockEntry.transferId ?? null,

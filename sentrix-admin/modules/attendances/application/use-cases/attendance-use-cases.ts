@@ -1,6 +1,6 @@
 import {
   assertValidAttendanceInput,
-  
+
   assertValidAttendanceUpdateInput,
   isAttendanceDomainError,
   AttendanceValidationError,
@@ -65,7 +65,7 @@ export class CreateAttendanceUseCase {
 
     const validatedInput = input as AttendanceInput
 
-    // Check if attendance already exists for this user and date
+
     const date = validatedInput.date || new Date().toISOString().split("T")[0]
     const exists = await this.checkExistingRepository.checkExisting(validatedInput.userId, date)
     if (exists) {

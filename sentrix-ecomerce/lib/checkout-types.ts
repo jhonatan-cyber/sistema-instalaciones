@@ -30,7 +30,7 @@ export const checkoutSchema = z
     }
   })
 
-// Tipo derivado del schema: evita incompatibilidades de zodResolver con opcionales de Zod 4.
+
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>
 
 export type StoreBranch = {

@@ -29,7 +29,7 @@ describe("BranchSection", () => {
     await waitFor(() =>
       expect(screen.getByRole("option", { name: "Sucursal Centro" })).toBeInTheDocument(),
     )
-    // Sucursal Norte está inactiva -> no aparece
+
     expect(screen.queryByRole("option", { name: "Sucursal Norte" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("option", { name: "Sucursal Centro" }))

@@ -39,7 +39,7 @@ export default function ReportsPage() {
     fetchBranches()
   }, [])
 
-  // Verificar permisos
+
   if (!canView("reports")) {
     return <NoPermission />
   }

@@ -1,12 +1,12 @@
--- El kardex es un registro historico: el nombre del producto queda congelado
--- en el momento del movimiento para que renombrarlo no reescriba el historial.
+
+
 
 ALTER TABLE "withdrawals" ADD COLUMN "product_name" TEXT;
 ALTER TABLE "stock_entries" ADD COLUMN "product_name" TEXT;
 
--- Backfill: congelar el nombre vigente de los movimientos ya registrados.
--- Mismo criterio que en sale_items / purchase_items: primero el catalogo,
--- luego el producto legacy.
+
+
+
 
 UPDATE "withdrawals" w
 SET "product_name" = COALESCE(

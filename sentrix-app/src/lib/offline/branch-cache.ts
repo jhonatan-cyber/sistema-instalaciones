@@ -18,7 +18,7 @@ function parseBranch(row: BranchCacheRow): MobileBranch {
     const branch = JSON.parse(row.branch_json) as MobileBranch
     if (branch && typeof branch.id === "string" && typeof branch.name === "string") return branch
   } catch {
-    // Older installs only stored the branch id and name.
+
   }
   return { id: row.branch_id, name: row.branch_name }
 }
@@ -74,7 +74,7 @@ export async function cacheManagedBranches(ownerId: string, branches: MobileBran
       try {
         payload = JSON.parse(operation.payload_json) as Record<string, unknown>
       } catch {
-        // Ignore invalid legacy queue payloads and keep reconciling the remaining cache.
+
       }
       if (operation.operation_type === "branch.create" && typeof payload.id === "string") {
         protectedBranchIds.add(payload.id)

@@ -191,7 +191,7 @@ export function OnSaleSection({ products }: { products: Product[] }) {
 
   return (
     <section data-tour="on-sale" id="ofertas" className="container mx-auto px-4 pt-10">
-      {/* Header */}
+
       <div className="mb-5 flex items-end justify-between border-b border-border pb-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
@@ -218,7 +218,7 @@ export function OnSaleSection({ products }: { products: Product[] }) {
         ))}
       </div>
 
-      {/* Mobile CTA */}
+
       <div className="mt-4 sm:hidden">
         <Link
           href="/promotions"

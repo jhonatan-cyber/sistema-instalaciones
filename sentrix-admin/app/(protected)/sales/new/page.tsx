@@ -45,8 +45,8 @@ export default function NewSalePage() {
   }, [duplicateId, router]);
 
   async function handleSuccess() {
-    // La venta recién creada cambia las métricas del dashboard: invalidar
-    // stats, charts y financial para que re-fetchen con datos frescos
+
+
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: salesKeys.lists(),
@@ -64,7 +64,7 @@ export default function NewSalePage() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-6 pb-8">
-      {/* Header */}
+
       <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -78,7 +78,7 @@ export default function NewSalePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Indicador de estado de caja */}
+
           {user?.branchId && user.branchId !== "none" && (
             <div className="flex items-center gap-2">
               {cashLoading ? (
@@ -101,7 +101,7 @@ export default function NewSalePage() {
             </div>
           )}
 
-          {/* Botón de atrás */}
+
           <Button
             variant="ghost"
             onClick={handleCancel}
@@ -113,7 +113,7 @@ export default function NewSalePage() {
         </div>
       </div>
 
-      {/* Form Content */}
+
       {loadingSource ? (
         <div
           className="flex min-h-64 items-center justify-center"

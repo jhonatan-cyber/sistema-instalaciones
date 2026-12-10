@@ -27,7 +27,7 @@ export async function logoutOfflineSafe({
       await preserveOfflineSession()
       offlineSessionPreserved = true
     } catch {
-      // Logging out must still work if the offline session cannot be saved.
+
     }
   }
 

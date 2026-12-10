@@ -12,7 +12,7 @@ interface UseVehicleFormProps {
   vehicle?: Vehicle | null;
   onSuccess: (vehicle: Vehicle) => void;
   onClose: () => void;
-  operatorsOnly?: boolean; // Nueva prop para modo solo operadores
+  operatorsOnly?: boolean;
 }
 
 export function useVehicleForm({
@@ -37,7 +37,7 @@ export function useVehicleForm({
     },
   });
 
-  // Fetch all users with assignment metadata
+
   async function fetchUsers() {
     try {
       let allUsers: User[] = [];
@@ -62,10 +62,10 @@ export function useVehicleForm({
         allVehicles = [];
       }
 
-      // Build a map: userId -> { vehicleId, vehicleName }
+
       const assignmentMap = new Map<string, { vehicleId: string; vehicleName: string }>();
       allVehicles.forEach((v) => {
-        // Skip the current vehicle being edited (its operators are selected manually)
+
         if (vehicle && v.id === vehicle.id) return;
         if (v.operators && Array.isArray(v.operators)) {
           v.operators.forEach((op) => {
@@ -77,12 +77,12 @@ export function useVehicleForm({
         }
       });
 
-      // Get the IDs of operators currently assigned to THIS vehicle
+
       const currentOperatorIds = new Set(
         vehicle?.operators?.map((op) => op.id) || [],
       );
 
-      // Build UserWithAssignment for ALL users
+
       const usersWithAssignment: UserWithAssignment[] = allUsers.map((user) => {
         const assignment = assignmentMap.get(user.id);
         return {
@@ -93,14 +93,14 @@ export function useVehicleForm({
         };
       });
 
-      // Sort: currently assigned first, then unassigned, then assigned to others
+
       usersWithAssignment.sort((a, b) => {
-        // Currently assigned to THIS vehicle = priority 0
+
         const aCurrent = a.isAssignedToCurrent ? 0 : a.currentVehicleId ? 2 : 1;
         const bCurrent = b.isAssignedToCurrent ? 0 : b.currentVehicleId ? 2 : 1;
         if (aCurrent !== bCurrent) return aCurrent - bCurrent;
 
-        // Then sort alphabetically by firstName
+
         return a.user.firstName.localeCompare(b.user.firstName);
       });
 
@@ -112,7 +112,7 @@ export function useVehicleForm({
     }
   }
 
-  // Reset form when vehicle changes
+
   useEffect(() => {
     if (vehicle) {
       form.reset({
@@ -137,13 +137,13 @@ export function useVehicleForm({
     }
   }, [vehicle, form]);
 
-  // Submit handler
+
   async function onSubmit(data: VehicleInput) {
     try {
       setIsSubmitting(true);
 
       if (operatorsOnly && vehicle) {
-        // Solo actualizar operadores
+
         const url = `/api/vehicles/${vehicle.id}/operators`;
         const savedVehicle = await apiFetchJson<Vehicle>(url, {
           method: "PUT",
@@ -159,7 +159,7 @@ export function useVehicleForm({
         return;
       }
 
-      // Crear o actualizar vehículo completo
+
       const url = vehicle ? `/api/vehicles/${vehicle.id}` : "/api/vehicles";
       const method = vehicle ? "PUT" : "POST";
 

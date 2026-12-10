@@ -111,7 +111,7 @@ export function NotificationSettings() {
           }
         }
       } catch {
-        // noop
+
       }
     }
 

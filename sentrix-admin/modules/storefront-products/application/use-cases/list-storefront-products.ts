@@ -1,7 +1,7 @@
-/**
- * Storefront Product Use Cases
- * Application layer use cases for storefront products
- */
+
+
+
+
 
 import type {
   ListStorefrontProductsRepository,
@@ -14,21 +14,21 @@ import type {
 import { mapStorefrontCatalogProduct } from "../../infrastructure/mappers/storefront-product-mapper"
 import { getStorefrontBaseUrl } from "./storefront-base-url"
 
-/* ============================================================================
- * Application-layer ports
- * ============================================================================ */
 
-/**
- * Port for querying subcategories.
- * Implementation lives in infrastructure.
- */
+
+
+
+
+
+
+
 export interface SubcategoryQueryPort {
   getSubcategoryIdsForParent(parentId: string): Promise<string[]>
 }
 
-/* ============================================================================
- * Helpers (private to use-cases module)
- * ============================================================================ */
+
+
+
 
 function getCatalogStock(inventories: Array<{ status: string; stock: number }>): number {
   return inventories
@@ -74,9 +74,9 @@ function pickPreferredCatalogProduct(
   return candidate.createdAt > current.createdAt ? candidate : current
 }
 
-/* ============================================================================
- * List Storefront Products Use Case
- * ============================================================================ */
+
+
+
 
 export class ListStorefrontProductsUseCase {
   constructor(
@@ -94,22 +94,22 @@ export class ListStorefrontProductsUseCase {
       limit = 24,
     } = params
 
-    // Get raw products from repository
+
     const { products: rawProducts } = await this.repository.list({
       search,
       categoryId,
       subcategoryId,
       brandId,
-      page: 1, // Get all for deduplication first
-      limit: 1000, // High limit to get all for deduplication
+      page: 1,
+      limit: 1000,
     })
 
-    // Deduplicate products using business logic
+
     const baseUrl = getStorefrontBaseUrl()
     const dedupedProducts = deduplicateStorefrontCatalogProducts(rawProducts as unknown as Parameters<typeof deduplicateStorefrontCatalogProducts>[0], baseUrl)
     const total = dedupedProducts.length
 
-    // Apply pagination
+
     const skip = (page - 1) * limit
     const paginatedProducts = dedupedProducts.slice(skip, skip + limit)
 
@@ -125,9 +125,9 @@ export class ListStorefrontProductsUseCase {
   }
 }
 
-/**
- * Deduplicate catalog products by group key
- */
+
+
+
 function deduplicateStorefrontCatalogProducts(
   products: Array<{
     id: string

@@ -14,7 +14,7 @@ import type {
 } from "../../application/ports/installation-kit-repository"
 
 function transformInstallationKit(kit: unknown): InstallationKitResponse {
-  // ponytail: cast único — Prisma retorna Decimal/JsonValue, el shape manual usa number/unknown
+
   const k = kit as {
     id: string
     name: string
@@ -62,7 +62,7 @@ function transformInstallationKitWithInstallations(kit: unknown): InstallationKi
     }
   }>
 } {
-  // ponytail: cast único — Prisma retorna Decimal/JsonValue
+
   const k = kit as {
     id: string
     name: string
@@ -147,7 +147,7 @@ export class PrismaGetInstallationKitRepository implements GetInstallationKitRep
 
     if (!kit) return null
 
-    // Return with installations included
+
     return transformInstallationKitWithInstallations(kit)
   }
 }
@@ -158,12 +158,12 @@ export class PrismaListInstallationKitRepository implements ListInstallationKitR
 
     const where: Record<string, unknown> = {}
 
-    // Filter by status
+
     if (status && status !== "all") {
       where.status = status
     }
 
-    // Search by name or description
+
     if (search) {
       where.OR = [
         { name: { contains: search, mode: "insensitive" } },
@@ -263,7 +263,7 @@ export class PrismaToggleInstallationKitStatusRepository
   implements ToggleInstallationKitStatusRepository
 {
   async toggleStatus(id: string): Promise<InstallationKitResponse> {
-    // Get current status
+
     const kit = await prisma.installationKit.findUnique({
       where: { id },
     })

@@ -6,40 +6,40 @@ import { BarChart as BarChartCmp, LineChart as LineChartCmp, PieChart as PieChar
 
 import { Skeleton } from "@/components/ui/skeleton"
 
-// Chart components with lazy loading
+
 const BarChart = dynamic(
   () => import("recharts").then((mod) => mod.BarChart),
-  { 
+  {
     loading: () => <Skeleton className="h-64 w-full" />,
-    ssr: false 
+    ssr: false
   }
 )
 
 const LineChart = dynamic(
   () => import("recharts").then((mod) => mod.LineChart),
-  { 
+  {
     loading: () => <Skeleton className="h-64 w-full" />,
-    ssr: false 
+    ssr: false
   }
 )
 
 const PieChart = dynamic(
   () => import("recharts").then((mod) => mod.PieChart),
-  { 
+  {
     loading: () => <Skeleton className="h-64 w-full" />,
-    ssr: false 
+    ssr: false
   }
 )
 
 const AreaChart = dynamic(
   () => import("recharts").then((mod) => mod.AreaChart),
-  { 
+  {
     loading: () => <Skeleton className="h-64 w-full" />,
-    ssr: false 
+    ssr: false
   }
 )
 
-// Individual chart components
+
 export const LazyBarChart = ({ children, ...props }: ComponentProps<typeof BarChartCmp>) => (
   <Suspense fallback={<Skeleton className="h-64 w-full" />}>
     <BarChart {...props}>{children}</BarChart>
@@ -64,7 +64,7 @@ export const LazyAreaChart = ({ children, ...props }: ComponentProps<typeof Area
   </Suspense>
 )
 
-// Re-export other recharts components
+
 export {
   Bar,
   Line,

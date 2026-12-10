@@ -227,7 +227,7 @@ export class PrismaCloseCashRecordRepository implements CloseCashRecordRepositor
         },
       })
     } catch (auditError) {
-      // La auditoria es secundaria al cierre de caja; no bloqueamos el cierre por este fallo.
+
       void auditError
     }
   }

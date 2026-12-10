@@ -40,7 +40,7 @@ export class PrismaOpenCashRecordQueryRepository implements OpenCashRecordQueryR
       }
     }
 
-    // Fuente única de verdad: calcular desde el ledger CashMovement
+
     const ledger = summarizeCashRecordFinancials(
       Number(openCashRecord.openingBalance),
       openCashRecord.movements.map((m) => ({
@@ -65,13 +65,13 @@ export class PrismaOpenCashRecordQueryRepository implements OpenCashRecordQueryR
         id: openCashRecord.id,
         date: openCashRecord.date.toISOString().split("T")[0],
         openingBalance: openCashRecord.openingBalance,
-        // Campos derivados del ledger (reemplazan campos legacy)
+
         cashIncome: ledger.cashIncome,
         qrIncome: ledger.qrIncome,
         cardIncome: ledger.cardIncome,
         transferIncome: ledger.transferIncome,
         cashExpenses: ledger.totalOutgoing,
-        closingBalance: ledger.expectedBalance, // Caja abierta siempre muestra saldo esperado
+        closingBalance: ledger.expectedBalance,
         notes: openCashRecord.notes,
         userId: openCashRecord.userId,
         userName: `${openCashRecord.user.firstName} ${openCashRecord.user.lastName}`,

@@ -34,7 +34,7 @@ import {
 } from "@/components/reports/report-sale-detail-dialog"
 import {
   LazyBarChart,
-  
+
   LazyPieChart,
   LazyAreaChart,
   Bar,
@@ -105,14 +105,14 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
   const [salesData, setSalesData] = useState<SalesData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [hiddenPaymentMethods, setHiddenPaymentMethods] = useState<Set<string>>(() => new Set())
-  // Sucursal enfocada desde el miniBar/tabla de sucursales (null = todas)
+
   const [focusedBranch, setFocusedBranch] = useState<string | null>(null)
-  // Venta seleccionada para el modal de detalle
+
   const [detailSale, setDetailSale] = useState<ReportSaleRow | null>(null)
   const [salesPage, setSalesPage] = useState(1)
   const { toast } = useToast()
 
-  // Comparison month range — default: previous month
+
   const [compareStartDate, setCompareStartDate] = useState(() => {
     const d = new Date()
     d.setMonth(d.getMonth() - 1)
@@ -216,8 +216,8 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
     }
   }
 
-  // Toggle de sucursal enfocada (fila de la tabla). Recharts pasa
-  // { payload: dato } en el click de una barra; la fila pasa el dato directo.
+
+
   function toggleFocusedBranch(entry: unknown) {
     const item = (entry as { payload?: unknown })?.payload ?? entry
     const branch = (item as { branch?: string })?.branch
@@ -225,9 +225,9 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
     setFocusedBranch((prev) => (prev === branch ? null : branch))
   }
 
-  // Click en una barra del miniBar: abre el detalle de la primera venta de
-  // esa sucursal; si la sucursal no está en el listado (límite de filas),
-  // cae al filtro de la tabla como fallback.
+
+
+
   function handleBranchBarClick(entry: unknown) {
     const item = (entry as { payload?: unknown })?.payload ?? entry
     const branch = (item as { branch?: string })?.branch
@@ -240,14 +240,14 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
     }
   }
 
-  // Nombre de la sucursal del filtro global del reporte (si hay uno)
+
   const globalBranchName =
     selectedBranch !== "all"
       ? branches.find((b) => b.id === selectedBranch)?.name || "Desconocida"
       : null
 
-  // Datos del miniBar: todas las sucursales, o la única del filtro global
-  // (mismo fallback que el PDF exportado).
+
+
   const branchChartData =
     selectedBranch === "all"
       ? salesData?.salesByBranch || []
@@ -259,8 +259,8 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
           },
         ]
 
-  // Estado de la sucursal (filtrada/venta abierta/normal) compartido entre
-  // barra, fila y leyenda.
+
+
   const hasBranchActiveState = focusedBranch !== null || detailSale !== null
 
   function branchBarFill(branch: string) {
@@ -275,9 +275,9 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
     )
   }
 
-  // Con foco en la tabla, se mantiene visible también la sucursal de la venta
-  // abierta en el modal, para que su resaltado ámbar siga la navegación
-  // anterior/siguiente dentro de la misma sucursal.
+
+
+
   const branchRows = focusedBranch
     ? branchChartData.filter(
         (item) =>
@@ -285,8 +285,8 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
       )
     : branchChartData
 
-  // Porcentaje del total que representan los métodos ocultos (para el tooltip
-  // del pie, igual que el BarChart del dashboard).
+
+
   const totalPaymentMethodAmount = (salesData?.salesByPaymentMethod || []).reduce(
     (sum, item) => sum + item.total,
     0,
@@ -311,7 +311,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
 
   return (
     <div className="space-y-6">
-      {/* Filtros */}
+
       <ReportFilters
         viewKey="sales"
         startDate={startDate}
@@ -334,7 +334,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
         isLoading={isLoading}
       />
 
-      {/* KPIs Mejorados */}
+
       <div className="grid gap-4 md:grid-cols-4">
         <KPICard
           title="Total Ventas"
@@ -366,7 +366,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
         />
       </div>
 
-      {/* KPIs Secundarios */}
+
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -404,9 +404,9 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
         </Card>
       </div>
 
-      {/* Gráficos */}
+
       <div className="grid gap-4 md:grid-cols-2">
-        {/* Ventas por día con área */}
+
         <Card>
           <CardHeader>
             <CardTitle>Tendencia de Ventas</CardTitle>
@@ -440,7 +440,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
           </CardContent>
         </Card>
 
-        {/* Productos más vendidos */}
+
         <Card>
           <CardHeader>
             <CardTitle>Top 10 Productos</CardTitle>
@@ -474,7 +474,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
           </CardContent>
         </Card>
 
-        {/* Ventas por método de pago */}
+
         <Card>
           <CardHeader>
             <CardTitle>Ventas por Método de Pago</CardTitle>
@@ -533,7 +533,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
                 </ResponsiveContainer>
               </div>
 
-              {/* Leyenda interactiva: click para ocultar/mostrar métodos en el pie */}
+
               <div className="space-y-1.5 lg:w-[44%]">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] text-muted-foreground">
@@ -595,7 +595,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
           </CardContent>
         </Card>
 
-        {/* Ventas por hora */}
+
         <Card>
           <CardHeader>
             <CardTitle>Ventas por Hora del Día</CardTitle>
@@ -628,7 +628,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
         </Card>
       </div>
 
-      {/* Ventas por sucursal (si aplica) */}
+
       {salesData && branchChartData.length > 0 && salesData.totalSales > 0 && (
         <Card>
           <CardHeader>
@@ -697,7 +697,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
                 </div>
               </div>
 
-              {/* Tabla de montos por sucursal (filtrable) */}
+
               <div className="w-full lg:w-[44%] space-y-2">
                 {focusedBranch && (
                   <button
@@ -716,9 +716,9 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
                       salesData.totalSales > 0
                         ? (item.total / salesData.totalSales) * 100
                         : 0
-                    // Estado sincronizado con el miniBar: filtrada (tabla o
-                    // filtro global) → esmeralda; venta abierta en el modal
-                    // → ámbar; resto → normal.
+
+
+
                     const rowState = getBranchState({
                       branch: item.branch,
                       focusedBranch,
@@ -776,7 +776,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
         </Card>
       )}
 
-      {/* Listado de ventas */}
+
       {salesData?.salesList && salesData.salesList.length > 0 && (
         <Card>
           <CardHeader>
@@ -888,7 +888,7 @@ export function SalesReportTab({ branches }: SalesReportTabProps) {
         </Card>
       )}
 
-      {/* Modal de detalle de venta con desglose por sucursal */}
+
       <ReportSaleDetailDialog
         open={detailSale !== null}
         onOpenChange={(open) => {

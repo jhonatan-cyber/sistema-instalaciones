@@ -17,10 +17,10 @@ interface ProductImageProps {
   showLoadingState?: boolean;
 }
 
-export function ProductImage({ 
-  src, 
-  alt, 
-  className = "", 
+export function ProductImage({
+  src,
+  alt,
+  className = "",
   containerClassName = "",
   fallbackClassName = "",
   showLoadingState = true,
@@ -61,7 +61,7 @@ export function ProductImage({
     setImageError(false);
   };
 
-  // Si no hay src o hubo error, mostrar fallback
+
   if (!currentSrc || imageError) {
     return (
       <div className={`flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 ${containerClassName} ${fallbackClassName || className}`}>

@@ -17,14 +17,14 @@ interface StatWidgetProps {
     value: number;
     isPositive: boolean;
   };
-  /** When true the card subtly pulses to indicate a background refresh. */
+
   isRefreshing?: boolean;
 }
 
-/**
- * Animated counter that transitions from old value to new over `duration` ms.
- * Only used for numeric values; strings are displayed instantly.
- */
+
+
+
+
 function AnimatedNumber({
   value,
   format,
@@ -42,7 +42,7 @@ function AnimatedNumber({
   useEffect(() => {
     const from = fromRef.current;
     const to = value;
-    // First render: show final value immediately (no animation)
+
     if (!mountedRef.current) {
       mountedRef.current = true;
       fromRef.current = to;

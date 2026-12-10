@@ -21,7 +21,7 @@ import {
   UserCheck,
   UserX,
   FileText,
-  
+
 } from "lucide-react";
 import { ModalLayout } from "@/components/ui/modal-layout";
 import { apiFetchJson } from "@/lib/api-config";
@@ -45,7 +45,7 @@ interface UserAttendanceStatus {
   notes: string;
   hasExistingRecord: boolean;
   attendanceId?: string;
-  individualTime?: string; // Para tardanzas individuales
+  individualTime?: string;
 }
 
 export function CheckInDialog({
@@ -68,12 +68,12 @@ export function CheckInDialog({
   useEffect(() => {
     if (!open) return;
 
-    // Actualizar el reloj cada 30 segundos
+
     const interval = setInterval(() => {
       setCurrentTime(new Date());
     }, 30000);
 
-    // Cargar usuarios activos
+
     fetchActiveUsers();
 
     return () => clearInterval(interval);
@@ -82,11 +82,11 @@ export function CheckInDialog({
   const fetchActiveUsers = async () => {
     setIsFetchingUsers(true);
     try {
-      // Obtener todos los usuarios activos
+
       const allUsers = await apiFetchJson<User[]>("/api/users");
       const activeUsers = allUsers.filter((u) => u.status === "active");
 
-      // Verificar si ya tienen asistencia registrada para la fecha seleccionada
+
       const attendances = await apiFetchJson<Array<{ userId: string }>>(
         `/api/attendances?startDate=${selectedDate}&endDate=${selectedDate}`,
       );
@@ -97,7 +97,7 @@ export function CheckInDialog({
       });
 
       const userStatuses: UserAttendanceStatus[] = activeUsers
-        .filter(u => !userAttendanceMap.has(u.id)) // Solo mostrar usuarios sin registro
+        .filter(u => !userAttendanceMap.has(u.id))
         .map((u) => {
           return {
             id: u.id,
@@ -108,7 +108,7 @@ export function CheckInDialog({
             notes: "",
             hasExistingRecord: false,
             attendanceId: undefined,
-            individualTime: new Date().toTimeString().slice(0, 5), // Hora actual por defecto
+            individualTime: new Date().toTimeString().slice(0, 5),
           };
         });
 
@@ -145,7 +145,7 @@ export function CheckInDialog({
 
     setIsSubmitting(true);
     try {
-      // Procesar usuarios uno por uno para mejor manejo de errores
+
       let successCount = 0;
       let errorCount = 0;
 
@@ -156,25 +156,25 @@ export function CheckInDialog({
             date: selectedDate,
             status: userStatus.status,
             notes: userStatus.notes || null,
-            // Para presente y atraso, usar la hora correspondiente
+
             checkIn:
               userStatus.status === "present" || userStatus.status === "late"
                 ? (() => {
-                    // Para tardanza, usar la hora individual del usuario
-                    // Para presente, usar la hora global seleccionada
-                    const timeToUse = userStatus.status === "late" 
+
+
+                    const timeToUse = userStatus.status === "late"
                       ? userStatus.individualTime || selectedTime
                       : selectedTime;
-                    
+
                     const dateTimeString = `${selectedDate}T${timeToUse}:00`;
                     const checkInDate = new Date(dateTimeString);
-                    
-                    // Verificar que la fecha es válida
+
+
                     if (isNaN(checkInDate.getTime())) {
                       logger.error('Invalid date created:', dateTimeString);
-                      return new Date().toISOString(); // Fallback a hora actual
+                      return new Date().toISOString();
                     }
-                    
+
                     logger.info(`Created checkIn time for ${userStatus.status}`, {
                       iso: checkInDate.toISOString(),
                       inputTime: timeToUse,
@@ -182,16 +182,16 @@ export function CheckInDialog({
                     return checkInDate.toISOString();
                   })()
                 : null,
-            // Solo incluir approvedBy si el usuario existe, sino omitir el campo
+
             ...(user?.id && { approvedBy: user.id }),
           };
 
-          // Crear nuevo registro (ya no hay registros existentes porque los filtramos)
+
           await apiFetchJson("/api/attendances", {
             method: "POST",
             body: JSON.stringify(attendanceData),
           });
-          
+
           successCount++;
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : String(error);
@@ -200,7 +200,7 @@ export function CheckInDialog({
             error,
           );
 
-          // Provide more specific error messages
+
           if (errorMessage.includes("Approver user not found")) {
             toast.error(
               `Error: Usuario administrador no válido para ${userStatus.firstName} ${userStatus.lastName}`,
@@ -271,7 +271,7 @@ export function CheckInDialog({
     }
   };
 
-  // Estadísticas
+
   const stats = {
     total: users.length,
     selected: users.filter((u) => u.status !== "").length,
@@ -309,7 +309,7 @@ export function CheckInDialog({
         },
       ]}
     >
-      {/* Información de fecha y hora */}
+
       <div className="mb-6">
         <div className="text-center p-4 bg-gradient-to-br from-primary/10 to-blue-500/10 rounded-xl border border-primary/20">
           <div className="text-3xl font-bold mb-1 text-primary tabular-nums">
@@ -329,7 +329,7 @@ export function CheckInDialog({
         </div>
       </div>
 
-      {/* Controles de fecha y búsqueda */}
+
       <div className="mb-6">
         <div className="flex items-center gap-2 pb-3 border-b">
           <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -373,7 +373,7 @@ export function CheckInDialog({
 
       <Separator />
 
-      {/* Lista de usuarios */}
+
       <div className="mb-6">
         <div className="flex items-center gap-2 pb-3 border-b">
           <Users className="h-4 w-4 text-muted-foreground" />
@@ -395,7 +395,7 @@ export function CheckInDialog({
                 className="p-4 border-2 rounded-xl transition-all bg-card border-border hover:bg-accent/5"
               >
                 <div className="flex flex-col gap-3">
-                  {/* Header del usuario */}
+
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium truncate">
@@ -405,8 +405,8 @@ export function CheckInDialog({
                         CI: {userStatus.ci}
                       </p>
                     </div>
-                    
-                    {/* Selector de estado */}
+
+
                     <div className="min-w-[160px]">
                       <Select
                         value={userStatus.status}
@@ -452,9 +452,9 @@ export function CheckInDialog({
                     </div>
                   </div>
 
-                  {/* Campos adicionales que aparecen según el estado */}
+
                   <div className="space-y-2">
-                    {/* Input de hora individual para tardanzas */}
+
                     {userStatus.status === "late" && (
                       <div className="flex items-center gap-2">
                         <Label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
@@ -479,7 +479,7 @@ export function CheckInDialog({
                       </div>
                     )}
 
-                    {/* Observaciones para permiso, tardanza o ausencia */}
+
                     {(userStatus.status === "permission" ||
                       userStatus.status === "late" ||
                       userStatus.status === "absent") && (

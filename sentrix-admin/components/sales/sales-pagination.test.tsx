@@ -58,7 +58,7 @@ describe("SalesPagination", () => {
   it("clamps navigation at first and last page", async () => {
     const user = userEvent.setup();
     const setCurrentPage = renderPagination(1, 10);
-    // En la primera página Anterior está deshabilitado: no dispara nada
+
     await user.click(screen.getByRole("button", { name: "Anterior" }));
     expect(setCurrentPage).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
@@ -67,7 +67,7 @@ describe("SalesPagination", () => {
 
   it("shows the first window of pages near the start", () => {
     renderPagination(3, 10);
-    // 1..5 visible, 6+ no
+
     for (let i = 1; i <= 5; i++) {
       expect(screen.getByRole("button", { name: String(i) })).toBeInTheDocument();
     }
@@ -76,7 +76,7 @@ describe("SalesPagination", () => {
 
   it("shows the last window of pages near the end", () => {
     renderPagination(8, 10);
-    // 6..10 visible
+
     for (let i = 6; i <= 10; i++) {
       expect(screen.getByRole("button", { name: String(i) })).toBeInTheDocument();
     }
@@ -85,7 +85,7 @@ describe("SalesPagination", () => {
 
   it("shows a centered window in the middle", () => {
     renderPagination(5, 10);
-    // 3..7 visible
+
     for (let i = 3; i <= 7; i++) {
       expect(screen.getByRole("button", { name: String(i) })).toBeInTheDocument();
     }

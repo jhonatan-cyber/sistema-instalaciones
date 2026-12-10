@@ -1,4 +1,4 @@
-// Use cases for Branch module
+
 
 import {
   assertValidBranchInput,
@@ -7,7 +7,7 @@ import {
   BranchNotFoundError,
   isBranchValidationError,
   BranchValidationError,
-  
+
 } from "../../domain/branch"
 import type {
   ListBranchRepository,
@@ -78,7 +78,7 @@ export class UpdateBranchUseCase {
       )
     }
 
-    // Check that branch exists first
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new BranchNotFoundError(id)
@@ -94,7 +94,7 @@ export class ToggleBranchActiveUseCase {
   async execute(id: string, active: boolean): Promise<BranchResponse> {
     assertValidBranchId(id)
 
-    // Check that branch exists
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new BranchNotFoundError(id)
@@ -110,7 +110,7 @@ export class DeleteBranchUseCase {
   async execute(id: string): Promise<void> {
     assertValidBranchId(id)
 
-    // Check that branch exists
+
     const existing = await this.repository.getById(id)
     if (!existing) {
       throw new BranchNotFoundError(id)

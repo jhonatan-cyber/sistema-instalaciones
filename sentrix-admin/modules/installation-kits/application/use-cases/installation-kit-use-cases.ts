@@ -5,7 +5,7 @@ import {
   InstallationKitNotFoundError,
   InstallationKitInput,
   InstallationKitListParams,
-  
+
 } from "../../domain/installation-kit"
 import type {
   ListInstallationKitRepository,
@@ -56,7 +56,7 @@ export class UpdateInstallationKitUseCase {
     id: string,
     input: unknown
   ): Promise<InstallationKitResponse> {
-    // Verify the kit exists first
+
     const existingKit = await this.repository.getById(id)
     if (!existingKit) throw new InstallationKitNotFoundError()
 
@@ -74,7 +74,7 @@ export class UpdateInstallationKitUseCase {
 export class DeleteInstallationKitUseCase {
   constructor(private readonly repository: DeleteInstallationKitRepository) {}
   async execute(id: string): Promise<void> {
-    // Verify the kit exists first
+
     const existingKit = await this.repository.getById(id)
     if (!existingKit) throw new InstallationKitNotFoundError()
 

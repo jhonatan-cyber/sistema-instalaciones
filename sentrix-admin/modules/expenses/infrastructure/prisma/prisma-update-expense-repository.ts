@@ -130,9 +130,9 @@ export class PrismaUpdateExpenseRepository implements UpdateExpenseRepository {
       }
     }
 
-    // Segunda fuente: el ledger. El reemplazo atómico revierte el movimiento
-    // OUT anterior (monto/sucursal viejos) y postea el del estado actual,
-    // o deja la referencia sin movimientos si la sucursal no tiene caja abierta.
+
+
+
     await this.prisma.$transaction(async (tx) => {
       const openCashRecord = validation.data.branchId
         ? await tx.cashRecord.findFirst({

@@ -147,7 +147,7 @@ describe("ScrollArea", () => {
       "data-orientation",
       "vertical"
     );
-    // Radix solo monta el Thumb cuando hay overflow real, que jsdom nunca reporta
+
   });
 
   it("renderiza scrollbar horizontal con ScrollBar dentro del Root", () => {
@@ -185,7 +185,7 @@ describe("Slider", () => {
 describe("Progress", () => {
   it("aplica el desplazamiento según el valor", () => {
     const { container } = render(<Progress value={60} />);
-    // El indicator lleva el transform inline (sin data-slot)
+
     const indicator = container.querySelector('[style*="translateX"]');
     expect(indicator).toBeInTheDocument();
     expect(indicator).toHaveStyle("transform: translateX(-40%)");

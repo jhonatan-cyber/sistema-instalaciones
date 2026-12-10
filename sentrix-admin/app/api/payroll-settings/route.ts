@@ -3,10 +3,10 @@ import { logger } from "@/lib/server/logger";
 import { NextRequest, NextResponse } from "next/server"
 import { createPayrollSettingsWithPrisma } from "@/modules/payroll-settings/interface/api/payroll-settings"
 import {
-  
+
   isPayrollSettingsAlreadyExistsError,
   isUserNotFoundError,
-  
+
 } from "@/modules/payroll-settings/domain/payroll-settings"
 
 export async function GET(request: NextRequest) {
@@ -60,10 +60,10 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * POST /api/payroll-settings
- * Crear configuración de planilla para un usuario
- */
+
+
+
+
 export async function POST(request: NextRequest) {
   const access = await requirePermission(request, "payrolls", "create");
   if (isPermissionError(access)) return access;

@@ -17,19 +17,19 @@ import {
   PieChart,
   Pie,
   Cell,
-  
+
 } from '@/components/reports/lazy-charts';
 import {
-  
-  
-  
-  
-  
+
+
+
+
+
   Wifi,
   WifiOff,
   HardDrive,
   Clock,
-  
+
   Eye,
   Download,
   Trash2
@@ -63,7 +63,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
   const [cacheStats, setCacheStats] = useState<unknown>(null);
   const [highPriorityPages, setHighPriorityPages] = useState(getHighPriorityPages());
 
-  // Carga inicial y actualización periódica de stats asíncronos
+
   useEffect(() => {
     const fetchAsyncStats = async () => {
       const stats = await getUsageStats();
@@ -83,7 +83,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
     return () => clearInterval(interval);
   }, []);
 
-  // Cargar estadísticas de cache del service worker
+
   useEffect(() => {
     getCacheStats().then(stats => {
       if (stats) setCacheStats(stats);
@@ -112,7 +112,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
     return <div className="flex items-center justify-center h-64">Cargando estadísticas...</div>;
   }
 
-  // Preparar datos para gráficos
+
   const topPagesData = usageStats.topPages.map((page: UsagePattern) => ({
     name: page.path.replace('/protected/', '').replace('/', '') || 'home',
     visits: page.visits,
@@ -133,7 +133,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
 
   return (
     <div className={`space-y-6 ${className}`}>
-      {/* Header con acciones */}
+
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold">PWA Analytics Dashboard</h2>
@@ -153,7 +153,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
         </div>
       </div>
 
-      {/* Métricas principales */}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -216,7 +216,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
         </Card>
       </div>
 
-      {/* Tabs con diferentes vistas */}
+
       <Tabs defaultValue="usage" className="space-y-4">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="usage">Uso</TabsTrigger>
@@ -225,7 +225,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
           <TabsTrigger value="compression">Compresión</TabsTrigger>
         </TabsList>
 
-        {/* Tab de Uso */}
+
         <TabsContent value="usage" className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card>
@@ -270,7 +270,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
             </Card>
           </div>
 
-          {/* Estado de conexión */}
+
           <Card>
             <CardHeader>
               <CardTitle>Estado de Conexión</CardTitle>
@@ -300,7 +300,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
           </Card>
         </TabsContent>
 
-        {/* Tab de Rendimiento */}
+
         <TabsContent value="performance" className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card>
@@ -356,7 +356,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
           </div>
         </TabsContent>
 
-        {/* Tab de Cache */}
+
         <TabsContent value="cache" className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card>
@@ -413,7 +413,7 @@ export function PWAAnalyticsDashboard({ className }: AnalyticsDashboardProps) {
           </div>
         </TabsContent>
 
-        {/* Tab de Compresión */}
+
         <TabsContent value="compression" className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card>

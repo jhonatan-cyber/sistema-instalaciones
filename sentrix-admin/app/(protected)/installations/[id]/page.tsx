@@ -83,7 +83,7 @@ export default function InstallationDetailPage() {
     }
   }
 
-  
+
 
   const handleDetailsSuccess = () => {
     setDetailsOpen(false)
@@ -124,7 +124,7 @@ export default function InstallationDetailPage() {
 
   return (
     <div className="container mx-auto py-6 space-y-6">
-      {/* Header */}
+
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button
@@ -157,7 +157,7 @@ export default function InstallationDetailPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Información General */}
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -204,7 +204,7 @@ export default function InstallationDetailPage() {
           </CardContent>
         </Card>
 
-        {/* Información del Cliente */}
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -216,7 +216,7 @@ export default function InstallationDetailPage() {
             <div>
               <span className="text-sm font-medium text-muted-foreground">Nombre</span>
               <div className="mt-1 text-lg font-semibold">
-                {installation.clientName || 
+                {installation.clientName ||
                   (installation.client ? `${installation.client.firstName} ${installation.client.lastName}`.trim() : "N/A")}
               </div>
             </div>
@@ -247,7 +247,7 @@ export default function InstallationDetailPage() {
           </CardContent>
         </Card>
 
-        {/* Productos */}
+
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -286,7 +286,7 @@ export default function InstallationDetailPage() {
           </CardContent>
         </Card>
 
-        {/* Detalles de Instalación */}
+
         {installation.installationDetails && (
           <Card className="md:col-span-2">
             <CardHeader>
@@ -300,7 +300,7 @@ export default function InstallationDetailPage() {
           </Card>
         )}
 
-        {/* Trabajos a Realizar */}
+
         {installation.workToDo && (
           <Card className="md:col-span-2">
             <CardHeader>
@@ -314,7 +314,7 @@ export default function InstallationDetailPage() {
           </Card>
         )}
 
-        {/* Aviso de Cobro Extra */}
+
         {installation.extraChargesApplicable && (
           <Card className="md:col-span-2 border-amber-300 dark:border-amber-800">
             <CardHeader>
@@ -338,7 +338,7 @@ export default function InstallationDetailPage() {
         )}
       </div>
 
-      {/* Dialogs */}
+
       {detailsOpen && installation && (
         <InstallationDetailsDialog
           open={detailsOpen}

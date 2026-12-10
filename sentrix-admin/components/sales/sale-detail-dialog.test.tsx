@@ -61,8 +61,8 @@ const fullSale = {
   ],
 } as unknown as Sale;
 
-// El diálogo renderiza la vista en pantalla y la vista de impresión, así que
-// muchos textos aparecen más de una vez: usamos getAllByText.
+
+
 function expectText(text: string | RegExp) {
   expect(screen.getAllByText(text).length).toBeGreaterThan(0);
 }
@@ -103,13 +103,13 @@ describe("SaleDetailDialog", () => {
     expectText("Sucursal Centro");
     expectText("Efectivo");
 
-    // Productos
+
     expectText("Cámara HD");
     expectText("Hikvision");
     expectText("DS-2CD");
-    expectText("2"); // cantidad
+    expectText("2");
 
-    // Totales (subtotal, IVA, costo de instalación, TOTAL)
+
     expectText("Bs 100");
     expectText("Bs 16");
     expectText("Bs 50");
@@ -169,7 +169,7 @@ describe("SaleDetailDialog", () => {
     expectText("Información de Instalación");
     expectText("Carlos Lima");
     expectText("71111111");
-    expectText("Bs 20"); // comisión
+    expectText("Bs 20");
     expectText(/Fecha Programada/);
   });
 
@@ -275,9 +275,9 @@ describe("SaleDetailDialog", () => {
   it("descarga el PDF con jsPDF y html2canvas", async () => {
     const user = userEvent.setup();
 
-    // El componente crea un iframe y espera a que sus imágenes carguen; en
-    // jsdom las imágenes del iframe (otro realm) nunca cargan, así que
-    // simulamos un iframe cuyo documento no tiene imágenes.
+
+
+
     const fakeIframeDoc = {
       open: vi.fn(),
       write: vi.fn(),

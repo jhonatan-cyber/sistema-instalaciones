@@ -1,20 +1,20 @@
 import { NextRequest } from "next/server";
 import { logger } from "@/lib/server/logger";
 
-// Versión simple para desarrollo/producción sin NextAuth
+
 export async function auth(request?: NextRequest) {
   try {
     if (!request) {
       return null;
     }
 
-    // Obtener sessionId del header Authorization o de cookies
+
     const authHeader = request.headers.get("authorization");
     const sessionId =
       authHeader?.replace("Bearer ", "") ||
       request.cookies.get("sessionId")?.value;
 
-    // Verificar sesión en la base de datos
+
     try {
       const { prisma } = await import("@/lib/prisma")
       if (!sessionId) {
@@ -37,26 +37,26 @@ export async function auth(request?: NextRequest) {
       });
 
       if (!session) {
-        // Session no encontrada (probablemente expirada o inválida)
+
         return null;
       }
 
       if (!session.user) {
-        // Session encontrada pero sin usuario (datos corruptos)
+
         return null;
       }
 
-      // Verificar que el usuario esté activo
+
       if (session.user.status !== "active") {
       return null;
     }
       if (session.user.role?.status === "inactive") return null;
 
-      // Verificar si la sesión está por expirar (opcional: para logging)
+
       const now = new Date();
       const timeUntilExpiry = session.expiresAt.getTime() - now.getTime();
       if (timeUntilExpiry < 0) {
-        // Sesion expirada
+
         return null;
       }
 

@@ -141,7 +141,7 @@ estabilizar. Backups locales de cada lote en `.tmp-admin-*.tar.gz` hasta validar
 - [ ] Queda un **islote muerto** `modules/products-catalog/{application,domain,infrastructure}`
       (se importan entre sí, sin entrada desde la app) → resolver en Fase 6
 
-Conservados por ser configs por convención: `ecosystem.config.js`,
+Conservados por ser configs por convención: `ecosystem.config.json`,
 `prisma.config.ts`, `vitest.components.config.ts`, `vitest.integration.config.ts`.
 
 ### 6.2 `sentrix-ecomerce` — 53 archivos ✅

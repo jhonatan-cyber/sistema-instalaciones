@@ -1,7 +1,7 @@
-/**
- * Order Domain Types and Logic
- * Core business logic for store orders
- */
+
+
+
+
 
 import {
   OrderValidationError,
@@ -9,9 +9,9 @@ import {
   ProductNotFoundError,
 } from "./errors"
 
-/* ============================================================================
- * Types
- * ============================================================================ */
+
+
+
 
 export type OrderLineKind = "catalog"
 
@@ -63,9 +63,9 @@ export type OrderCalculation = {
   total: number
 }
 
-/* ============================================================================
- * Stock Allocation Logic
- * ============================================================================ */
+
+
+
 
 export type InventoryItem = {
   id: string
@@ -187,9 +187,9 @@ export function calculateOrderTotal(orderLines: OrderLine[], tax: number, discou
   }
 }
 
-/* ============================================================================
- * Validation
- * ============================================================================ */
+
+
+
 
 export function assertValidOrderInput(input: unknown): asserts input is OrderInput {
   if (!input || typeof input !== "object") {
@@ -312,9 +312,9 @@ export function assertValidOrderInput(input: unknown): asserts input is OrderInp
   }
 }
 
-/* ============================================================================
- * Payment Status Helpers
- * ============================================================================ */
+
+
+
 
 export const ALLOWED_PAYMENT_STATUSES = new Set([
   "pending",

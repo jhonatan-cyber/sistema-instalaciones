@@ -8,7 +8,7 @@ export function normalizeOrder(order: StoreAdminOrder): StoreAdminOrder {
   };
 }
 
-// ponytail: local wrappers preserve 2-decimal and null-handling behavior
+
 export function formatCurrency(value: number) {
   return new Intl.NumberFormat("es-BO", {
     style: "currency",

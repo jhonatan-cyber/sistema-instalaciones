@@ -57,6 +57,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache: false
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -84,6 +90,11 @@ jobs:
       # job llegara al despliegue aun cuando todas las pruebas pasaban.
       - name: Unit tests
         run: bun run test
+
+      - name: Go route tests
+        run: go test ./app/api/go-health
+        env:
+          GO111MODULE: off
 
       - name: Integration tests
         run: bun run test:integration
@@ -154,6 +165,21 @@ jobs:
               export PATH="$BUN_INSTALL/bin:$PATH"
             fi
             test "$(bun --version)" = "1.4.0"
+
+            if ! command -v go >/dev/null 2>&1; then
+              echo "Go 1.24 or newer is required on the VPS to build Go route handlers."
+              exit 1
+            fi
+            go_version="$(go env GOVERSION)"
+            go_version="${go_version#go}"
+            go_major="${go_version%%.*}"
+            go_minor="${go_version#*.}"
+            go_minor="${go_minor%%.*}"
+            if [ "$go_major" -lt 1 ] || { [ "$go_major" -eq 1 ] && [ "$go_minor" -lt 24 ]; }; then
+              echo "Go 1.24 or newer is required on the VPS; found ${go_version}."
+              exit 1
+            fi
+            echo "Using Go ${go_version}."
 
             cd /var/www/somme
 
@@ -226,7 +252,7 @@ jobs:
             bun run build
 
             echo "Restarting PM2..."
-            pm2 reload somme --update-env || pm2 start ecosystem.config.js --env production
+            pm2 reload somme --update-env || pm2 start ecosystem.config.json --env production
             pm2 save
 
             echo "Checking the public application..."

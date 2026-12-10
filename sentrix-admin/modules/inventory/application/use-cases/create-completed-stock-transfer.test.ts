@@ -20,7 +20,7 @@ class FakeStockMovementService implements StockMovementService {
   }
 
   async adjustStock(): Promise<void> {
-    // no-op for tests
+
   }
 }
 
@@ -65,7 +65,7 @@ class FakeStockTransferRepository implements StockTransferRepository {
   }
 
   async decrementProductStock(_productId: string) {
-    // no-op
+
   }
 }
 
@@ -109,7 +109,7 @@ describe("CreateCompletedStockTransferUseCase", () => {
   it("rejects insufficient stock", async () => {
     const repository = new FakeStockTransferRepository()
     const stockService = new FakeStockMovementService()
-    stockService.available.set("catalog-1:branch-a", 1) // only 1 available
+    stockService.available.set("catalog-1:branch-a", 1)
 
     const useCase = new CreateCompletedStockTransferUseCase(repository, stockService)
 

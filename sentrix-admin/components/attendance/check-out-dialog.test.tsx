@@ -22,12 +22,12 @@ const mockedToast = vi.mocked(toast) as unknown as {
 
 const adminUser = { id: "admin-1", firstName: "Admin", lastName: "Test" } as any;
 
-// El selectedDate por defecto es HOY; las horas se computan sobre esa fecha
-const today = new Date().toISOString().split("T")[0];
-const checkInMorning = `${today}T13:00:00.000Z`; // 09:00 La Paz
-const checkOutEvening = `${today}T22:00:00.000Z`; // 18:00 La Paz
 
-// 09:00 La Paz = 13:00 UTC
+const today = new Date().toISOString().split("T")[0];
+const checkInMorning = `${today}T13:00:00.000Z`;
+const checkOutEvening = `${today}T22:00:00.000Z`;
+
+
 const anaCheckIn = {
   id: "att-1",
   userId: "u1",
@@ -39,7 +39,7 @@ const anaCheckIn = {
   status: "present",
 };
 
-// Ya tiene salida -> debe filtrarse
+
 const luisDone = {
   id: "att-2",
   userId: "u2",
@@ -51,7 +51,7 @@ const luisDone = {
   status: "present",
 };
 
-// Sin entrada -> debe filtrarse
+
 const noCheckIn = {
   id: "att-3",
   userId: "u3",
@@ -65,7 +65,7 @@ const noCheckIn = {
 
 function mockFetchSequence(mocked: ReturnType<typeof vi.fn>, attendances: any[]) {
   mocked.mockReset();
-  mocked.mockResolvedValueOnce(attendances); // /api/attendances?startDate=...
+  mocked.mockResolvedValueOnce(attendances);
   return mocked;
 }
 
@@ -139,7 +139,7 @@ describe("CheckOutDialog", () => {
   it("registra las salidas con PATCH y calcula horas trabajadas", async () => {
     const user = userEvent.setup();
     const mocked = mockFetchSequence(vi.mocked(apiFetchJson), [anaCheckIn]);
-    mocked.mockResolvedValue({}); // PATCH /api/attendances/:id
+    mocked.mockResolvedValue({});
 
     const onSuccess = vi.fn();
     const onOpenChange = vi.fn();
@@ -148,8 +148,8 @@ describe("CheckOutDialog", () => {
     );
     await waitFor(() => expect(screen.getByText("Ana Gómez")).toBeInTheDocument());
 
-    // Input controlado: fireEvent.change con el valor completo (userEvent
-    // capitaliza tras espacio por el autocapitalize de jsdom)
+
+
     const { fireEvent } = await import("@testing-library/react");
     fireEvent.change(screen.getByPlaceholderText("Observaciones..."), {
       target: { value: "Jornada completa" },
@@ -167,11 +167,11 @@ describe("CheckOutDialog", () => {
     );
     expect(patchCall![1]?.method).toBe("PATCH");
     const body = JSON.parse(patchCall![1]!.body as string);
-    expect(body.checkOut).toBe(checkOutEvening); // 18:00 La Paz
-    expect(body.hoursWorked).toBe(7.5); // 9h - 1.5h almuerzo
+    expect(body.checkOut).toBe(checkOutEvening);
+    expect(body.hoursWorked).toBe(7.5);
     expect(body.notes).toBe("Jornada completa");
     expect(body.approvedBy).toBe("admin-1");
-    // No debe incluir checkIn para no modificar la entrada
+
     expect(body.checkIn).toBeUndefined();
   });
 
@@ -195,8 +195,8 @@ describe("CheckOutDialog", () => {
       call[0]?.startsWith("/api/attendances/att-1")
     );
     const body = JSON.parse(patchCall![1]!.body as string);
-    expect(body.checkOut).toBe(`${today}T21:30:00.000Z`); // 17:30 La Paz
-    expect(body.hoursWorked).toBe(7); // 8.5h - 1.5h almuerzo
+    expect(body.checkOut).toBe(`${today}T21:30:00.000Z`);
+    expect(body.hoursWorked).toBe(7);
   });
 
   it("mezcla éxitos y errores por usuario en el lote", async () => {
@@ -206,11 +206,11 @@ describe("CheckOutDialog", () => {
       id: "att-2",
       userId: "u2",
       user: { id: "u2", firstName: "Luis", lastName: "Pérez", ci: "70067890" },
-      // 19:00 La Paz -> la salida estándar 18:00 no es posterior
+
       checkIn: `${today}T23:00:00.000Z`,
     };
     const mocked = mockFetchSequence(vi.mocked(apiFetchJson), [anaCheckIn, lateCheckIn]);
-    mocked.mockResolvedValue({}); // PATCH para el primer usuario
+    mocked.mockResolvedValue({});
 
     const onSuccess = vi.fn();
     render(

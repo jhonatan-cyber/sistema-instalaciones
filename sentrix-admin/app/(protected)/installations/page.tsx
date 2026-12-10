@@ -24,7 +24,7 @@ export default function InstallationsPage() {
   const { canView, canCreate } = usePermissions();
   const { user } = useAuth();
   const { safeCallback,  safeTimeout } = useOptimizedEffects();
-  
+
   const [sales, setSales] = useState<Sale[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
@@ -140,10 +140,10 @@ export default function InstallationsPage() {
     loadInstallations();
   }, [loadInstallations]);
 
-  // Función para registrar comisión al finalizar instalación
+
   const registerCommission = useCallback(async (sale: Sale) => {
     try {
-      // Validar que tengamos los datos necesarios
+
       if (!sale.installerId) {
         toast.error("Error: La instalación no tiene un instalador asignado");
         return;
@@ -154,18 +154,18 @@ export default function InstallationsPage() {
         return;
       }
 
-      // Estructura completa con información esencial del instalador y la instalación
-      const commissionData = {
-        userId: sale.installerId, // ID del instalador
-        saleId: sale.id, // ID de la venta
-        amount: Number(sale.installerCommission), // Monto de la comisión
-        percentage: 0, // Porcentaje (0 si es monto fijo)
-        type: "installation", // Tipo de comisión
-        date: new Date(), // Fecha de registro
-        status: "pendiente", // Estado pendiente de pago
 
-        // Información esencial del instalador
-        installerId: sale.installerId, // ID del instalador
+      const commissionData = {
+        userId: sale.installerId,
+        saleId: sale.id,
+        amount: Number(sale.installerCommission),
+        percentage: 0,
+        type: "installation",
+        date: new Date(),
+        status: "pendiente",
+
+
+        installerId: sale.installerId,
         installerName:
           sale.installerName ||
           (sale.installer
@@ -173,15 +173,15 @@ export default function InstallationsPage() {
             : "N/A"),
         installerCommission: Number(sale.installerCommission),
 
-        // Información esencial de la instalación
-        installationDate: sale.installationCompletedAt || new Date(), // Fecha y hora de instalación
+
+        installationDate: sale.installationCompletedAt || new Date(),
         clientName:
           sale.clientName ||
           (sale.client
             ? `${sale.client.firstName} ${sale.client.lastName}`
             : "N/A"),
 
-        // Descripción con detalles importantes
+
         description: `Comisión por instalación - Instalador: ${sale.installerName || (sale.installer ? `${sale.installer.firstName} ${sale.installer.lastName}` : "N/A")} - Cliente: ${sale.clientName || (sale.client ? `${sale.client.firstName} ${sale.client.lastName}` : "N/A")} - Comisión: ${formatCurrency(sale.installerCommission)}`,
       };
 
@@ -196,7 +196,7 @@ export default function InstallationsPage() {
             `Comisión de ${formatCurrency(sale.installerCommission)} registrada para ${commissionData.installerName}`,
           );
 
-          // Disparar evento de actualización de comisiones
+
           window.dispatchEvent(
             new CustomEvent("commission-created", {
               detail: { commission: commissionResponse, sale },
@@ -208,7 +208,7 @@ export default function InstallationsPage() {
           );
         }
       } catch (apiError) {
-        // Si el endpoint no existe (404, 405), mostrar mensaje informativo
+
         if (
           (apiError as Error).message &&
           ((apiError as Error).message.includes("404") || (apiError as Error).message.includes("405"))
@@ -217,7 +217,7 @@ export default function InstallationsPage() {
             `Instalación finalizada. Nota: El registro de comisiones (${formatCurrency(sale.installerCommission)}) estará disponible próximamente.`,
           );
         } else {
-          throw apiError; // Re-lanzar otros errores
+          throw apiError;
         }
       }
     } catch (error) {
@@ -386,7 +386,7 @@ export default function InstallationsPage() {
     const id = target.installationId || target.id;
 
     setIsDeleting(true);
-    // ⚡ Optimistic UI: Remove immediately from state in real time without waiting or reloading
+
     setSales((prevSales) =>
       prevSales.filter(
         (s) =>
@@ -413,33 +413,27 @@ export default function InstallationsPage() {
       });
       toast.success("Instalación eliminada correctamente");
       setInstallationToDelete(null);
-      
-      // Notificar a otros componentes
-      window.dispatchEvent(new CustomEvent("installation-deleted", { 
-        detail: { installationId: id } 
+
+
+      window.dispatchEvent(new CustomEvent("installation-deleted", {
+        detail: { installationId: id }
       }));
     } catch (error) {
       logger.error("Error deleting installation:", error);
       toast.error("Error al eliminar la instalación");
-      // Rollback en caso de error
+
       loadInstallations();
     } finally {
       setIsDeleting(false);
     }
   }, [installationToDelete, selectedSale, loadInstallations]);
 
-  // Verificar permisos
-  if (!canView("installations")) {
-    return <NoPermission />;
-  }
 
-  // Memoizar la descripción del header
-  // eslint-disable-next-line react-hooks/rules-of-hooks
   const headerDescription = useMemo(() => {
     if (showDayView && selectedDate) {
       return `Gestiona las ${getInstallationsForDate(selectedDate).length} instalación(es) programadas para este día`;
     }
-    
+
     const isAdmin =
       user?.role?.toLowerCase() === "admin" ||
       user?.role?.toLowerCase() === "administrador";
@@ -447,6 +441,10 @@ export default function InstallationsPage() {
       ? "Gestiona todas las instalaciones programadas y su estado"
       : "Gestiona tus instalaciones asignadas y su estado";
   }, [showDayView, selectedDate, getInstallationsForDate, user]);
+
+  if (!canView("installations")) {
+    return <NoPermission />;
+  }
 
   return (
     <div className="space-y-6">
@@ -490,7 +488,7 @@ export default function InstallationsPage() {
         </div>
       </PageHeader>
 
-      {/* Vista Principal */}
+
       {showDayView && selectedDate ? (
         <DayInstallationsView
           date={selectedDate}
@@ -511,7 +509,7 @@ export default function InstallationsPage() {
         />
       )}
 
-      {/* Diálogo de detalles */}
+
       <InstallationDetailsDialog
         sale={selectedSale}
         open={detailsOpen}

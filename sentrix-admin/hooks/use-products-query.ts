@@ -46,6 +46,6 @@ export function useProducts({
 
       return response;
     },
-    staleTime: 1000 * 60 * 2, // 2 minutos
+    staleTime: 1000 * 60 * 2,
   });
 }

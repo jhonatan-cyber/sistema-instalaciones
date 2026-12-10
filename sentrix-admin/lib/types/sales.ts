@@ -65,18 +65,18 @@ export interface Sale {
   quotationId?: string;
   quotation?: Quotation;
   createdAt: Date;
-  // Campos adicionales para instalaciones
+
   installationId?: string;
   isInstallationOnly?: boolean;
-  // Nuevos campos para tipos de servicio
-  serviceType?: string; // "installation" | "technical_visit"
-  shift?: string; // "morning" | "afternoon"
+
+  serviceType?: string;
+  shift?: string;
   technicalDescription?: string;
   technicalDiagnosis?: string;
   workToDo?: string;
   extraChargesApplicable?: boolean;
   extraChargesNote?: string;
-  // Campos para instalaciones completadas
+
   usedProducts?: Array<{
     productId: string;
     name: string;
@@ -85,7 +85,7 @@ export interface Sale {
   }>;
   warrantyPhotoUrl?: string;
   completionNotes?: string;
-  // Kits de instalación asociados
+
   kits?: {
     kit: InstallationKit;
     quantity: number;

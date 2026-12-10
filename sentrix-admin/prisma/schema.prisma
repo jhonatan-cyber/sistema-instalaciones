@@ -373,11 +373,11 @@ model SaleItem {
   quantity         Int
   price            Decimal         @db.Decimal(12, 2)
   subtotal         Decimal         @db.Decimal(12, 2)
-  /// Costo unitario congelado al momento de la venta. Evita que editar el
-  /// precio de compra del producto reescriba la utilidad historica.
+
+
   unitCost         Decimal?        @map("unit_cost") @db.Decimal(12, 2)
-  /// Nombre congelado al momento de la venta. Evita que renombrar el producto
-  /// reescriba como aparecen las ventas ya realizadas en reportes y detalle.
+
+
   productName      String?         @map("product_name")
   serialNumbers    String[]        @default([])
   priceType        String?         @map("price_type")
@@ -578,8 +578,8 @@ model PurchaseItem {
   receivedQuantity Int             @default(0)
   price            Decimal         @db.Decimal(12, 2)
   subtotal         Decimal         @db.Decimal(12, 2)
-  /// Nombre congelado al momento de la compra. Evita que renombrar el producto
-  /// reescriba como aparecen las compras ya realizadas.
+
+
   productName      String?         @map("product_name")
   productCatalogId String?         @map("productCatalogId")
   productCatalog   ProductCatalog? @relation(fields: [productCatalogId], references: [id])
@@ -712,8 +712,8 @@ model CashRecord {
   @@map("cash_records")
 }
 
-/// Append-only financial events used to reconcile every cash movement.
-/// The legacy aggregate columns above remain during the migration period.
+
+
 model CashMovement {
   id             String     @id @default(uuid())
   idempotencyKey String     @unique @map("idempotency_key")
@@ -1021,8 +1021,8 @@ model VehicleMovement {
   id             String        @id @default(uuid())
   vehicleId      String
   productId      String
-  /// Nombre congelado en el momento del movimiento. Evita que renombrar el
-  /// producto reescriba el historial de abastecimientos y retiros.
+
+
   productName    String?       @map("product_name")
   quantity       Int
   type           String
@@ -1095,8 +1095,8 @@ model Withdrawal {
   id                String          @id @default(uuid())
   date              DateTime        @default(now())
   productId         String
-  /// Nombre congelado en el momento del retiro. Evita que renombrar el producto
-  /// reescriba el historial del kardex.
+
+
   productName       String?         @map("product_name")
   quantity          Int
   reason            String
@@ -1121,8 +1121,8 @@ model StockEntry {
   id               String          @id @default(uuid())
   date             DateTime        @default(now())
   productId        String
-  /// Nombre congelado en el momento del movimiento. Evita que renombrar el
-  /// producto reescriba el historial del kardex.
+
+
   productName      String?         @map("product_name")
   quantity         Int
   stockBefore      Int?            @map("stock_before")

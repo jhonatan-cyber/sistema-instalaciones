@@ -228,10 +228,10 @@ describe("PrismaReportsSalesQueryRepository", () => {
         count: vi.fn().mockResolvedValue(0),
         findMany: vi
           .fn()
-          .mockResolvedValueOnce([]) // uniqueCustomers
+          .mockResolvedValueOnce([])
           .mockResolvedValueOnce([
             { date: new Date("2026-04-24T10:00:00.000Z"), total: 100 },
-          ]) // salesTimeline
+          ])
           .mockResolvedValueOnce([
             { paymentMethod: "efectivo", payments: null, total: 100 },
           ])
@@ -279,7 +279,7 @@ describe("PrismaReportsSalesQueryRepository", () => {
       },
     };
 
-    // El precio de compra vigente subio a 90, pero la venta se hizo con costo 15.
+
     getProductPricingMapMock.mockResolvedValue(
       new Map([["product-1", { name: "Producto 1", purchasePrice: 90 }]]),
     );
@@ -314,8 +314,8 @@ describe("PrismaReportsSalesQueryRepository", () => {
         count: vi.fn().mockResolvedValue(0),
         findMany: vi
           .fn()
-          .mockResolvedValueOnce([]) // uniqueCustomers
-          .mockResolvedValueOnce([]) // salesTimeline
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce([])
           .mockResolvedValueOnce([
             {
               paymentMethod: "mixto",
@@ -327,7 +327,7 @@ describe("PrismaReportsSalesQueryRepository", () => {
             },
             { paymentMethod: "efectivo", payments: null, total: 60 },
           ])
-          .mockResolvedValueOnce([]), // salesList
+          .mockResolvedValueOnce([]),
         groupBy: vi.fn().mockResolvedValue([]),
       },
       saleItem: {

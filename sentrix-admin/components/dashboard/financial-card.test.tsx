@@ -131,14 +131,14 @@ describe("FinancialCard", () => {
   });
 
   it("does nothing when date buttons clicked without date callbacks", async () => {
-    
+
     const onBranchChange = vi.fn();
     renderCard({
       variant: "expenses",
       branches,
       onBranchChange,
     });
-    // Without date callbacks, no quick-range buttons
+
     expect(screen.queryByRole("button", { name: "Hoy" })).not.toBeInTheDocument();
   });
 

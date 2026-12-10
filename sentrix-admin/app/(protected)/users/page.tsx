@@ -52,11 +52,11 @@ export default function UsersPage() {
     setItemsPerPage,
     setCurrentPage,
     setIsDialogOpen,
-    
+
     setUserToDelete,
     setUserToToggle,
     setDetailsOpen,
-    
+
     setPayrollSettingsOpen,
     handleNew,
     handleEdit,
@@ -84,7 +84,7 @@ export default function UsersPage() {
     setPayrollSettingsOpen(false)
   }, [])
 
-  // Verificar permisos
+
   if (!canView("users")) {
     return <NoPermission />
   }
@@ -106,7 +106,7 @@ export default function UsersPage() {
         )}
       </div>
 
-      {/* Estadísticas - Oculto en móvil */}
+
       <div className="hidden md:block">
         <UsersStats users={users} />
       </div>
@@ -186,7 +186,7 @@ export default function UsersPage() {
             </span>{" "}
             y <strong>todos sus datos asociados</strong>.
           </p>
-          
+
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-3">
             <p className="text-sm text-red-800 dark:text-red-200 font-medium mb-2">
               ¡Advertencia! Se eliminarán permanentemente:
@@ -203,7 +203,7 @@ export default function UsersPage() {
               <li>Configuración de sesión y preferencias</li>
             </ul>
           </div>
-          
+
           <p className="text-sm text-muted-foreground">
             Si solo quieres desactivar el usuario temporalmente, considera usar la opción "Desactivar" en su lugar.
           </p>

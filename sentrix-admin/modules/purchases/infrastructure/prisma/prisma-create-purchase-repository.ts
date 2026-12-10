@@ -91,8 +91,8 @@ export class PrismaCreatePurchaseRepository implements CreatePurchaseRepository 
         },
       });
 
-      // Borrador: no stock/cash effects. recibida/parcial: apply stock + cash.
-      // cancelada/anulada: no effects. pagada/finalizado: already received.
+
+
       const hasEffects = stockEffect;
 
       if (hasEffects) {

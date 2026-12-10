@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { exportSalesReportExcel } from "./export-sales-report-excel"
 
-// ── Mocks ───────────────────────────────────────────────────────────────────
+
 
 const worksheetRows: Array<Record<string, unknown>>[] = []
 const worksheetNames: string[] = []
@@ -18,7 +18,7 @@ vi.mock("exceljs", () => {
     }
 
     getRow() {
-      // Return a minimal mock for header styling tests
+
       return {
         eachCell: vi.fn(),
         fill: undefined,
@@ -59,7 +59,7 @@ vi.mock("exceljs", () => {
 
 vi.mock("file-saver", () => ({ saveAs: vi.fn() }))
 
-// ── Test data ───────────────────────────────────────────────────────────────
+
 
 const baseData = {
   totalSales: 12500,
@@ -130,7 +130,7 @@ const opts = {
   branchName: "Todas las sucursales",
 }
 
-// ── Tests ───────────────────────────────────────────────────────────────────
+
 
 describe("exportSalesReportExcel", () => {
   beforeEach(() => {
@@ -157,12 +157,12 @@ describe("exportSalesReportExcel", () => {
     await exportSalesReportExcel(baseData, opts)
 
     const summaryRows = worksheetRows[0]
-    // First rows are metadata
+
     expect(summaryRows[0]).toEqual({ metric: "Reporte de Ventas", value: "" })
     expect(summaryRows[1]).toEqual({ metric: "Período", value: "2026-08-01 → 2026-08-31" })
     expect(summaryRows[2]).toEqual({ metric: "Sucursal", value: "Todas las sucursales" })
 
-    // KPI rows
+
     const metricRow = summaryRows.find((r) => r.metric === "Total Ventas")
     expect(metricRow).toBeDefined()
 
@@ -178,7 +178,7 @@ describe("exportSalesReportExcel", () => {
 
     const summaryRows = worksheetRows[0]
     const successRow = summaryRows.find((r) => r.metric === "Tasa de Éxito")
-    // 42 / (42 + 2) = 95.5%
+
     expect(successRow?.value).toBe("95.5%")
   })
 
@@ -203,7 +203,7 @@ describe("exportSalesReportExcel", () => {
     expect(prevSales).toBeDefined()
 
     const changeRow = summaryRows.find((r) => r.metric === "Variación ventas")
-    // (12500 - 10000) / 10000 = 25%
+
     expect(changeRow?.value).toBe("+25.0%")
   })
 
@@ -217,7 +217,7 @@ describe("exportSalesReportExcel", () => {
 
     const summaryRows = worksheetRows[0]
     const changeRow = summaryRows.find((r) => r.metric === "Variación ventas")
-    // (12500 - 15000) / 15000 = -16.7%
+
     expect(changeRow?.value).toBe("-16.7%")
   })
 
@@ -225,24 +225,24 @@ describe("exportSalesReportExcel", () => {
     await exportSalesReportExcel(baseData, opts)
 
     const dailyRows = worksheetRows[1]
-    // Two data rows + one total row
+
     expect(dailyRows).toHaveLength(3)
 
     const totalRow = dailyRows[dailyRows.length - 1]
     expect(totalRow.date).toBe("TOTAL")
-    expect(totalRow.orders).toBe(12) // 5 + 7
-    expect(totalRow.total).toBe(3500) // 1500 + 2000
+    expect(totalRow.orders).toBe(12)
+    expect(totalRow.total).toBe(3500)
   })
 
   it("calculates product margins in Top Productos", async () => {
     await exportSalesReportExcel(baseData, opts)
 
     const productRows = worksheetRows[2]
-    // Audífonos: profit/total = 2000/4000 = 50%
+
     const audRow = productRows.find((r) => r.name === "Audífonos BT")
     expect(audRow?.margin).toBe("50.0%")
 
-    // Cable: 1050/1750 = 60%
+
     const cableRow = productRows.find((r) => r.name === "Cable USB-C")
     expect(cableRow?.margin).toBe("60.0%")
   })
@@ -251,7 +251,7 @@ describe("exportSalesReportExcel", () => {
     await exportSalesReportExcel(baseData, opts)
 
     const paymentRows = worksheetRows[3]
-    expect(paymentRows[0].method).toBe("Efectivo") // capitalized by formatPaymentLabel
+    expect(paymentRows[0].method).toBe("Efectivo")
     expect(paymentRows[1].method).toBe("QR")
   })
 
@@ -295,7 +295,7 @@ describe("exportSalesReportExcel", () => {
 
     await exportSalesReportExcel(emptyData, opts)
 
-    // Should only create Resumen and Por Sucursal
+
     expect(worksheetNames).toContain("Resumen")
     expect(worksheetNames).toContain("Por Sucursal")
     expect(worksheetNames).not.toContain("Ventas Diarias")

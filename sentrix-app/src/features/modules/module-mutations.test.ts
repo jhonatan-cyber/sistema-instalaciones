@@ -1,4 +1,4 @@
-// @ts-expect-error Bun provides the test module at runtime; app TypeScript omits Bun ambient types.
+
 import { describe, expect, it } from "bun:test"
 import { normalizeModuleRecords } from "./module-view-model"
 import {

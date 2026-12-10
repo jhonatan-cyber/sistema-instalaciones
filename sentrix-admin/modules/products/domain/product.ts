@@ -26,7 +26,7 @@ export type ProductInput = {
   photo?: string | null
   photos?: string[]
   active?: boolean
-  branchId?: string | null; // For selecting which branch to update active status
+  branchId?: string | null;
   createdByUserId?: string | null
 };
 

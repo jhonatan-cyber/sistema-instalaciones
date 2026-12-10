@@ -17,7 +17,7 @@ import {
   Wrench,
   Calendar,
   TrendingUp,
-  
+
 } from "lucide-react";
 import type { Client } from "@/lib/types";
 import { capitalizeWords, formatCurrency, formatDate } from "@/lib/format-utils";
@@ -171,7 +171,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client, actions }: Cli
           </TabsTrigger>
         </TabsList>
 
-        {/* Tab: Info General */}
+
         <TabsContent value="info" className="space-y-3 text-sm mt-3">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Estado</span>
@@ -243,7 +243,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client, actions }: Cli
             <span>{formatDate(client.createdAt)}</span>
           </div>
 
-          {/* Summary Cards */}
+
           {summary && (
             <div className="grid grid-cols-3 gap-2 pt-2 border-t mt-2">
               <Card className="p-2 text-center">
@@ -262,7 +262,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client, actions }: Cli
           )}
         </TabsContent>
 
-        {/* Tab: Ventas */}
+
         <TabsContent value="sales" className="mt-3">
           {loading ? (
             <p className="text-sm text-muted-foreground text-center py-4">Cargando...</p>
@@ -299,7 +299,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client, actions }: Cli
           )}
         </TabsContent>
 
-        {/* Tab: Cotizaciones */}
+
         <TabsContent value="quotations" className="mt-3">
           {loading ? (
             <p className="text-sm text-muted-foreground text-center py-4">Cargando...</p>
@@ -335,7 +335,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client, actions }: Cli
           )}
         </TabsContent>
 
-        {/* Tab: Instalaciones */}
+
         <TabsContent value="installations" className="mt-3">
           {loading ? (
             <p className="text-sm text-muted-foreground text-center py-4">Cargando...</p>

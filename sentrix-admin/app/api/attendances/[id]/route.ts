@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { requirePermission, isPermissionError } from "@/lib/api-permissions"
-import { 
+import {
   getAttendanceWithPrisma,
   updateAttendanceWithPrisma,
-  deleteAttendanceWithPrisma 
+  deleteAttendanceWithPrisma
 } from "@/modules/attendances/interface/api/attendances"
 import { AttendanceValidationError } from "@/modules/attendances/domain/attendance"
 import { logger } from "@/lib/server/logger"
-/**
- * GET /api/attendances/[id]
- * Obtener una asistencia específica
- */
+
+
+
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> | { id: string } }
@@ -39,16 +39,16 @@ export async function GET(
   }
 }
 
-/**
- * PATCH /api/attendances/[id]
- * Actualizar una asistencia
- */
+
+
+
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    // Verificar autenticación
+
     const session = await auth(request);
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -57,7 +57,7 @@ export async function PATCH(
       );
     }
 
-    // Verificar permiso de edición de asistencias
+
     const permissionCheck = await requirePermission(request, "attendance", "edit");
     if (isPermissionError(permissionCheck)) {
       return permissionCheck;
@@ -67,7 +67,7 @@ export async function PATCH(
     const { id } = resolvedParams
     const body = await request.json()
 
-    // Verificar que la asistencia existe
+
     const existing = await getAttendanceWithPrisma(id)
     if (!existing) {
       return NextResponse.json({ error: "Attendance not found" }, { status: 404 })
@@ -94,10 +94,10 @@ export async function PATCH(
   }
 }
 
-/**
- * DELETE /api/attendances/[id]
- * Eliminar una asistencia
- */
+
+
+
+
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> | { id: string } }

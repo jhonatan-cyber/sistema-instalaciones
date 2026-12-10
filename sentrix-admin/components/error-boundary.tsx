@@ -14,7 +14,7 @@ interface State {
   errorInfo?: React.ErrorInfo;
 }
 
-// Componente de error boundary optimizado para móviles
+
 export class MobileErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -31,7 +31,7 @@ export class MobileErrorBoundary extends Component<Props, State> {
       errorInfo
     });
 
-    // Logging detallado en desarrollo
+
     if (process.env.NODE_ENV === 'development') {
       logger.error('🚨 Error Boundary - Error capturado');
       logger.error('Error:', error);
@@ -65,16 +65,16 @@ export class MobileErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      // Si se proporciona un fallback personalizado, usarlo
+
       if (this.props.fallback) {
         return this.props.fallback;
       }
 
-      // UI de error optimizada para móviles
+
       return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50 dark:bg-gray-900">
           <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
-            {/* Icono de error */}
+
             <div className="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
               <svg
                 className="w-8 h-8 text-red-600 dark:text-red-400"
@@ -91,17 +91,17 @@ export class MobileErrorBoundary extends Component<Props, State> {
               </svg>
             </div>
 
-            {/* Título */}
+
             <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               ¡Ups! Algo salió mal
             </h1>
 
-            {/* Mensaje de error */}
+
             <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
               Ha ocurrido un error inesperado. Nuestros desarrolladores han sido notificados.
             </p>
 
-            {/* Información de error en desarrollo */}
+
             {process.env.NODE_ENV === 'development' && this.state.error && (
               <div className="bg-gray-100 dark:bg-gray-700 rounded p-3 mb-4 text-left">
                 <p className="text-xs font-mono text-gray-800 dark:text-gray-200 mb-2">
@@ -120,7 +120,7 @@ export class MobileErrorBoundary extends Component<Props, State> {
               </div>
             )}
 
-{/* Botones de acción */}
+
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={this.handleRetry}
@@ -137,7 +137,7 @@ export class MobileErrorBoundary extends Component<Props, State> {
                 </button>
               </div>
 
-              {/* Información adicional */}
+
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-4">
                 Si el problema persiste, intenta reiniciar la aplicación.
               </p>
@@ -150,7 +150,7 @@ export class MobileErrorBoundary extends Component<Props, State> {
   }
 }
 
-// Hook para usar error boundary de forma programática
+
 export function useErrorHandler() {
   return (error: Error, errorInfo?: React.ErrorInfo) => {
     logger.error("Error manejado programáticamente", {
@@ -159,12 +159,12 @@ export function useErrorHandler() {
       errorInfo,
     });
 
-    // Aquí podríamos integrar con servicios de error reporting
-    // Sentry.captureException(error, { contexts: { react: errorInfo } });
+
+
   };
 }
 
-// HOC para envolver componentes con error boundary
+
 export function withErrorBoundary<P extends object>(
   Component: React.ComponentType<P>,
   fallback?: ReactNode

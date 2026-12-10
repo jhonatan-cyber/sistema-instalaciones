@@ -4,12 +4,12 @@ import { useEffect, useRef } from "react"
 import { syncOrderOutbox } from "@/lib/order-outbox"
 import { useToast } from "@/hooks/use-toast"
 
-/**
- * Sincroniza en segundo plano los pedidos que quedaron en cola por un fallo
- * transitorio. Se ejecuta al cargar la app, al recuperar conexión y al volver
- * a la pestaña. No muestra UI: el checkout muestra el aviso de pedido pendiente
- * y este hook resuelve la cola cuando es posible.
- */
+
+
+
+
+
+
 export function OrderOutboxSync() {
   const { toast } = useToast()
   const syncingRef = useRef(false)
@@ -36,7 +36,7 @@ export function OrderOutboxSync() {
           })
         }
       } catch {
-        // La cola se reintenta en el próximo evento (online/visibilitychange).
+
       } finally {
         syncingRef.current = false
       }

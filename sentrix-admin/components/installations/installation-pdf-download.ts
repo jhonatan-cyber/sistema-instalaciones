@@ -28,7 +28,7 @@ export async function downloadInstallationPdf(
       throw new Error("No se pudo crear el iframe para generar el PDF");
     }
 
-    // Clonar el contenido de la Orden de Servicio (trae sus pdfStyles inline)
+
     const clone = printElement.cloneNode(true) as HTMLElement;
     clone.classList.remove("hidden");
     clone.classList.add("block");
@@ -72,8 +72,8 @@ export async function downloadInstallationPdf(
       windowWidth: 794,
     });
 
-    // Repartir todo el contenido en las hojas necesarias SIN encoger,
-    // conservando toda la informacion y dejando margen superior/inferior.
+
+
     const pageWidth = 210;
     const pageHeight = 297;
     const marginTop = 15;

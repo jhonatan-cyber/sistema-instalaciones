@@ -31,7 +31,7 @@ export function PageHeader({ title, description, breadcrumbs, children }: PageHe
 
   return (
     <div className="mb-6 sm:mb-8">
-      {/* Breadcrumbs */}
+
       {visibleBreadcrumbs.length > 0 && (
         <nav className="flex mb-3 sm:mb-4" aria-label="Breadcrumb">
           <ol className="flex items-center space-x-1 text-xs sm:text-sm text-muted-foreground">
@@ -56,7 +56,7 @@ export function PageHeader({ title, description, breadcrumbs, children }: PageHe
         </nav>
       )}
 
-      {/* Header Content */}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <h1 className="text-pretty text-xl sm:text-2xl md:text-3xl font-bold text-foreground wrap-break-word">{title}</h1>

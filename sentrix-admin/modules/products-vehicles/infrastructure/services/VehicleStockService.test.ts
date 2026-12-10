@@ -90,7 +90,7 @@ describe("movimientos de vehiculo congelan el nombre", () => {
     const movementCreate = await correrSupply("Nombre Congelado");
     const data = movementCreate.mock.calls[0][0].data;
 
-    // El movimiento guarda su propio snapshot; renombrar el producto no lo toca.
+
     expect(data.productName).toBe("Nombre Congelado");
     expect(data.productId).toBe("p1");
   });

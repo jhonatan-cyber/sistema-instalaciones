@@ -1,8 +1,8 @@
-/**
- * Catalog Sync - Infrastructure layer
- * Migrated from lib/products/catalog-sync.ts
- * Standalone functions that use Prisma directly
- */
+
+
+
+
+
 
 import { Prisma } from "@prisma/client"
 import { normalizeProductPhotos } from "@/modules/products-catalog/domain/services/CatalogSyncService"

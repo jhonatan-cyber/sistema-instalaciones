@@ -116,7 +116,7 @@ export function ReceivePurchaseDialog({
       ]}
     >
       <div className="space-y-4 p-1">
-        {/* Purchase info */}
+
         <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Total:</span>
@@ -132,7 +132,7 @@ export function ReceivePurchaseDialog({
           </div>
         </div>
 
-        {/* Receive mode */}
+
         {canPartialReceive && !isPartial && (
           <div className="space-y-3">
             <p className="text-sm font-medium">Tipo de recepción:</p>

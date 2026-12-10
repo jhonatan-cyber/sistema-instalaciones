@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
       })
     })
 
-    // Disparar evento de actualización de inventario
+
     await triggerInventoryUpdate({
       type: "update",
       message: `Transferencia de stock completada desde ${result.fromBranchId} hacia ${result.toBranchId}`

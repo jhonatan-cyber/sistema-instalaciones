@@ -5,17 +5,17 @@ import { Prisma, PrismaClient } from "@prisma/client"
 import { PrismaReportsSalesQueryRepository } from "./prisma-reports-sales-query-repository"
 import { buildTestDatabaseUrl, truncateAllTables } from "@/test/integration-db"
 
-// ---------------------------------------------------------------------------
-// Test de integración REAL contra PostgreSQL para el reporte de ventas.
-//
-// Requisitos:
-//   - PostgreSQL local accesible desde DATABASE_URL (.env)
-//   - Ejecutar con: bun run test:integration
-//
-// El globalSetup (test/integration-global-setup.ts) recrea la base aislada
-// `somme_test` y aplica las migraciones antes de correr este archivo. Cada
-// test arranca con tablas vacías (truncateAllTables + seed en beforeEach).
-// ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
 
 loadEnv({ path: resolve(process.cwd(), ".env") })
 
@@ -112,7 +112,7 @@ describe("PrismaReportsSalesQueryRepository (integración real con PostgreSQL)",
   })
 
   it("reparte las ventas con pago dividido entre sus métodos en el reporte", async () => {
-    // Venta con pago dividido: 40 total (25 efectivo + 15 QR)
+
     const splitSale = await prisma.sale.create({
       data: createSaleInput({
         total: 40,
@@ -123,11 +123,11 @@ describe("PrismaReportsSalesQueryRepository (integración real con PostgreSQL)",
         ] as unknown as Prisma.InputJsonValue,
       }),
     })
-    // Venta legacy de pago único: 60 en efectivo
+
     await prisma.sale.create({
       data: createSaleInput({ total: 60, paymentMethod: "efectivo" }),
     })
-    // Ítems para que el reporte calcule inversión/ganancia
+
     await prisma.saleItem.createMany({
       data: [
         {
@@ -147,14 +147,14 @@ describe("PrismaReportsSalesQueryRepository (integración real con PostgreSQL)",
       branchId,
     })
 
-    // Total y ventas por método SIN bucket "mixto"
+
     expect(report.totalSales).toBe(100)
     expect(report.salesByPaymentMethod).toEqual([
       { method: "efectivo", total: 85, count: 2, percentage: 85 },
       { method: "qr", total: 15, count: 1, percentage: 15 },
     ])
 
-    // El listado expone los payments por venta para el desglose en la UI/PDF
+
     const splitRow = report.salesList.find((sale) => sale.id === splitSale.id.slice(-8).toUpperCase())
     expect(splitRow).toBeDefined()
     expect(splitRow!.paymentMethod).toBe("mixto")
@@ -198,14 +198,14 @@ describe("PrismaReportsSalesQueryRepository (integración real con PostgreSQL)",
   })
 
   it("desglosa las ventas por sucursal cuando el reporte cubre todas", async () => {
-    // Sucursal Test: 100 + 60 = 160 en 2 ventas
+
     await prisma.sale.create({
       data: createSaleInput({ total: 100, paymentMethod: "efectivo" }),
     })
     await prisma.sale.create({
       data: createSaleInput({ total: 60, paymentMethod: "qr" }),
     })
-    // Sucursal Norte: 40 en 1 venta completada + 30 cancelada (no cuenta)
+
     await prisma.sale.create({
       data: createSaleInput({ total: 40, paymentMethod: "efectivo", branchId: branch2Id }),
     })
@@ -223,15 +223,15 @@ describe("PrismaReportsSalesQueryRepository (integración real con PostgreSQL)",
       branchId: null,
     })
 
-    // Total global: 100 + 60 + 40 = 200 (sin la cancelada)
+
     expect(report.totalSales).toBe(200)
     expect(report.cancelledSales).toBe(1)
-    // Desglose por sucursal con monto y transacciones
+
     expect(report.salesByBranch).toEqual([
       { branch: "Sucursal Test", total: 160, count: 2 },
       { branch: "Sucursal Norte", total: 40, count: 1 },
     ])
-    // El listado expone el nombre de la sucursal en cada fila
+
     expect(report.salesList.map((sale) => sale.branch)).toEqual([
       "Sucursal Test",
       "Sucursal Test",
@@ -255,7 +255,7 @@ describe("PrismaReportsSalesQueryRepository (integración real con PostgreSQL)",
     })
 
     expect(report.totalSales).toBe(100)
-    // Con sucursal específica no hay desglose (la UI muestra esa sucursal sola)
+
     expect(report.salesByBranch).toEqual([])
     expect(report.salesList.map((sale) => sale.branch)).toEqual(["Sucursal Test"])
   })

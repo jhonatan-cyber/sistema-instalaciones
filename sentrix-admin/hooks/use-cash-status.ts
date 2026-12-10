@@ -32,26 +32,26 @@ export function useCashStatus() {
 
     try {
       let response;
-      
-      // Verificar si es administrador
+
+
       const isAdmin = user?.role?.toLowerCase() === 'admin' || user?.role?.toLowerCase() === 'administrador';
-      
+
       if (isAdmin) {
-        // Para administradores, verificar si hay CUALQUIER caja abierta globalmente
+
         response = await apiFetchJson<CashStatus>(`/api/cash-records/open`);
       } else if (user?.branchId && user.branchId !== "none") {
-        // Para usuarios normales, verificar caja de su sucursal específica
+
         response = await apiFetchJson<CashStatus>(`/api/cash-records/open?branchId=${user.branchId}`);
       } else {
-        // Usuario sin sucursal asignada
+
         setCashStatus({ isOpen: false });
         setLoading(false);
         return;
       }
-      
+
       setCashStatus(response);
     } catch  {
-      // Error checking cash status
+
       setError("Error al verificar estado de caja");
       setCashStatus({ isOpen: false });
     } finally {
@@ -61,7 +61,7 @@ export function useCashStatus() {
 
   useEffect(() => {
     checkCashStatus();
-  }, [checkCashStatus]); // Usar checkCashStatus como dependencia
+  }, [checkCashStatus]);
 
   return {
     cashStatus,

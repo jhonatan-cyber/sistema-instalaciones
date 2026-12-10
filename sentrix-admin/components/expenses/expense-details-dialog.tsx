@@ -79,14 +79,14 @@ export function ExpenseDetailsDialog({
             ]}
         >
             <div className="space-y-6">
-                {/* Descripción principal */}
+
                 <div className="bg-muted/50 rounded-lg p-4">
                     <h3 className="text-lg font-semibold text-center sm:text-left">
                         {expense.description}
                     </h3>
                 </div>
 
-                {/* Detalles en grid */}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {details.map((detail, index) => {
                         const Icon = detail.icon;
@@ -120,7 +120,7 @@ export function ExpenseDetailsDialog({
                     })}
                 </div>
 
-                {/* Notas */}
+
                 {expense.notes && (
                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
@@ -133,7 +133,7 @@ export function ExpenseDetailsDialog({
                     </div>
                 )}
 
-                {/* Fecha de creación */}
+
                 <div className="text-xs text-muted-foreground text-center pt-4 border-t">
                     Registrado el{" "}
                     {format(new Date(expense.createdAt), "dd/MM/yyyy 'a las' HH:mm", {

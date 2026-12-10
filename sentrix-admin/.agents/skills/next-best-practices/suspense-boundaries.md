@@ -7,7 +7,7 @@ Client hooks that cause CSR bailout without Suspense boundaries.
 Always requires Suspense boundary in static routes. Without it, the entire page becomes client-side rendered.
 
 ```tsx
-// Bad: Entire page becomes CSR
+
 'use client'
 
 import { useSearchParams } from 'next/navigation'
@@ -19,7 +19,7 @@ export default function SearchBar() {
 ```
 
 ```tsx
-// Good: Wrap in Suspense
+
 import { Suspense } from 'react'
 import SearchBar from './search-bar'
 
@@ -37,8 +37,8 @@ export default function Page() {
 Requires Suspense boundary when route has dynamic parameters.
 
 ```tsx
-// In dynamic route [slug]
-// Bad: No Suspense
+
+
 'use client'
 import { usePathname } from 'next/navigation'
 
@@ -49,7 +49,7 @@ export function Breadcrumb() {
 ```
 
 ```tsx
-// Good: Wrap in Suspense
+
 <Suspense fallback={<BreadcrumbSkeleton />}>
   <Breadcrumb />
 </Suspense>

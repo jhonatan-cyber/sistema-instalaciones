@@ -16,7 +16,7 @@ export function useNotificationStatus() {
   })
 
   const checkStatus = async () => {
-    // Verificar soporte del navegador
+
     if (typeof window === "undefined" || !("Notification" in window)) {
       setStatus({
         isSupported: false,
@@ -30,17 +30,17 @@ export function useNotificationStatus() {
     const permission = Notification.permission
     let hasSubscription = false
 
-    // Verificar localStorage para estado persistente
+
     const hasSubscribedBefore = localStorage.getItem('notifications-subscribed') === 'true'
-    
-    // Verificar suscripción activa si tiene permisos
+
+
     if (permission === "granted" && "serviceWorker" in navigator) {
       try {
         const registration = await navigator.serviceWorker.ready
         const subscription = await registration.pushManager.getSubscription()
         hasSubscription = !!subscription
       } catch  {
-    
+
         hasSubscription = hasSubscribedBefore
       }
     }
@@ -58,7 +58,7 @@ export function useNotificationStatus() {
   useEffect(() => {
     checkStatus()
 
-    // Escuchar cambios en localStorage
+
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'notifications-subscribed') {
         checkStatus()
@@ -66,9 +66,9 @@ export function useNotificationStatus() {
     }
 
     window.addEventListener('storage', handleStorageChange)
-    
-    // También verificar periódicamente por si cambia el estado
-    const interval = setInterval(checkStatus, 30000) // cada 30 segundos
+
+
+    const interval = setInterval(checkStatus, 30000)
 
     return () => {
       window.removeEventListener('storage', handleStorageChange)

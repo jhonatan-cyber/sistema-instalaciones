@@ -43,7 +43,7 @@ import { apiFetchJson } from "@/lib/api-config";
 import { Loader2, DollarSign, User, Calendar as CalendarIcon2 } from "lucide-react";
 import { toast } from "sonner";
 
-// Schema para el formulario
+
 const commissionSchema = z.object({
   userId: z.string().min(1, "El usuario es requerido"),
   saleId: z.string().optional(),
@@ -60,7 +60,7 @@ const commissionSchema = z.object({
   }),
   description: z.string().optional(),
 
-  // Campos para instalación
+
   installerId: z.string().optional(),
   installerName: z.string().optional(),
   installerCommission: z.number().optional(),
@@ -127,7 +127,7 @@ export function CreateCommissionDialog({
   const selectedType = form.watch("type");
   const selectedUserId = form.watch("userId");
 
-  // Cargar usuarios
+
   useEffect(() => {
     if (open) {
       fetchUsers();
@@ -135,7 +135,7 @@ export function CreateCommissionDialog({
     }
   }, [open]);
 
-  // Resetear campos cuando cambia el tipo
+
   useEffect(() => {
     if (selectedType === "sale") {
       form.setValue("installerId", "");
@@ -179,10 +179,10 @@ export function CreateCommissionDialog({
   async function onSubmit(data: CommissionFormData) {
     setIsLoading(true);
     try {
-      // Preparar datos para la API
+
       const commissionData = {
         userId: data.userId,
-        saleId: data.saleId && data.saleId !== "none" ? data.saleId : "", // Enviar string vacío si es "none"
+        saleId: data.saleId && data.saleId !== "none" ? data.saleId : "",
         amount: data.amount,
         percentage: data.percentage,
         type: data.type,
@@ -190,7 +190,7 @@ export function CreateCommissionDialog({
         date: data.date.toISOString(),
         description: data.description || "",
 
-        // Campos de instalación (solo si es tipo installation)
+
         installerId: data.type === "installation" ? data.installerId : undefined,
         installerName: data.type === "installation" ? data.installerName : undefined,
         installerCommission: data.type === "installation" ? data.installerCommission : undefined,
@@ -242,7 +242,7 @@ export function CreateCommissionDialog({
         <div className="modal-body-scroll overflow-y-auto max-h-[calc(90vh-180px)] px-6 py-6">
           <Form {...form}>
             <form id="create-commission-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Información Básica */}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -296,7 +296,7 @@ export function CreateCommissionDialog({
                 />
               </div>
 
-              {/* Venta relacionada (solo para tipo venta) */}
+
               {selectedType === "sale" && (
                 <FormField
                   control={form.control}
@@ -329,7 +329,7 @@ export function CreateCommissionDialog({
                 />
               )}
 
-              {/* Monto y Porcentaje */}
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
@@ -397,7 +397,7 @@ export function CreateCommissionDialog({
                 />
               </div>
 
-              {/* Fecha */}
+
               <FormField
                 control={form.control}
                 name="date"
@@ -440,7 +440,7 @@ export function CreateCommissionDialog({
                 )}
               />
 
-              {/* Campos específicos para instalación */}
+
               {selectedType === "installation" && (
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="text-sm font-medium text-muted-foreground">
@@ -523,7 +523,7 @@ export function CreateCommissionDialog({
                     )}
                   />
 
-                  {/* Campos automáticos basados en el usuario seleccionado */}
+
                   {selectedUser && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="text-sm">
@@ -537,7 +537,7 @@ export function CreateCommissionDialog({
                 </div>
               )}
 
-              {/* Descripción */}
+
               <FormField
                 control={form.control}
                 name="description"
@@ -557,7 +557,7 @@ export function CreateCommissionDialog({
                 )}
               />
 
-              {/* Botones */}
+
             </form>
           </Form>
         </div>

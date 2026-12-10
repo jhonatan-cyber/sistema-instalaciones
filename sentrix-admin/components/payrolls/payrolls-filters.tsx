@@ -42,7 +42,7 @@ export function PayrollsFilters({
     <Card>
       <CardContent className="pt-4">
         <div className="space-y-4">
-          {/* Search Bar - Full Width */}
+
           <div className="relative">
             <Label htmlFor="search" className="text-xs mb-1.5 block">Buscar</Label>
             <div className="relative">
@@ -69,7 +69,7 @@ export function PayrollsFilters({
             </div>
           </div>
 
-          {/* Filters Grid - 2 columns on mobile, 4 columns on larger screens */}
+
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="status-filter" className="text-xs">Estado</Label>

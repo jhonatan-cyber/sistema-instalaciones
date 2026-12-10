@@ -3,8 +3,8 @@ import { todayBoliviaRange } from "@/lib/server/date-utils"
 import { getNormalizedInventoryEntries } from "@/modules/products-catalog/infrastructure/prisma/inventory-metrics"
 import { PrismaDashboardStatsQueryRepository } from "./prisma-dashboard-stats-query-repository"
 
-// El inventario usa el prisma global (@/lib/prisma), no el inyectado —
-// se mockea a nivel de módulo para aislar el test.
+
+
 vi.mock("@/modules/products-catalog/infrastructure/prisma/inventory-metrics", () => ({
   getNormalizedInventoryEntries: vi.fn().mockResolvedValue([]),
   getInventorySummaryByCatalog: vi.fn().mockReturnValue({
@@ -85,7 +85,7 @@ describe("PrismaDashboardStatsQueryRepository", () => {
         _count: true,
       }),
     )
-    // Ordenado por monto desc, con nombre de sucursal y fallback "Sin sucursal"
+
     expect(stats.salesByBranch).toEqual([
       { branch: "Sucursal Centro", total: 60, count: 2 },
       { branch: "Sucursal Norte", total: 25, count: 1 },

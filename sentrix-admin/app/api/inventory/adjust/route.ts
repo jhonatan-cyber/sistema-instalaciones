@@ -30,10 +30,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Si hay items, descontar stock
+
     if (items && items.length > 0) {
       for (const item of items) {
-        // Buscar inventario existente
+
         const existing = await prisma.productBranchInventory.findFirst({
           where: {
             productCatalogId: item.productCatalogId,
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
         })
 
         if (existing) {
-          // Atualizar stock existente
+
           await prisma.productBranchInventory.update({
             where: { id: existing.id },
             data: {
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
             },
           })
         } else {
-          // Criar novo inventario con stock negativo
+
           await prisma.productBranchInventory.create({
             data: {
               productCatalogId: item.productCatalogId,

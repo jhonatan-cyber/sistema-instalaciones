@@ -12,14 +12,14 @@ import {
   PrismaUpdatePayrollSettingsRepository,
 } from "../../infrastructure/prisma/prisma-payroll-settings-repository"
 
-// Repositories with Prisma
+
 const getPayrollSettingsRepository = new PrismaGetPayrollSettingsRepository()
 const createPayrollSettingsRepository =
   new PrismaCreatePayrollSettingsRepository()
 const updatePayrollSettingsRepository =
   new PrismaUpdatePayrollSettingsRepository()
 
-// Use cases
+
 const getPayrollSettingsUseCase = new GetPayrollSettingsUseCase(
   getPayrollSettingsRepository,
 )
@@ -32,29 +32,29 @@ const updatePayrollSettingsUseCase = new UpdatePayrollSettingsUseCase(
   getPayrollSettingsRepository,
 )
 
-// Public API functions for route handlers
 
-/**
- * Get payroll settings by userId
- */
+
+
+
+
 export async function getPayrollSettingsWithPrisma(
   userId: string,
 ): Promise<PayrollSettingsResponse> {
   return getPayrollSettingsUseCase.execute(userId)
 }
 
-/**
- * Create payroll settings for a user
- */
+
+
+
 export async function createPayrollSettingsWithPrisma(
   input: unknown,
 ): Promise<PayrollSettingsResponse> {
   return createPayrollSettingsUseCase.execute(input)
 }
 
-/**
- * Update payroll settings by userId
- */
+
+
+
 export async function updatePayrollSettingsWithPrisma(
   userId: string,
   input: unknown,

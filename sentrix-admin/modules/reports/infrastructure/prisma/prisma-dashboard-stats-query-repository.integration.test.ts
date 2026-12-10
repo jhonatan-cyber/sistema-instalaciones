@@ -5,22 +5,22 @@ import { Prisma, PrismaClient } from "@prisma/client"
 import { PrismaDashboardStatsQueryRepository } from "./prisma-dashboard-stats-query-repository"
 import { buildTestDatabaseUrl, truncateAllTables } from "@/test/integration-db"
 
-// ---------------------------------------------------------------------------
-// Test de integración REAL contra PostgreSQL para los KPIs del dashboard
-// (stats), incluyendo el desglose de ventas de hoy por sucursal.
-//
-// Requisitos:
-//   - PostgreSQL local accesible desde DATABASE_URL (.env)
-//   - Ejecutar con: bun run test:integration
-//
-// El globalSetup (test/integration-global-setup.ts) recrea la base aislada
-// `somme_test` y aplica las migraciones antes de correr este archivo. Cada
-// test arranca con tablas vacías (truncateAllTables + seed en beforeEach).
-//
-// Nota: `getNormalizedInventoryEntries` acepta un cliente Prisma inyectado
-// (ver inventory-metrics.ts) — aquí pasa el de la base aislada, sin tocar la
-// base de desarrollo.
-// ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 loadEnv({ path: resolve(process.cwd(), ".env") })
 
@@ -98,14 +98,14 @@ describe("PrismaDashboardStatsQueryRepository (integración real con PostgreSQL)
 
   it("desglosa las ventas de hoy por sucursal con monto y transacciones", async () => {
     const today = new Date()
-    // Sucursal Test: 100 + 60 = 160 en 2 ventas
+
     await prisma.sale.create({
       data: createSaleInput({ date: today, total: 100, paymentMethod: "efectivo" }),
     })
     await prisma.sale.create({
       data: createSaleInput({ date: today, total: 60, paymentMethod: "qr" }),
     })
-    // Sucursal Norte: 40 en 1 venta completada + 30 cancelada (no cuenta)
+
     await prisma.sale.create({
       data: createSaleInput({ date: today, total: 40, paymentMethod: "efectivo", branchId: branch2Id }),
     })
@@ -118,7 +118,7 @@ describe("PrismaDashboardStatsQueryRepository (integración real con PostgreSQL)
         status: "cancelada",
       }),
     })
-    // Venta de ayer: no debe contar en "hoy"
+
     await prisma.sale.create({
       data: createSaleInput({ date: new Date(Date.now() - 24 * 60 * 60 * 1000), total: 999 }),
     })
@@ -128,7 +128,7 @@ describe("PrismaDashboardStatsQueryRepository (integración real con PostgreSQL)
 
     expect(stats.todaySalesTotal).toBe(200)
     expect(stats.todaySalesCount).toBe(3)
-    // Desglose por sucursal ordenado por monto desc, sin canceladas ni de ayer
+
     expect(stats.salesByBranch).toEqual([
       { branch: "Sucursal Test", total: 160, count: 2 },
       { branch: "Sucursal Norte", total: 40, count: 1 },
@@ -136,7 +136,7 @@ describe("PrismaDashboardStatsQueryRepository (integración real con PostgreSQL)
   })
 
   it("devuelve salesByBranch vacío cuando no hay ventas hoy", async () => {
-    // Solo una venta cancelada hoy (no cuenta)
+
     await prisma.sale.create({
       data: createSaleInput({ total: 50, status: "cancelada" }),
     })

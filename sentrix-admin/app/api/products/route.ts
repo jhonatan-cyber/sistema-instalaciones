@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json()
 
-    // Validation delegated to use case
+
     const product = await createProductWithPrisma({
       ...body,
       createdByUserId: permissionCheck.userId,

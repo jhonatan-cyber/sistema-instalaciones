@@ -83,7 +83,7 @@ export function ProductCard({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
-  // ponytail: local helper — different from shared formatCurrency (default Intl fraction digits)
+
   const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("es-BO", {
             style: "currency",

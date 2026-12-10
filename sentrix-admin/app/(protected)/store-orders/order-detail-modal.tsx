@@ -58,7 +58,7 @@ export function OrderDetailModal({ order, onClose }: OrderDetailModalProps) {
     >
       {order ? (
         <div className="space-y-4">
-          {/* Cliente */}
+
           <div className="rounded-xl border p-4">
             <div className="mb-3 flex items-center gap-2 border-b pb-2">
               <User className="h-4 w-4 text-muted-foreground" />
@@ -120,7 +120,7 @@ export function OrderDetailModal({ order, onClose }: OrderDetailModalProps) {
             </div>
           </div>
 
-          {/* Productos */}
+
           <div className="rounded-xl border p-4">
             <div className="mb-3 flex items-center gap-2 border-b pb-2">
               <Package2 className="h-4 w-4 text-muted-foreground" />
@@ -141,7 +141,7 @@ export function OrderDetailModal({ order, onClose }: OrderDetailModalProps) {
             </div>
           </div>
 
-          {/* Resumen */}
+
           <div className="rounded-xl border p-4">
             <div className="mb-3 flex items-center gap-2 border-b pb-2">
               <CreditCard className="h-4 w-4 text-muted-foreground" />

@@ -44,7 +44,7 @@ export function BranchSection() {
                     : "grid-cols-1 md:grid-cols-2"
                     }`}
             >
-                {/* Select de sucursal - Solo para administradores */}
+
                 {isAdmin && (
                     <FormField
                         control={form.control}
@@ -80,7 +80,7 @@ export function BranchSection() {
                     />
                 )}
 
-                {/* Información de sucursal para usuarios no administradores */}
+
                 {!isAdmin &&
                     user?.branchId &&
                     user.branchId !== "none" && (
@@ -101,8 +101,8 @@ export function BranchSection() {
                         </div>
                     )}
 
-                {/* El campo phone solo se muestra si no es cliente manual, 
-                   ya que en manual el teléfono está arriba */}
+
+
                 {!isManualClient && (
                     <FormField
                         control={form.control}

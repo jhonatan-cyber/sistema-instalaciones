@@ -20,7 +20,7 @@ import { CategorySchema } from "@/modules/categories/application/validations/cat
 
 export type { SubcategoryInput, ToggleSubcategoryInput }
 
-// Instantiate repositories
+
 const listRepository = new PrismaListSubcategoryRepository()
 const getRepository = new PrismaGetSubcategoryRepository()
 const createRepository = new PrismaCreateSubcategoryRepository()
@@ -28,7 +28,7 @@ const updateRepository = new PrismaUpdateSubcategoryRepository()
 const deleteRepository = new PrismaDeleteSubcategoryRepository()
 const toggleRepository = new PrismaToggleSubcategoryRepository()
 
-// Instantiate use cases
+
 const listSubcategoriesUseCase = new ListSubcategoriesUseCase(listRepository)
 const getSubcategoryUseCase = new GetSubcategoryUseCase(getRepository)
 const createSubcategoryUseCase = new CreateSubcategoryUseCase(createRepository, getRepository)
@@ -36,9 +36,9 @@ const updateSubcategoryUseCase = new UpdateSubcategoryUseCase(updateRepository)
 const deleteSubcategoryUseCase = new DeleteSubcategoryUseCase(deleteRepository)
 const toggleSubcategoryUseCase = new ToggleSubcategoryUseCase(toggleRepository)
 
-// ============================================
-// API ADAPTER FUNCTIONS
-// ============================================
+
+
+
 
 export async function listSubcategories(params: {
   active?: boolean
@@ -53,10 +53,10 @@ export async function getSubcategory(id: string): Promise<SubcategoryResponse> {
 }
 
 export async function createSubcategory(input: unknown): Promise<SubcategoryResponse> {
-  // Validate with Zod schema from validations.ts
+
   const validated = CategorySchema.parse(input)
 
-  // Subcategories require a parentId
+
   if (!validated.parentId) {
     throw new SubcategoryValidationError("Se requiere una categoria padre")
   }
@@ -69,7 +69,7 @@ export async function createSubcategory(input: unknown): Promise<SubcategoryResp
 }
 
 export async function updateSubcategory(id: string, input: unknown): Promise<SubcategoryResponse> {
-  // Validate with Zod schema from validations.ts
+
   const validated = CategorySchema.parse(input)
 
   return updateSubcategoryUseCase.execute(id, {

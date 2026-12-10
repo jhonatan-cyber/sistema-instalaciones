@@ -1,7 +1,7 @@
 "use client"
 
-/* eslint-disable react/no-children-prop -- createElement con children como prop:
-   es el patrón requerido por driver.js para el popover custom, no JSX. */
+
+
 import { useEffect, useRef, useCallback, createElement, useSyncExternalStore } from "react"
 import { driver, type DriveStep } from "driver.js"
 import "driver.js/dist/driver.css"
@@ -42,87 +42,61 @@ function TourCard({
   const description = typeof popover?.description === "string" ? popover.description : ""
   const progress = total > 0 ? ((current + 1) / total) * 100 : 0
 
-  return createElement("div", {
-    className:
-      "w-[300px] max-w-[calc(100vw-2rem)] rounded-xl bg-card text-card-foreground shadow-lg overflow-hidden sm:w-[320px]",
-    style: { fontFamily: "inherit" },
-    children: [
-      // Progress bar
-      createElement("div", {
-        key: "progress-track",
-        className: "h-0.5 w-full bg-muted",
-        children: createElement("div", {
-          className: "h-full bg-primary transition-all duration-300 ease-out",
-          style: { width: `${progress}%` },
-        }),
-      }),
-      // Header
-      createElement("div", {
-        key: "header",
-        className: "flex items-start justify-between gap-3 px-4 pt-4 pb-3 sm:px-5 sm:pt-5",
-        children: [
-          createElement("div", {
-            className: "flex flex-col gap-1 min-w-0 flex-1",
-            children: [
-              createElement("span", {
-                key: "step-label",
-                className: "text-xs font-medium uppercase tracking-wider text-muted-foreground",
-                children: `Paso ${current + 1} de ${total}`,
-              }),
-              createElement("h3", {
-                key: "title",
-                className: "text-sm font-semibold leading-none tracking-tight sm:text-base",
-                children: title,
-              }),
-            ],
-          }),
-          createElement("button", {
-            key: "close",
-            type: "button",
-            onClick: onClose,
-            "aria-label": "Cerrar recorrido",
-            className:
-              "flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition hover:bg-accent hover:text-foreground",
-            children: createElement(X, { "aria-hidden": true, className: "h-4 w-4" }),
-          }),
-        ],
-      }),
-      // Description
-      createElement("div", {
-        key: "content",
-        className: "px-4 pb-4 sm:px-5 sm:pb-5",
-        children: createElement("p", {
-          className: "text-xs leading-relaxed text-muted-foreground sm:text-sm",
-          children: description,
-        }),
-      }),
-      // Footer
-      createElement("div", {
-        key: "footer",
-        className: "flex items-center justify-between gap-2 border-t px-4 py-3 sm:px-5",
-        children: [
-          createElement("button", {
-            key: "prev",
-            type: "button",
-            onClick: onPrev,
-            className:
-              current === 0
-                ? "invisible"
-                : "inline-flex h-8 items-center justify-center rounded-md px-3 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground",
-            children: "← Atrás",
-          }),
-          createElement("button", {
-            key: "next",
-            type: "button",
-            onClick: onNext,
-            className:
-              "inline-flex h-8 items-center justify-center rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/90",
-            children: current === total - 1 ? "Finalizar" : "Siguiente →",
-          }),
-        ],
-      }),
-    ],
-  })
+  return (
+    <div
+      className="w-[300px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-card text-card-foreground shadow-lg sm:w-[320px]"
+      style={{ fontFamily: "inherit" }}
+    >
+      <div className="h-0.5 w-full bg-muted">
+        <div
+          className="h-full bg-primary transition-all duration-300 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4 sm:px-5 sm:pb-3 sm:pt-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Paso {current + 1} de {total}
+          </span>
+          <h3 className="text-sm font-semibold leading-none tracking-tight sm:text-base">{title}</h3>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar recorrido"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition hover:bg-accent hover:text-foreground"
+        >
+          <X aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">{description}</p>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 border-t px-4 py-3 sm:px-5">
+        <button
+          type="button"
+          onClick={onPrev}
+          className={
+            current === 0
+              ? "invisible"
+              : "inline-flex h-8 items-center justify-center rounded-md px-3 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground"
+          }
+        >
+          ← Atrás
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          className="inline-flex h-8 items-center justify-center rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground shadow transition hover:bg-primary/90"
+        >
+          {current === total - 1 ? "Finalizar" : "Siguiente →"}
+        </button>
+      </div>
+    </div>
+  )
 }
 
 export function TourComponent() {

@@ -45,7 +45,7 @@ export function StoreHeader({}: {
 
       <div className="container mx-auto px-3 py-2 md:px-4 md:py-2.5">
         <div className="grid items-center gap-2 max-lg:grid-cols-[auto_1fr_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6">
-          {/* Logo — imagen siempre visible, texto solo en desktop */}
+
           <Link href="/" data-tour="header-logo" className="flex items-center gap-3 transition hover:opacity-90">
             <Image
               src="/logo.webp"
@@ -65,7 +65,7 @@ export function StoreHeader({}: {
             </div>
           </Link>
 
-          {/* Search — mobile: entre logo y theme, desktop: columna central */}
+
           <div className="overflow-hidden rounded-lg border border-border bg-card lg:hidden">
             <SearchPopover variant="compact" />
           </div>
@@ -73,13 +73,13 @@ export function StoreHeader({}: {
             <SearchPopover />
           </div>
 
-          {/* Theme toggle — mobile solitario a la derecha */}
+
           <div className="flex items-center justify-end gap-2 lg:hidden">
             <CartButton />
             <ThemeToggle />
           </div>
 
-          {/* Desktop actions */}
+
           <div className="hidden items-center justify-end gap-3 lg:flex">
             <Tooltip delayDuration={200}>
               <TooltipTrigger asChild>

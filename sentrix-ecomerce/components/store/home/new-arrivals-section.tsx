@@ -11,7 +11,7 @@ export function NewArrivalsSection({ products }: { products: Product[] }) {
 
   return (
     <section data-tour="new-arrivals" className="pt-8">
-      {/* Header dentro del container */}
+
       <div className="container mx-auto px-4">
         <div className="mb-5 flex items-center justify-between border-b border-border/70 pb-4">
           <div>
@@ -28,7 +28,7 @@ export function NewArrivalsSection({ products }: { products: Product[] }) {
         </div>
       </div>
 
-      {/* Grid en desktop, scroll horizontal en móvil usando ancho completo */}
+
       <div className="hidden sm:container sm:mx-auto sm:px-4 sm:grid sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
         {newProducts.map((product) => (
           <ProductCard
@@ -40,7 +40,7 @@ export function NewArrivalsSection({ products }: { products: Product[] }) {
         ))}
       </div>
 
-      {/* Solo visible en móvil: scroll horizontal que sale del container */}
+
       <div className="sm:hidden">
         <div
           className="flex gap-3 overflow-x-scroll pb-3 pl-4"
@@ -55,7 +55,7 @@ export function NewArrivalsSection({ products }: { products: Product[] }) {
               />
             </div>
           ))}
-          {/* Padding derecho al final del scroll */}
+
           <div className="w-4 shrink-0" aria-hidden="true" />
         </div>
       </div>

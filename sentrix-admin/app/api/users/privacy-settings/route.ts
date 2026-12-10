@@ -7,7 +7,7 @@ import {
   type UserSettings,
 } from "@/modules/users/interface/api/users"
 
-// Schema para validación de configuraciones de privacidad
+
 const privacySettingsSchema = z.object({
   twoFactorEnabled: z.boolean().default(false),
   sessionTimeout: z.number().min(15).max(480).default(30),
@@ -25,7 +25,7 @@ const privacySettingsSchema = z.object({
   dataRetention: z.number().min(30).max(2555).default(365),
 })
 
-// GET - Obtener configuraciones de privacidad del usuario
+
 export async function GET(request: NextRequest) {
   try {
     const session = await auth(request)
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// PATCH - Actualizar configuraciones de privacidad del usuario
+
 export async function PATCH(request: NextRequest) {
   try {
     const session = await auth(request)
@@ -64,7 +64,7 @@ export async function PATCH(request: NextRequest) {
 
     const body = await request.json()
 
-    // Validar las configuraciones
+
     const validatedSettings = privacySettingsSchema.parse(body)
 
     const settings = await updateUserPrivacySettingsWithPrisma(

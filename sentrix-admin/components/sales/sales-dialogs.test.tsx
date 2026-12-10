@@ -22,8 +22,8 @@ const sale: Sale = {
   createdAt: new Date(),
 } as Sale;
 
-// Mocks: los diálogos hijos son pesados (form con react-hook-form, Radix).
-// Aquí solo se verifica el cableado de SalesDialogs.
+
+
 vi.mock("./sale-form-dialog", () => ({
   SaleFormDialog: (props: any) => (
     <div data-testid="sale-form-dialog">

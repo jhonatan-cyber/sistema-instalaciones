@@ -58,7 +58,7 @@ export function SuppliersContent({
   canToggleStatus,
   canViewDetails,
 }: SuppliersContentProps) {
-  // Wrapper para onToggleActive para que coincida con la firma esperada por los componentes
+
   const handleToggleSupplierActive = (supplier: Supplier) => {
     const nextActive = !supplier.active
     onToggleActive(supplier, nextActive)
@@ -66,7 +66,7 @@ export function SuppliersContent({
 
   return (
     <>
-      {/* Estadísticas - Oculto solo en móvil pequeño */}
+
       <div className="hidden sm:block">
         <SuppliersStats
           total={stats.total}
@@ -85,7 +85,7 @@ export function SuppliersContent({
         onItemsPerPageChange={onItemsPerPageChange}
       />
 
-      {/* Vista de escritorio - Solo desktop */}
+
       <div className="hidden xl:block">
         <SuppliersTable
           suppliers={paginatedSuppliers}
@@ -102,7 +102,7 @@ export function SuppliersContent({
       />
       </div>
 
-      {/* Vista de cards - Móvil y tablet */}
+
       <div className="xl:hidden">
         <SuppliersMobileView
           suppliers={paginatedSuppliers}

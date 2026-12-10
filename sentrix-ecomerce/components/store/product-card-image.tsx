@@ -226,7 +226,7 @@ export function ProductCardImage({
     )
   }
 
-  // Multiple images: carousel
+
   if (hasMultiple) {
     return (
       <div
@@ -253,7 +253,7 @@ export function ProductCardImage({
     )
   }
 
-  // Single image
+
   const primaryImage = images[0] ?? DEFAULT_PRODUCT_IMAGE
   return (
     <div

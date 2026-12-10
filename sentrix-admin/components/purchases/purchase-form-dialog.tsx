@@ -49,10 +49,10 @@ import {
   Trash2,
   ChevronsUpDown,
   Check,
-  
+
   Package,
   ClipboardList,
-  
+
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format-utils";
@@ -121,7 +121,7 @@ export function PurchaseFormDialog({
     name: "items",
   });
 
-  // Watch para cálculos automáticos
+
   const watchedItems = useWatch({
     control: form.control,
     name: "items",
@@ -137,7 +137,7 @@ export function PurchaseFormDialog({
     name: "supplierId",
   });
 
-  // Hook de búsqueda de productos con modo agrupado
+
   const {
     searchQuery: productSearchQuery,
     setSearchQuery: setProductSearchQuery,
@@ -150,25 +150,25 @@ export function PurchaseFormDialog({
     enabled: open && !!watchedBranchId && !!watchedSupplierId,
   });
 
-  // Calcular totales automáticamente (sin IVA)
+
   const calculatedValues = useMemo(() => {
     const subtotal = watchedItems.reduce(
       (sum, item) => sum + (item.subtotal || 0),
       0
     );
-    const total = subtotal; // Sin IVA, el total es igual al subtotal
+    const total = subtotal;
 
     return { subtotal, total };
   }, [watchedItems]);
 
-  // Actualizar totales en el formulario
+
   useEffect(() => {
     form.setValue("subtotal", calculatedValues.subtotal);
-    form.setValue("tax", 0); // Siempre 0 sin IVA
+    form.setValue("tax", 0);
     form.setValue("total", calculatedValues.total);
   }, [calculatedValues, form]);
 
-  // Cargar datos iniciales (solo proveedores y sucursales)
+
   useEffect(() => {
     if (open) {
       Promise.all([
@@ -198,11 +198,11 @@ export function PurchaseFormDialog({
 
 
 
-  // Resetear formulario al abrir/cerrar o cambiar compra
+
   useEffect(() => {
     if (open && purchase) {
       form.reset({
-        date: new Date(), // Siempre fecha actual
+        date: new Date(),
         supplierId: purchase.supplierId,
         buyerUserId: purchase.buyerUserId,
         branchId: purchase.branchId,
@@ -224,7 +224,7 @@ export function PurchaseFormDialog({
     } else if (open && !purchase) {
       const mainBranch = resolveMainBranch(branches);
       form.reset({
-        date: new Date(), // Siempre fecha actual
+        date: new Date(),
         supplierId: "",
         buyerUserId: user?.id || "",
         branchId: mainBranch?.id || "",
@@ -235,7 +235,7 @@ export function PurchaseFormDialog({
             price: 0,
             subtotal: 0,
           },
-        ], // Un producto vacío por defecto
+        ],
         subtotal: 0,
         tax: 0,
         total: 0,
@@ -251,13 +251,13 @@ export function PurchaseFormDialog({
     try {
       setIsSubmitting(true);
 
-      // Validar que haya al menos un item
+
       if (!data.items || data.items.length === 0) {
         toast.error("Debes agregar al menos un producto a la compra");
         return;
       }
 
-      // Validar que todos los items tengan productos válidos
+
       const invalidItems = data.items.filter((item) => !item.productId);
       if (invalidItems.length > 0) {
         toast.error(
@@ -266,7 +266,7 @@ export function PurchaseFormDialog({
         return;
       }
 
-      // Preparar datos de los items
+
       const items = data.items.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
@@ -284,14 +284,14 @@ export function PurchaseFormDialog({
         branchId: data.branchId,
         items: items,
         subtotal: data.subtotal,
-        tax: 0, // Siempre 0 sin IVA
+        tax: 0,
         total: data.total,
         paymentMethod: data.paymentMethod,
         notes: data.notes || null,
         status: (purchase?.status || data.status || "borrador") as PurchaseInput["status"],
       };
 
-      // Sending purchase data
+
 
       const url = purchase ? `/api/purchases/${purchase.id}` : "/api/purchases";
       const method = purchase ? "PUT" : "POST";
@@ -328,8 +328,8 @@ export function PurchaseFormDialog({
 
 const handleProductSelect = (index: number, ficha: Product) => {
     const branchId = form.getValues("branchId");
-    
-    // Buscar la versión de este producto en la sucursal seleccionada
+
+
     const branchProduct = ficha.branchProducts?.find((bp) => bp.branchId === branchId);
 
     if (!branchProduct) {
@@ -431,7 +431,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                 isSubmitting && "pointer-events-none opacity-60",
               )}
             >
-            {/* Información General */}
+
             <div className="space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b">
                 <Package className="h-4 w-4 text-muted-foreground" />
@@ -440,9 +440,9 @@ const handleProductSelect = (index: number, ficha: Product) => {
                 </h3>
               </div>
               <div className="space-y-4">
-                {/* Primera fila: Proveedor | Teléfono */}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Proveedor */}
+
                   <FormField
                     control={form.control}
                     name="supplierId"
@@ -516,7 +516,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                     )}
                   />
 
-                  {/* Teléfono del proveedor (solo lectura) */}
+
                   <FormItem>
                     <FormLabel>Teléfono</FormLabel>
                     <FormControl>
@@ -531,9 +531,9 @@ const handleProductSelect = (index: number, ficha: Product) => {
                   </FormItem>
                 </div>
 
-                {/* Segunda fila: Sucursal | Método de pago */}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Sucursal fija (almacén principal) */}
+
                   <FormItem>
                     <FormLabel>Sucursal *</FormLabel>
                     <FormControl>
@@ -548,7 +548,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                     </FormControl>
                   </FormItem>
 
-                  {/* Método de pago */}
+
                   <FormField
                     control={form.control}
                     name="paymentMethod"
@@ -580,7 +580,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
               </div>
             </div>
 
-            {/* Productos */}
+
             <div className="space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b">
                 <div className="flex items-center gap-2">
@@ -598,7 +598,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                     className="border rounded-lg p-4 space-y-3"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                      {/* Producto */}
+
                       <FormField
                         control={form.control}
                         name={`items.${index}.productId`}
@@ -642,8 +642,8 @@ const handleProductSelect = (index: number, ficha: Product) => {
                               </PopoverTrigger>
                               <PopoverContent className="w-[min(500px,calc(100vw-40px))] max-h-[70vh] overflow-hidden p-0 z-10000">
                                 <Command shouldFilter={false} className="max-h-[70vh]">
-                                  <CommandInput 
-                                    placeholder="Buscar por nombre, código, marca..." 
+                                  <CommandInput
+                                    placeholder="Buscar por nombre, código, marca..."
                                     onValueChange={setProductSearchQuery}
                                     value={productSearchQuery}
                                   />
@@ -657,13 +657,13 @@ const handleProductSelect = (index: number, ficha: Product) => {
                                         Buscando...
                                       </div>
                                     )}
-                                    
+
                                     {!productsLoading && availableFichas.length === 0 && (
                                       <CommandEmpty>
                                         No se encontraron fichas comerciales.
                                       </CommandEmpty>
                                     )}
-                                    
+
                                     <CommandGroup>
 {availableFichas.map((ficha: Product) => {
                                         const bp = ficha.branchProducts?.find((bp) => bp.branchId === watchedBranchId);
@@ -674,7 +674,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                                         if (bp?.id && selectedProductIds.includes(bp.id)) {
                                           return null;
                                         }
-                                        
+
                                         return (
                                           <CommandItem
                                             key={ficha.id}
@@ -689,7 +689,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                                               )}>
                                                 {field.value === bp?.id ? <Check className="h-4 w-4" /> : <Package className="h-4 w-4" />}
                                               </div>
-                                              
+
                                               <div className="flex flex-col flex-1 overflow-hidden">
                                                 <span className="font-semibold truncate leading-tight">
                                                   {ficha.name}
@@ -702,7 +702,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                                               <div className="flex flex-col items-end shrink-0 gap-1">
                                                 <span className={cn(
                                                   "text-[10px] font-bold px-2 py-0.5 rounded-full",
-                                                  bp 
+                                                  bp
                                                     ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
                                                     : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                                                 )}>
@@ -726,7 +726,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                         )}
                       />
 
-                      {/* Cantidad */}
+
                       <FormField
                         control={form.control}
                         name={`items.${index}.quantity`}
@@ -753,7 +753,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                         )}
                       />
 
-                      {/* Precio */}
+
                       <FormField
                         control={form.control}
                         name={`items.${index}.price`}
@@ -782,7 +782,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                         )}
                       />
 
-                      {/* Subtotal y Eliminar */}
+
                       <div className="flex items-end gap-2">
                         <div className="flex-1">
                           <FormLabel className="text-xs">Subtotal</FormLabel>
@@ -818,7 +818,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                   </div>
                 )}
 
-                {/* Botón Agregar Producto - Centrado debajo de los productos */}
+
                 <div className="flex justify-center pt-4">
                   <Button
                     type="button"
@@ -835,9 +835,9 @@ const handleProductSelect = (index: number, ficha: Product) => {
               </div>
             </div>
 
-            {/* Resumen y Notas */}
+
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {/* Resumen */}
+
               <div className="space-y-4">
                 <div className="flex items-center gap-2 pb-2 border-b">
                   <ClipboardList className="h-4 w-4 text-muted-foreground" />
@@ -861,7 +861,7 @@ const handleProductSelect = (index: number, ficha: Product) => {
                 </div>
               </div>
 
-              {/* Notas */}
+
               <div className="space-y-4">
                 <div className="flex items-center gap-2 pb-2 border-b">
                   <ClipboardList className="h-4 w-4 text-muted-foreground" />

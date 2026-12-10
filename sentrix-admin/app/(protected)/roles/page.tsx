@@ -21,37 +21,37 @@ import { NoPermission } from "@/components/common/no-permission";
 export default function RolesPage() {
   const { hasPermission } = useAuth();
 
-  // Estado local para diálogos
+
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
 
-  // Estado para modales de confirmación
+
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [toggleStatusDialogOpen, setToggleStatusDialogOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   const [roleToToggle, setRoleToToggle] = useState<Role | null>(null);
 
-  // Estado para filtros
+
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
-  // Hooks de React Query
+
   const { data: rolesData, isLoading } = useRoles({
     search: searchQuery || undefined,
     status: statusFilter !== "all" ? statusFilter : undefined,
     limit: itemsPerPage,
   });
 
-  
-  
+
+
   const deleteRoleMutation = useDeleteRole();
   const toggleStatusMutation = useToggleRoleStatus();
 
-  // Manejadores de eventos
+
   const handleCreateRole = () => {
-    setSelectedRole(null); // Limpiar rol al crear nuevo
+    setSelectedRole(null);
     setIsFormDialogOpen(true);
   };
 
@@ -99,7 +99,7 @@ export default function RolesPage() {
 
   const handleFormSuccess = () => {
     setIsFormDialogOpen(false);
-    // Limpiar selectedRole después de un breve delay
+
     setTimeout(() => {
       setSelectedRole(null);
     }, 100);
@@ -146,7 +146,7 @@ export default function RolesPage() {
         roleDetails={selectedRole}
       />
 
-      {/* Modal de confirmación para eliminar */}
+
       <ConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={(open) => {
@@ -173,7 +173,7 @@ export default function RolesPage() {
         </p>
       </ConfirmDialog>
 
-      {/* Modal de confirmación para activar/desactivar */}
+
       <ConfirmDialog
         open={toggleStatusDialogOpen}
         onOpenChange={(open) => {

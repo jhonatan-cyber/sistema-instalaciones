@@ -13,8 +13,8 @@ export async function GET(
     const { id } = await context.params
     const response = await fetchStoreRemote(getRemoteStoreOrdersUrl(id))
 
-    // cacheControl explícito: las respuestas de pedidos nunca deben cachearse,
-    // aunque el upstream envíe su propio cache-control.
+
+
     return buildForwardedResponse(response, { cacheControl: "no-store" })
   } catch (error) {
     console.error("Error proxying storefront order lookup:", error)

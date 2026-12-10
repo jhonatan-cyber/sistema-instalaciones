@@ -1,7 +1,7 @@
-/**
- * Prisma Storefront Product Repository
- * Infrastructure implementation using Prisma
- */
+
+
+
+
 
 import { prisma } from "@/lib/prisma"
 import type {
@@ -13,9 +13,9 @@ import type {
 } from "../../application/ports/storefront-product-repository"
 import type { ListStorefrontProductsParams } from "../../domain/storefront-product"
 
-/* ============================================================================
- * Common Prisma Include
- * ============================================================================ */
+
+
+
 
 const catalogProductInclude = {
   category: {
@@ -34,9 +34,9 @@ const catalogProductInclude = {
   },
 } as const
 
-/* ============================================================================
- * List Storefront Products Repository
- * ============================================================================ */
+
+
+
 
 export class PrismaListStorefrontProductsRepository implements ListStorefrontProductsRepository {
   async list(params: ListStorefrontProductsParams = {}): Promise<{
@@ -45,7 +45,7 @@ export class PrismaListStorefrontProductsRepository implements ListStorefrontPro
   }> {
     const { search, brandId, categoryId, subcategoryId } = params
 
-    // Build where clause - apply all filters
+
     const baseWhere: Record<string, unknown> = {
       active: true,
       category: {
@@ -75,16 +75,16 @@ export class PrismaListStorefrontProductsRepository implements ListStorefrontPro
       })
     }
 
-    // Apply brand filter if provided
+
     if (brandId && brandId.trim() && brandId !== "all") {
       baseWhere.brandId = brandId
     }
 
-    // Apply subcategory filter if provided
+
     if (subcategoryId && subcategoryId.trim() && subcategoryId !== "all") {
       andClauses.push({ categoryId: subcategoryId })
     }
-    // Apply category filter if provided (parent category + direct subcategories)
+
     else if (categoryId && categoryId.trim() && categoryId !== "all") {
       const normalizedCategoryId = categoryId.trim()
       andClauses.push({
@@ -112,9 +112,9 @@ export class PrismaListStorefrontProductsRepository implements ListStorefrontPro
   }
 }
 
-/* ============================================================================
- * Get Storefront Product Repository
- * ============================================================================ */
+
+
+
 
 export class PrismaGetStorefrontProductRepository implements GetStorefrontProductRepository {
   async getById(id: string) {
@@ -147,9 +147,9 @@ export class PrismaGetStorefrontProductRepository implements GetStorefrontProduc
   }
 }
 
-/* ============================================================================
- * List On-Sale Products Repository
- * ============================================================================ */
+
+
+
 
 export class PrismaListOnSaleProductsRepository implements ListOnSaleProductsRepository {
   async listOnSale() {

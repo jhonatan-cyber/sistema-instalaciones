@@ -182,7 +182,7 @@
 
 }
 
-/* ─── Window loader ───────────────────────────────────────────────────────── */
+
 
 .sentrix-page-transition-panel {
   position: fixed;
@@ -307,7 +307,7 @@
   .store-surface img,
   .store-surface picture,
   .store-surface video {
-    /* Removed translateZ/backface-visibility: cause compositor glitches on Android Chrome */
+
   }
 }
 

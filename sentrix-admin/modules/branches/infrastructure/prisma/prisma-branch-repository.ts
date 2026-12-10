@@ -1,4 +1,4 @@
-// Prisma repository implementations for Branch module
+
 
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
@@ -138,7 +138,7 @@ export class PrismaCreateBranchRepository implements CreateBranchRepository {
       return newBranch
     })
 
-    // Trigger inventory update after successful creation
+
     await triggerInventoryUpdate({
       type: "create",
       message: `Nueva sucursal creada: ${branch.name}. Inventario universalizado.`,
@@ -181,7 +181,7 @@ export class PrismaToggleBranchRepository implements ToggleBranchRepository {
         data: { active },
       })
 
-      // Trigger inventory update when deactivating a branch
+
       if (!active) {
         await triggerInventoryUpdate({
           type: "update",

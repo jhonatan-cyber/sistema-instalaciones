@@ -13,40 +13,40 @@ type NetworkConnectionInfo = {
   removeEventListener?: (type: string, listener: () => void) => void
 }
 
-// Hook para tracking automático de navegación PWA
+
 export function usePWATracking() {
   const pathname = usePathname();
   const { trackPageVisit, getUsageStats, getHighPriorityPages } = usePWAAnalytics();
   const lastPathRef = useRef<string>('');
   const isInitializedRef = useRef(false);
 
-  // Memoizar las funciones para evitar re-renders
+
   const memoizedTrackPageVisit = useCallback((path: string) => {
     trackPageVisit(path);
   }, [trackPageVisit]);
 
   useEffect(() => {
-    // Solo ejecutar en el cliente y una vez inicializado
+
     if (typeof window === 'undefined') return;
-    
-    // Evitar tracking en la primera carga hasta que esté completamente inicializado
+
+
     if (!isInitializedRef.current) {
       isInitializedRef.current = true;
       lastPathRef.current = pathname;
       return;
     }
 
-    // Solo trackear si la ruta cambió realmente
+
     if (pathname !== lastPathRef.current) {
       lastPathRef.current = pathname;
-      
-      // Usar requestIdleCallback si está disponible para no bloquear el hilo principal
+
+
       if ('requestIdleCallback' in window) {
         requestIdleCallback(() => {
           memoizedTrackPageVisit(pathname);
         });
       } else {
-        // Fallback con setTimeout
+
         setTimeout(() => {
           memoizedTrackPageVisit(pathname);
         }, 0);
@@ -61,7 +61,7 @@ export function usePWATracking() {
   }), [getUsageStats, getHighPriorityPages, pathname]);
 }
 
-// Hook para analytics de rendimiento
+
 export function usePWAPerformance() {
   const performanceRef = useRef<{
     navigationStart: number;
@@ -74,10 +74,10 @@ export function usePWAPerformance() {
   });
 
   useEffect(() => {
-    // Solo ejecutar en el cliente
+
     if (typeof window === 'undefined') return;
 
-    // Registrar métricas de rendimiento
+
     const recordPerformanceMetrics = () => {
       if ('performance' in window) {
         const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
@@ -87,9 +87,9 @@ export function usePWAPerformance() {
           loadComplete: navigation.loadEventEnd,
         };
 
-        // Web Vitals
+
         if ('PerformanceObserver' in window) {
-          // First Contentful Paint
+
           const fcpObserver = new PerformanceObserver((list) => {
             const entries = list.getEntries();
             const fcp = entries.find(entry => entry.name === 'first-contentful-paint');
@@ -101,10 +101,10 @@ export function usePWAPerformance() {
           try {
             fcpObserver.observe({ entryTypes: ['paint'] });
           } catch  {
-            // Fallback si no es compatible
+
           }
 
-          // Largest Contentful Paint
+
           const lcpObserver = new PerformanceObserver((list) => {
             const entries = list.getEntries();
             const lastEntry = entries[entries.length - 1];
@@ -116,13 +116,13 @@ export function usePWAPerformance() {
           try {
             lcpObserver.observe({ entryTypes: ['largest-contentful-paint'] });
           } catch  {
-            // Fallback si no es compatible
+
           }
         }
       }
     };
 
-    // Registrar métricas cuando la página esté completamente cargada
+
     if (document.readyState === 'complete') {
       recordPerformanceMetrics();
     } else {
@@ -142,7 +142,7 @@ export function usePWAPerformance() {
       loadTime,
       firstContentfulPaint: metrics.firstContentfulPaint,
       largestContentfulPaint: metrics.largestContentfulPaint,
-      isGoodPerformance: loadTime < 2000, // Menos de 2 segundos
+      isGoodPerformance: loadTime < 2000,
       performanceGrade: loadTime < 1000 ? 'A' : loadTime < 2000 ? 'B' : loadTime < 3000 ? 'C' : 'D'
     };
   };
@@ -152,10 +152,10 @@ export function usePWAPerformance() {
   }), []);
 }
 
-// Hook para monitoreo de conexión y cache
+
 export function usePWAConnection() {
   const connectionRef = useRef({
-    isOnline: true, // Valor por defecto para SSR
+    isOnline: true,
     connectionType: 'unknown',
     effectiveType: 'unknown',
     downlink: 0,
@@ -163,7 +163,7 @@ export function usePWAConnection() {
   });
 
   useEffect(() => {
-    // Solo ejecutar en el cliente
+
     if (typeof window === 'undefined') return;
 
     const updateConnectionInfo = () => {
@@ -183,7 +183,7 @@ export function usePWAConnection() {
 
     const handleOnline = () => {
       updateConnectionInfo();
-      // Notificar al service worker que volvió la conexión
+
       if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({
           type: 'CONNECTION_RESTORED',
@@ -196,16 +196,16 @@ export function usePWAConnection() {
       updateConnectionInfo();
     };
 
-    // Listeners de eventos
+
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    // Listener para cambios de conexión (si está disponible)
+
     if ('connection' in navigator) {
       (navigator as unknown as { connection?: NetworkConnectionInfo }).connection?.addEventListener?.('change', updateConnectionInfo);
     }
 
-    // Actualización inicial
+
     updateConnectionInfo();
 
     return () => {
@@ -221,7 +221,7 @@ export function usePWAConnection() {
   const getConnectionInfo = () => connectionRef.current;
 
   const getCacheStats = async () => {
-    // Solo ejecutar en el cliente
+
     if (typeof window === 'undefined') return null;
 
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -239,7 +239,7 @@ export function usePWAConnection() {
           [channel.port2]
         );
 
-        // Timeout después de 5 segundos
+
         setTimeout(() => resolve(null), 5000);
       });
     }

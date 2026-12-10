@@ -17,7 +17,7 @@ export async function PATCH(
 
     const { id } = await params;
 
-    // Verify the kit exists
+
     const kit = await getInstallationKitWithPrisma(id);
     if (!kit) {
       return NextResponse.json(
@@ -26,7 +26,7 @@ export async function PATCH(
       );
     }
 
-    // Toggle the status
+
     const updatedKit = await toggleInstallationKitStatusWithPrisma(id);
 
     return NextResponse.json(updatedKit);

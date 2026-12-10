@@ -68,9 +68,9 @@ function mockFetchSequence() {
   const mocked = vi.mocked(apiFetchJson);
   mocked.mockReset();
   mocked
-    .mockResolvedValueOnce([]) // /api/clients
-    .mockResolvedValueOnce([branch]) // /api/branches
-    .mockResolvedValueOnce([{ branchId: "b1" }]); // /api/cash-records?status=open
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([branch])
+    .mockResolvedValueOnce([{ branchId: "b1" }]);
   return mocked;
 }
 
@@ -85,9 +85,9 @@ describe("SaleFormContent", () => {
     mockUser.role = "asesor comercial";
     const mocked = vi.mocked(apiFetchJson);
     mocked
-      .mockResolvedValueOnce([]) // /api/clients
-      .mockResolvedValueOnce([branch]) // /api/branches
-      .mockResolvedValueOnce({ isOpen: true }); // /api/cash-records/open?checkOnly=true
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([branch])
+      .mockResolvedValueOnce({ isOpen: true });
 
     const user = userEvent.setup();
     render(<SaleFormContent sale={null} onSuccess={vi.fn()} />);
@@ -127,7 +127,7 @@ describe("SaleFormContent", () => {
     await user.click(
       await screen.findByRole("button", { name: "Confirmar Venta" }),
     );
-    // La validación de zod bloquea el submit: no se llama a la API de ventas
+
     expect(
       mocked.mock.calls.filter((call) => call[0] === "/api/sales"),
     ).toHaveLength(0);
@@ -136,21 +136,21 @@ describe("SaleFormContent", () => {
   it("crea una venta seleccionando sucursal y producto", async () => {
     const user = userEvent.setup();
     const mocked = mockFetchSequence();
-    mocked.mockResolvedValueOnce({ isOpen: true }); // /api/cash-records/open
-    mocked.mockResolvedValueOnce({}); // POST /api/sales
+    mocked.mockResolvedValueOnce({ isOpen: true });
+    mocked.mockResolvedValueOnce({});
 
     const onSuccess = vi.fn();
     render(<SaleFormContent sale={null} onSuccess={onSuccess} />);
 
-    // Seleccionar sucursal (combobox [1] = BranchSection; [0]=cliente,
-    // [2]=producto, [3]=método de pago)
+
+
     const comboboxes = screen.getAllByRole("combobox");
     await user.click(comboboxes[1]);
     await user.click(
       await screen.findByRole("option", { name: "Sucursal Centro" }),
     );
 
-    // Abrir el catálogo de productos (combobox [2] = ItemsSection) y elegir uno
+
     await user.click(screen.getAllByRole("combobox")[2]);
     await user.click(await screen.findByRole("option", { name: /Cámara HD/ }));
 
@@ -159,7 +159,7 @@ describe("SaleFormContent", () => {
       "Entregar por la tarde",
     );
 
-    // Enviar la venta
+
     await user.click(screen.getByRole("button", { name: "Confirmar Venta" }));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
@@ -181,7 +181,7 @@ describe("SaleFormContent", () => {
     mockFetchSequence();
     render(<SaleFormContent sale={null} onSuccess={vi.fn()} />);
 
-    // Sin sucursal: el scanner avisa
+
     window.dispatchEvent(
       new CustomEvent("barcode-add-to-cart", {
         detail: {
@@ -193,7 +193,7 @@ describe("SaleFormContent", () => {
       "Selecciona una sucursal primero para agregar productos al carrito",
     );
 
-    // Seleccionar sucursal y escanear: se agrega el producto
+
     const comboboxes = screen.getAllByRole("combobox");
     await user.click(comboboxes[1]);
     await user.click(
@@ -243,8 +243,8 @@ describe("SaleFormContent", () => {
 
   it("actualiza una venta existente con PUT", async () => {
     const mocked = mockFetchSequence();
-    mocked.mockResolvedValueOnce({ isOpen: true }); // /api/cash-records/open
-    mocked.mockResolvedValueOnce({}); // PUT /api/sales/SALE-001
+    mocked.mockResolvedValueOnce({ isOpen: true });
+    mocked.mockResolvedValueOnce({});
 
     const onSuccess = vi.fn();
     const saleFixture = {
@@ -270,8 +270,8 @@ describe("SaleFormContent", () => {
     };
     render(<SaleFormContent sale={saleFixture as any} onSuccess={onSuccess} />);
 
-    // waitFor con query fresca: el render async (fetches) puede desmontar
-    // transitoriamente el nodo detectado por findBy* → referencia stale
+
+
     await waitFor(() =>
       expect(screen.getByText("Cámara HD")).toBeInTheDocument(),
     );

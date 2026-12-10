@@ -21,7 +21,7 @@ interface ProductFormDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     product?: Product | null
-    /** Si se pasa, el formulario usará esta categoría y ocultará el selector */
+
     categoryId?: string | null
     onSuccess: (product: Product) => void
 }

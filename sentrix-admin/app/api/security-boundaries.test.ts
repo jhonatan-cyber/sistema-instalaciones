@@ -128,7 +128,7 @@ describe("internal API security boundaries", () => {
       }
       expect(mocks.user).not.toHaveBeenCalled();
     });
-    if (path === "./settings/pricing/route.ts") continue; // GET is an authenticated dependency of product forms.
+    if (path === "./settings/pricing/route.ts") continue;
     it(`${path} blocks authenticated callers without the required permission`, async () => {
       mocks.auth.mockResolvedValue({ user: { id: "staff" } });
       const handlers = (await loaders[path]()) as Record<string, Handler>;

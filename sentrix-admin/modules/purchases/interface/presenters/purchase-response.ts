@@ -43,8 +43,8 @@ export function presentPurchase<T extends PurchasePresenterInput>(
 
       return {
         ...item,
-        // El nombre congelado se impone sobre el producto porque dialogos y
-        // exports leen `item.product.name`.
+
+
         product: withFrozenProductName(
           resolveTransactionProduct(item.product, item.productCatalog),
           item.productName,

@@ -30,7 +30,7 @@ function renderFilters(overrides: Partial<Parameters<typeof ExpensesFilters>[0]>
 describe("ExpensesFilters", () => {
   it("types in the search input", () => {
     const callbacks = renderFilters();
-    // Input controlado (search es prop): disparar el cambio con el valor completo
+
     fireEvent.change(screen.getByLabelText("Buscar:"), {
       target: { value: "internet" },
     });

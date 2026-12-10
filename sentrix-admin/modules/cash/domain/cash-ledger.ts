@@ -64,21 +64,21 @@ export function summarizeCashMovements(
   };
 }
 
-/**
- * Uses the append-only ledger whenever the record has movements. Historical
- * records imported before the ledger existed retain their financial totals in
- * CashRecord, so an empty ledger must fall back to those values instead of
- * presenting every amount as zero.
- */
+
+
+
+
+
+
 export function summarizeCashRecordFinancials(
   openingBalance: number,
   movements: CashMovementForBalance[],
   legacy: LegacyCashRecordTotals,
 ) {
-  // Backfilled records contain aggregate `legacy_*` snapshots. If later
-  // movements are appended, summing both sources duplicates amounts that were
-  // already present in CashRecord. Those aggregate columns keep receiving the
-  // same atomic increments, so they remain authoritative for mixed records.
+
+
+
+
   const hasLegacySnapshot = movements.some((movement) =>
     movement.type?.startsWith("legacy_"),
   );

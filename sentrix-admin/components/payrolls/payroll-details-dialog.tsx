@@ -68,10 +68,10 @@ export function PayrollDetailsDialog({
 
     if (!payroll) return null;
 
-    // Calcular ganancia por día
+
     const calculateDailyEarnings = (attendance: Attendance) => {
         const hoursWorked = attendance.hoursWorked || 0;
-        const standardHours = 8; // Esto debería venir de la configuración
+        const standardHours = 8;
         const regularHours = Math.min(hoursWorked, standardHours);
         const overtimeHours = Math.max(0, hoursWorked - standardHours);
 
@@ -96,7 +96,7 @@ export function PayrollDetailsDialog({
                 </DialogHeader>
 
                 <div className="modal-body-scroll space-y-5 overflow-y-auto px-6 py-4 flex-1">
-                    {/* Información General */}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 pb-4 border-b">
                         <div>
                             <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Empleado</p>
@@ -138,7 +138,7 @@ export function PayrollDetailsDialog({
                         </div>
                     </div>
 
-                    {/* Resumen Financiero */}
+
                     <div className="space-y-3">
                         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resumen Financiero</h4>
                         <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30 rounded-lg p-4 space-y-2 border-2 border-green-200 dark:border-green-800">
@@ -163,7 +163,7 @@ export function PayrollDetailsDialog({
                         </div>
                     </div>
 
-                    {/* Información de Pago */}
+
                     {payroll.status === "paid" && payroll.paymentDate && (
                         <div className="space-y-3 pt-4 border-t">
                             <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Información de Pago</h4>
@@ -240,7 +240,7 @@ export function PayrollDetailsDialog({
                         </div>
                     )}
 
-                    {/* Tabla de Asistencias */}
+
                     <div className="space-y-3 pt-4 border-t">
                         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Detalle de Asistencias</h4>
 
@@ -327,7 +327,7 @@ export function PayrollDetailsDialog({
                         )}
                     </div>
 
-                    {/* Descripción / Notas */}
+
                     {payroll.description && (
                         <div className="space-y-2 pt-4 border-t">
                             <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Notas</h4>
@@ -337,7 +337,7 @@ export function PayrollDetailsDialog({
                         </div>
                     )}
 
-                    {/* Fecha de creación */}
+
                     <div className="text-xs text-muted-foreground pt-4 border-t">
                     Registrado el {formatDateTime(payroll.createdAt)}
                     </div>

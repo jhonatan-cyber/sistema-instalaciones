@@ -78,10 +78,10 @@ export function ExpenseFormDialog({
         isEditing: !!expense,
     })
 
-    // Use ref to access latest draft hook without re-subscribing the effect
+
     const draftHookRef = useRef(draftHook)
     draftHookRef.current = draftHook
-    
+
     const isAdmin = user?.role?.toLowerCase() === "admin" || user?.role?.toLowerCase() === "administrador";
     const userBranchId = user?.branchId || "";
 
@@ -99,14 +99,14 @@ export function ExpenseFormDialog({
         },
     });
 
-    // Check for draft when dialog opens for a new expense
+
     useEffect(() => {
         if (open && !expense) {
             draftHook.loadDraft()
         }
     }, [open, expense])
 
-    // Auto-save form state while dialog is open (debounced)
+
     useEffect(() => {
         if (!open || !!expense) return
         const subscription = form.watch((value) => {
@@ -115,7 +115,7 @@ export function ExpenseFormDialog({
         return () => subscription.unsubscribe()
     }, [open, expense, form])
 
-    // Restore draft when user clicks "Restaurar"
+
     useEffect(() => {
         if (draftHook._restoreSignal <= 0 || !draftHook.draft) return
         const d = draftHook.draft
@@ -146,8 +146,8 @@ export function ExpenseFormDialog({
         if (!open) return;
 
         if (expense) {
-            // Extract YYYY-MM-DD and HH:mm in Bolivia local time (UTC-4)
-            // to avoid the 1-day UTC→local shift and locale-specific formatting.
+
+
             const dt = new Date(expense.date)
             const expenseDateBolivia = new Intl.DateTimeFormat("sv-SE", {
                 timeZone: "America/La_Paz",
@@ -186,7 +186,7 @@ export function ExpenseFormDialog({
         try {
             setIsSubmitting(true);
 
-            // Combinar fecha y hora (sin toISOString para no desplazar el día por zona horaria)
+
             const submitData = {
                 ...data,
                 date: `${data.date}T${data.time || "00:00"}:00`,
@@ -220,10 +220,10 @@ export function ExpenseFormDialog({
                 onSuccess();
                 onOpenChange(false);
                 form.reset();
-                // Clear draft after successful submission
+
                 if (!expense) draftHook.clearDraft()
             } catch (fetchError) {
-                // Network failure → queue offline
+
                 const isNetworkError =
                     fetchError instanceof Error &&
                     (fetchError.message.includes("Failed to fetch") ||
@@ -311,7 +311,7 @@ export function ExpenseFormDialog({
                     className="space-y-4"
                 >
                     <div className="space-y-4">
-                        {/* Draft restoration banner */}
+
                         {draftHook.hasDraft && draftHook.draft && !expense && (
                             <div className="flex items-center gap-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
                                 <FileText className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -348,7 +348,7 @@ export function ExpenseFormDialog({
                             </div>
                         )}
 
-                        {/* Campos principales en grid de 3 columnas */}
+
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <FormField
                                 control={form.control}
@@ -453,7 +453,7 @@ export function ExpenseFormDialog({
                                 )}
                             />
 
-                            {/* Sucursal - Solo visible para administradores */}
+
                             {isAdmin ? (
                                 <FormField
                                     control={form.control}
@@ -490,7 +490,7 @@ export function ExpenseFormDialog({
                             )}
                         </div>
 
-                        {/* Descripción - Full width */}
+
                         <FormField
                             control={form.control}
                             name="description"
@@ -510,7 +510,7 @@ export function ExpenseFormDialog({
                             )}
                         />
 
-                        {/* Notas - Full width */}
+
                         <FormField
                             control={form.control}
                             name="notes"

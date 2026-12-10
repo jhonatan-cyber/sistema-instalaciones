@@ -110,7 +110,7 @@ describe("/api/purchases/[id]", () => {
   })
 });
 
-// This adapter test models an authorized caller; access denial is covered by security tests.
+
 vi.mock("@/lib/api-permissions", () => ({
   requirePermission: vi
     .fn()

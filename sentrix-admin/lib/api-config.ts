@@ -1,17 +1,17 @@
-/**
- * Obtiene la URL base de la API según el entorno.
- * - En desarrollo web: usa la URL relativa o localhost
- * - En producción web: usa la URL del servidor de producción
- */
+
+
+
+
+
 export function getApiBaseUrl(): string {
-  // En web, usar rutas relativas (funciona en desarrollo y producción)
-  // La API está en el mismo dominio
+
+
   return ""
 }
 
-/**
- * Construye una URL completa para una ruta de API.
- */
+
+
+
 export function getApiUrl(path: string): string {
   const baseUrl = getApiBaseUrl()
   const cleanPath = path.startsWith("/") ? path : `/${path}`
@@ -23,10 +23,10 @@ export function getApiUrl(path: string): string {
   return cleanPath
 }
 
-/**
- * Helper para hacer fetch a rutas de API.
- * Usa la cookie httpOnly como fuente de verdad para autenticación.
- */
+
+
+
+
 export async function apiFetch(
   path: string,
   options?: RequestInit
@@ -70,9 +70,9 @@ export async function apiFetch(
   }
 }
 
-/**
- * Helper para hacer fetch y parsear JSON.
- */
+
+
+
 export async function apiFetchJson<T = unknown>(
   path: string,
   options?: RequestInit

@@ -39,7 +39,7 @@ describe("POST /api/store/quote-requests", () => {
 
   it("returns 429 when rate limited", async () => {
     const ip = "10.0.0.1"
-    // Exhaust rate limit (8 attempts per 10 min window)
+
     for (let i = 0; i < 9; i++) {
       const req = makeRequest(JSON.stringify({ name: "Test" }), ip)
       await POST(req)

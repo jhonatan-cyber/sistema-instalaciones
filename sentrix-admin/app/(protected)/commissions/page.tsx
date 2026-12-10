@@ -45,7 +45,7 @@ export default function CommissionsPage() {
     handlePaymentSuccess,
   } = useCommissionsManagement();
 
-  // Verificar permisos
+
   if (!canView("commissions")) {
     return <NoPermission />;
   }

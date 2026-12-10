@@ -1,6 +1,6 @@
-/**
- * Utilidades para validación y limpieza de datos de usuario
- */
+
+
+
 
 export interface ValidUser {
   id: string;
@@ -15,9 +15,9 @@ export interface ValidUser {
   expiresAt?: string;
 }
 
-/**
- * Valida si un objeto de usuario tiene los campos mínimos requeridos
- */
+
+
+
 export function isValidUser(user: unknown): user is ValidUser {
   const u = user as Record<string, unknown> | null
   return (
@@ -30,22 +30,22 @@ export function isValidUser(user: unknown): user is ValidUser {
   );
 }
 
-/**
- * Lista de IDs problemáticos conocidos que necesitan corrección
- */
+
+
+
 const PROBLEMATIC_IDS = [
   "03f55ee8-2d59-425b-965f-e98598f3e285",
   "38857a1e-ea1e-4111-9a7e-10fe77eba085"
 ];
 
-/**
- * ID de usuario válido para usar como reemplazo
- */
+
+
+
 const FALLBACK_USER_ID = "eb1a4127-a188-40f1-85fd-1445ffa89bfb";
 
-/**
- * Corrige IDs de usuario problemáticos conocidos
- */
+
+
+
 export function correctProblematicUserId(user: ValidUser): ValidUser {
   if (PROBLEMATIC_IDS.includes(user.id)) {
     return {
@@ -56,9 +56,9 @@ export function correctProblematicUserId(user: ValidUser): ValidUser {
   return user;
 }
 
-/**
- * Limpia y valida datos de usuario desde localStorage
- */
+
+
+
 export function validateAndCleanUserData(storedUserData: string | null): ValidUser | null {
   if (!storedUserData) {
     return null;
@@ -66,15 +66,15 @@ export function validateAndCleanUserData(storedUserData: string | null): ValidUs
 
   try {
     const parsedUser = JSON.parse(storedUserData);
-    
+
     if (!isValidUser(parsedUser)) {
       return null;
     }
 
-    // Corregir IDs problemáticos
+
     const correctedUser = correctProblematicUserId(parsedUser);
-    
-    // Si se hizo una corrección, devolver el usuario corregido
+
+
     if (correctedUser.id !== parsedUser.id) {
       return correctedUser;
     }
@@ -85,14 +85,14 @@ export function validateAndCleanUserData(storedUserData: string | null): ValidUs
   }
 }
 
-/**
- * Limpia localStorage de datos de usuario inválidos
- */
+
+
+
 export function clearInvalidUserData(): void {
   try {
     const storedUser = localStorage.getItem("currentUser");
     const validUser = validateAndCleanUserData(storedUser);
-    
+
     if (!validUser) {
       localStorage.removeItem("currentUser");
     } else if (storedUser && validUser.id !== JSON.parse(storedUser).id) {

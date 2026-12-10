@@ -31,7 +31,7 @@ export function AssignOperatorsDialog({
     vehicle,
     onSuccess,
     onClose: () => onOpenChange(false),
-    operatorsOnly: true, // Nueva prop para indicar que solo se asignan operadores
+    operatorsOnly: true,
   });
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export function AssignOperatorsDialog({
                 </div>
               )}
             </div>
-            
+
             <OperatorSelector control={form.control} users={users} />
           </div>
         </form>

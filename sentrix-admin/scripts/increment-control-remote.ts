@@ -36,7 +36,7 @@ async function main() {
   const stockBefore = product.stock;
 
   const result = await prisma.$transaction(async (tx) => {
-    // Actualizar stock del producto
+
     const updatedProduct = await tx.product.update({
       where: {
         id: productId,
@@ -46,7 +46,7 @@ async function main() {
       },
     });
 
-    // Crear StockEntry
+
     const entry = await tx.stockEntry.create({
       data: {
         productId: productId,
@@ -63,7 +63,7 @@ async function main() {
       },
     });
 
-    // Sincronizar ProductBranchInventory
+
     if (product.catalogProductId) {
       const inventory = await tx.productBranchInventory.findFirst({
         where: {

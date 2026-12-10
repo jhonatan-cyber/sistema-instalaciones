@@ -1,8 +1,8 @@
-/**
- * Lazy Image Compression Module
- * Only loaded when user uploads images or uses PWA compression features
- * Reduces bundle by ~40-50KB
- */
+
+
+
+
+
 
 export async function loadImageCompression() {
   return import('browser-image-compression').then(m => m.default)
@@ -18,7 +18,7 @@ export async function compressImageLazy(
   }
 ) {
   const imageCompression = await loadImageCompression()
-  
+
   const compressionOptions = {
     maxSizeMB: options?.maxSizeMB ?? 1,
     maxWidthOrHeight: options?.maxWidthOrHeight ?? 1920,

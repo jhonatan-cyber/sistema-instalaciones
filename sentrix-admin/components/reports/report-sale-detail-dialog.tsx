@@ -20,7 +20,7 @@ import {
 import { useReactToPrint } from "react-to-print";
 import { toast } from "sonner";
 
-// Fila del listado del reporte de ventas (SalesData.salesList)
+
 export interface ReportSaleRow {
   id: string;
   date: string;
@@ -41,7 +41,7 @@ interface ReportSaleDetailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sale: ReportSaleRow | null;
-  // Ventas de la misma sucursal (visibles en el listado) para navegar
+
   branchSales?: ReportSaleRow[];
   onNavigate?: (sale: ReportSaleRow) => void;
 }
@@ -79,11 +79,11 @@ export function ReportSaleDetailDialog({
   branchSales,
   onNavigate,
 }: ReportSaleDetailDialogProps) {
-  const printRef = useRef<HTMLDivElement>(null);
+  const printRef = useRef<Element | Text | null | undefined>(null);
   const [, ] = useState(false);
 
-  // Lista navegable: las ventas de la misma sucursal; si no se proveen, solo
-  // la venta actual.
+
+
   const navigationSales =
     branchSales && branchSales.length > 0 ? branchSales : sale ? [sale] : [];
   const currentIndex = sale
@@ -99,7 +99,7 @@ export function ReportSaleDetailDialog({
   };
 
   const handlePrint = useReactToPrint({
-    // @ts-expect-error - react-to-print v3 uses contentRef but types might be mismatching
+
     contentRef: printRef,
   });
 
@@ -109,13 +109,13 @@ export function ReportSaleDetailDialog({
     try {
       toast.loading("Generando PDF...");
 
-      // Dynamic import de librerías pesadas
+
       const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
         import("jspdf"),
         import("html2canvas"),
       ]);
 
-      // Crear un iframe temporal para aislar los estilos
+
       const iframe = document.createElement("iframe");
       iframe.style.position = "absolute";
       iframe.style.top = "-9999px";
@@ -156,7 +156,7 @@ export function ReportSaleDetailDialog({
             `);
       iframeDoc.close();
 
-      // Esperar a que se carguen las imágenes dentro del iframe
+
       const images = iframeDoc.querySelectorAll("img");
       await Promise.all(
         Array.from(images).map((img) => {
@@ -168,7 +168,7 @@ export function ReportSaleDetailDialog({
         }),
       );
 
-      // Pequeño delay extra
+
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       const canvas = await html2canvas(iframeDoc.body, {
@@ -215,7 +215,7 @@ export function ReportSaleDetailDialog({
 
   if (!sale) return null;
 
-  // Estilos seguros para PDF (hexadecimales)
+
   const pdfStyles = {
     "--background": "#ffffff",
     "--foreground": "#0f172a",
@@ -290,9 +290,9 @@ export function ReportSaleDetailDialog({
       ]}
     >
       <div className="space-y-6">
-        {/* Vista en pantalla - NO se imprime */}
+
         <div className="print:hidden space-y-6">
-          {/* Desglose por sucursal — destacado */}
+
           <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-600/40 bg-emerald-50 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/40">
             <div className="flex min-w-0 items-center gap-3">
               <div className="shrink-0 rounded-lg bg-emerald-600 p-2 dark:bg-emerald-500/20">
@@ -308,7 +308,7 @@ export function ReportSaleDetailDialog({
             </Badge>
           </div>
 
-          {/* Información General */}
+
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <User className="h-4 w-4 text-muted-foreground" />
@@ -342,7 +342,7 @@ export function ReportSaleDetailDialog({
             </div>
           </div>
 
-          {/* Productos */}
+
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <Package className="h-4 w-4 text-muted-foreground" />
@@ -353,7 +353,7 @@ export function ReportSaleDetailDialog({
             </p>
           </div>
 
-          {/* Totales */}
+
           <div className="space-y-2 rounded-lg border bg-muted/40 p-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Subtotal</span>
@@ -386,9 +386,11 @@ export function ReportSaleDetailDialog({
           </div>
         </div>
 
-        {/* Vista de impresión - Solo se muestra al imprimir */}
+
         <div
-          ref={printRef}
+          ref={(element) => {
+            printRef.current = element;
+          }}
           className="hidden print:block p-12 bg-white text-slate-950"
           style={pdfStyles}
         >

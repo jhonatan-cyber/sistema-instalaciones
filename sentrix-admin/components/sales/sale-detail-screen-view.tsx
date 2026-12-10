@@ -24,7 +24,7 @@ export function SaleDetailScreenView({
 }: SaleDetailScreenViewProps) {
   return (
     <div className="print:hidden space-y-6">
-      {/* Información General */}
+
       <div className="space-y-4">
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
           <FileText className="h-5 w-5" />
@@ -70,7 +70,7 @@ export function SaleDetailScreenView({
         </div>
       </div>
 
-      {/* Detalle de Pagos — montos por método */}
+
       {isMixedPayment(sale) && (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
@@ -103,7 +103,7 @@ export function SaleDetailScreenView({
         </div>
       )}
 
-      {/* Información del Instalador */}
+
       {sale.installer && (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
@@ -149,7 +149,7 @@ export function SaleDetailScreenView({
         </div>
       )}
 
-      {/* Instalación Pendiente */}
+
       {sale.installationCost > 0 && !sale.installer && (
         <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
           <div className="flex items-start gap-3">
@@ -170,14 +170,14 @@ export function SaleDetailScreenView({
         </div>
       )}
 
-      {/* Productos */}
+
       <div className="space-y-4">
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
           <Package className="h-5 w-5" />
           Productos
         </h3>
 
-        {/* Vista de tabla para desktop */}
+
         <div className="hidden sm:block border rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[500px]">
@@ -250,7 +250,7 @@ export function SaleDetailScreenView({
           </div>
         </div>
 
-        {/* Vista de cards para móvil */}
+
         <div className="sm:hidden space-y-3">
           {sale.items?.map((item, index) => (
             <div key={index} className="border rounded-lg p-3 bg-card">
@@ -319,7 +319,7 @@ export function SaleDetailScreenView({
         </div>
       </div>
 
-      {/* Totales */}
+
       <div className="flex justify-end mt-6">
         <div className="w-full sm:w-96 space-y-2 border-t pt-4">
           <div className="flex justify-between text-xs sm:text-sm">
@@ -355,7 +355,7 @@ export function SaleDetailScreenView({
         </div>
       </div>
 
-      {/* Detalles y Notas */}
+
       {(sale.saleDetails || sale.installationDetails || sale.notes) && (
         <div className="space-y-4">
           {sale.saleDetails && (

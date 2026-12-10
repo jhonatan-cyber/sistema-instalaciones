@@ -32,7 +32,7 @@ export function PurchasesFilters({
                 <Card>
                     <CardContent className="p-4">
                         <div className="flex flex-col lg:flex-row gap-4 items-center">
-                            {/* Búsqueda principal */}
+
                             <div className="relative flex-1 w-full lg:w-auto">
                         <label htmlFor="search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
                         <div className="relative mt-1">
@@ -56,7 +56,7 @@ export function PurchasesFilters({
                         </div>
                     </div>
 
-                    {/* Filtros en dos columnas en mobile */}
+
                     <div className="grid grid-cols-2 gap-2 w-full lg:w-auto lg:flex lg:flex-wrap lg:items-center">
                         <div className="flex flex-col gap-1 min-w-[140px]">
                             <label htmlFor="status-filter" className="text-xs font-medium text-muted-foreground">Estado:</label>
@@ -71,7 +71,7 @@ export function PurchasesFilters({
                                     <SelectItem value="parcial">Parciales</SelectItem>
                                     <SelectItem value="pagada">Pagadas</SelectItem>
                                     <SelectItem value="anulada">Anuladas</SelectItem>
-                                    {/* Legacy filters for backward compatibility */}
+
                                     <SelectItem value="pendiente">Pendientes (legacy)</SelectItem>
                                     <SelectItem value="finalizado">Finalizadas (legacy)</SelectItem>
                                     <SelectItem value="cancelada">Canceladas (legacy)</SelectItem>
@@ -119,7 +119,7 @@ export function PurchasesFilters({
             </div>
             <div className="md:hidden space-y-3">
                 <div className="flex flex-col gap-3">
-                    {/* Búsqueda principal */}
+
                     <div className="relative flex-1 w-full">
                         <label htmlFor="search-input" className="text-xs font-medium text-muted-foreground">Buscar:</label>
                         <div className="relative mt-1">
@@ -142,7 +142,7 @@ export function PurchasesFilters({
                             )}
                         </div>
                     </div>
-                    {/* Filtros en dos columnas en mobile */}
+
                     <div className="grid grid-cols-2 gap-2 w-full">
                         <div className="flex flex-col gap-1">
                             <label htmlFor="status-filter" className="text-xs font-medium text-muted-foreground">Estado:</label>
@@ -157,7 +157,7 @@ export function PurchasesFilters({
                                     <SelectItem value="parcial">Parciales</SelectItem>
                                     <SelectItem value="pagada">Pagadas</SelectItem>
                                     <SelectItem value="anulada">Anuladas</SelectItem>
-                                    {/* Legacy filters */}
+
                                     <SelectItem value="pendiente">Pendientes (legacy)</SelectItem>
                                     <SelectItem value="finalizado">Finalizadas (legacy)</SelectItem>
                                     <SelectItem value="cancelada">Canceladas (legacy)</SelectItem>

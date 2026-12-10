@@ -657,11 +657,11 @@ export class PrismaProductQueryRepository {
       ...activityLogs.map((log) => {
         const metadata = (typeof log.metadata === "string" ? JSON.parse(log.metadata) : log.metadata) || {}
         const isCreate = log.action === "PRODUCT_CREATED"
-        
+
         let qty = 0
         let dir: "in" | "out" | "neutral" = "neutral"
         let diffDetails = ""
-        
+
         if (!isCreate && metadata.newValues && metadata.oldValues) {
           const oldStock = metadata.oldValues.stock ?? 0
           const newStock = metadata.newValues.stock ?? 0
@@ -669,7 +669,7 @@ export class PrismaProductQueryRepository {
             qty = Math.abs(newStock - oldStock)
             dir = newStock > oldStock ? "in" : "out"
           }
-          
+
           const changedFields: string[] = []
           const fields = ["name", "code", "purchasePrice", "salePrice", "minimumStock"]
           const labels: Record<string, string> = {
@@ -679,7 +679,7 @@ export class PrismaProductQueryRepository {
             salePrice: "Precio Venta",
             minimumStock: "Stock Mínimo"
           }
-          
+
           for (const field of fields) {
             const oldVal = metadata.oldValues[field]
             const newVal = metadata.newValues[field]
@@ -691,7 +691,7 @@ export class PrismaProductQueryRepository {
             diffDetails = changedFields.join(" | ")
           }
         }
-        
+
         return {
           id: `log-${log.id}`,
           occurredAt: log.timestamp.toISOString(),
@@ -707,7 +707,7 @@ export class PrismaProductQueryRepository {
       }),
     ]
 
-    // Synthesize creation log if not present and product.createdAt is set
+
     const hasCreationLog = activityLogs.some((log) => log.action === "PRODUCT_CREATED")
     if (!hasCreationLog && product.createdAt) {
       history.push({
@@ -834,7 +834,7 @@ export class PrismaCreateProductRepository {
         code,
         name: input.name,
         categoryId: input.categoryId,
-        parentId: input.parentId, // Agregar parentId
+        parentId: input.parentId,
         purchasePrice: input.purchasePrice ?? 0,
         salePrice: input.salePrice,
         minimumStock: input.minimumStock ?? 0,
@@ -923,7 +923,7 @@ export class PrismaUpdateProductRepository {
 
     const newCode = input.code || currentProduct.code
 
-    // Validate code uniqueness if changed
+
     if (input.code) {
       const existingCatalog = await prisma.productCatalog.findFirst({
         where: {
@@ -1024,7 +1024,7 @@ export class PrismaUpdateProductRepository {
         },
       })
 
-      // Sync sibling branches
+
       if (currentProduct.catalogProductId) {
         await tx.product.updateMany({
           where: {
@@ -1035,7 +1035,7 @@ export class PrismaUpdateProductRepository {
         })
       }
 
-      // Sync catalog state for previous catalog
+
       if (currentProduct.catalogProductId && currentProduct.catalogProductId !== catalog.id) {
         await syncCatalogBranchInventory(
           tx,
@@ -1045,7 +1045,7 @@ export class PrismaUpdateProductRepository {
         await syncCatalogStateFromLegacy(tx, currentProduct.catalogProductId)
       }
 
-      // Sync all sibling branches for new catalog
+
       const siblingBranches = await tx.product.findMany({
         where: { catalogProductId: catalog.id },
         select: { branchId: true },
@@ -1173,7 +1173,7 @@ export class PrismaUpdateProductRepository {
   }
 
   async toggleActive(id: string, _active: boolean): Promise<ProductResponse> {
-    // Simplified placeholder - full logic in route
+
     const product = await prisma.product.findUnique({
       where: { id },
       include: {

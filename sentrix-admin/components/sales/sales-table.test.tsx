@@ -65,20 +65,20 @@ describe("SalesTable", () => {
   it("renderiza las ventas con sus datos formateados", () => {
     render(<SalesTable {...baseProps} sales={[completedSale, pendingSale]} />)
 
-    // Datos de la venta completada
+
     expect(screen.getByText("01/08/2026")).toBeInTheDocument()
     expect(screen.getByText("Ana Gómez")).toBeInTheDocument()
     expect(screen.getByText("70000000")).toBeInTheDocument()
     expect(screen.getByText("Sucursal Centro")).toBeInTheDocument()
     expect(screen.getByText("Av. Blanco Galindo")).toBeInTheDocument()
-    expect(screen.getByText("Bs 100")).toBeInTheDocument() // subtotal
-    expect(screen.getByText("Bs 16")).toBeInTheDocument() // IVA
-    expect(screen.getByText("-Bs 10")).toBeInTheDocument() // descuento
-    expect(screen.getByText("Bs 106")).toBeInTheDocument() // total
+    expect(screen.getByText("Bs 100")).toBeInTheDocument()
+    expect(screen.getByText("Bs 16")).toBeInTheDocument()
+    expect(screen.getByText("-Bs 10")).toBeInTheDocument()
+    expect(screen.getByText("Bs 106")).toBeInTheDocument()
     expect(screen.getByText("Efectivo")).toBeInTheDocument()
     expect(screen.getByText("Completada")).toBeInTheDocument()
 
-    // Datos de la venta pendiente (cliente manual, sin sucursal, sin descuento)
+
     expect(screen.getByText("Juan Pérez")).toBeInTheDocument()
     expect(screen.getByText("Sin sucursal")).toBeInTheDocument()
     expect(screen.getByText("QR")).toBeInTheDocument()
@@ -127,7 +127,7 @@ describe("SalesTable", () => {
 
     const row = screen.getByText("Completada").closest("tr")!
     const buttons = within(row).getAllByRole("button")
-    // Editar, ver, anular
+
     expect(buttons).toHaveLength(3)
 
     await user.click(buttons[0])
@@ -156,7 +156,7 @@ describe("SalesTable", () => {
       />,
     )
     const row = screen.getByText("Completada").closest("tr")!
-    // Solo queda el botón de editar
+
     expect(within(row).getAllByRole("button")).toHaveLength(1)
   })
 })

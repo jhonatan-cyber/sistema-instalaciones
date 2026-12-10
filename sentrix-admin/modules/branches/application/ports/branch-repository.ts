@@ -1,4 +1,4 @@
-// Repository interfaces for Branch module
+
 
 import type { BranchInput } from "../../domain/branch"
 

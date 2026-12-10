@@ -38,7 +38,7 @@ export default function ProtectedLayout({
   const reduceMotion = useReducedMotion();
   const isInitialized = useRef(false);
 
-  // Memoizar funciones para evitar re-renders
+
   const toggleSidebar = useCallback(() => {
     const newState = !sidebarOpen;
     setSidebarOpen(newState);
@@ -64,27 +64,27 @@ export default function ProtectedLayout({
     setSidebarOpen(false);
   }, []);
 
-  // PWA Analytics tracking
+
   usePWATracking();
 
-  // Inicializar sistema y limpiar datos inválidos - solo una vez
+
   useEffect(() => {
     if (typeof window !== "undefined" && !isInitialized.current) {
       isInitialized.current = true;
-      clearInvalidUserData(); // Limpiar datos de usuario inválidos al cargar
+      clearInvalidUserData();
     }
   }, []);
 
-  // Manejar redirección - solo cuando sea necesario
+
   useEffect(() => {
-    // Evitar múltiples redirecciones
+
     if (!isLoading && !user && !hasRedirected.current) {
       hasRedirected.current = true;
       router.replace("/login");
     }
   }, [user, isLoading, router]);
 
-  // Memoizar el contenido de carga
+
   const loadingContent = useMemo(() => (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-2">
@@ -94,7 +94,7 @@ export default function ProtectedLayout({
     </div>
   ), []);
 
-  // Memoizar el overlay del sidebar
+
   const sidebarOverlay = useMemo(() => (
     sidebarOpen && (
       <button
@@ -122,7 +122,7 @@ export default function ProtectedLayout({
   }
 
   if (!user) {
-    return null; // Evitar flash de contenido antes de redirigir
+    return null;
   }
 
   return (
@@ -134,16 +134,16 @@ export default function ProtectedLayout({
       }}
     >
       <a href="#main-content" className="sr-only z-[100] rounded-md bg-background px-4 py-2 focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:ring-2 focus:ring-ring">Saltar al contenido principal</a>
-      {/* Escáner global de códigos de barras */}
+
       <GlobalBarcodeScanner />
 
-      {/* PWA Install Prompt */}
+
       <PWAInstallPrompt />
 
       <Sidebar isOpen={sidebarOpen} setIsOpen={closeSidebar} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
       <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden px-2 pt-2">
-        <AppHeader 
-          onMenuClick={handleMenuClick} 
+        <AppHeader
+          onMenuClick={handleMenuClick}
           hidden={hideNavbar}
           onShow={handleShow}
           onToggleSidebarCollapse={() => setSidebarCollapsed((s) => !s)}
@@ -176,7 +176,7 @@ export default function ProtectedLayout({
           </div>
         </main>
       </div>
-      {/* Overlay para cerrar sidebar en móvil */}
+
       {sidebarOverlay}
       <Dialog open={sessionExpiredOpen}>
         <DialogContent className="max-w-md" showCloseButton={false}>

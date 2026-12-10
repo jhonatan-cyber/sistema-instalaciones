@@ -58,7 +58,7 @@ export function QuotationProductsSection({
 }: QuotationProductsSectionProps) {
   return (
     <>
-{/* Productos a cotizar */}
+
 <div className="space-y-4">
   <div className="flex items-center gap-2 pb-2 border-b">
     <Package className="h-4 w-4 text-muted-foreground" />
@@ -83,7 +83,7 @@ export function QuotationProductsSection({
         key={field.id}
         className="rounded-xl border bg-card/80 p-4 shadow-sm"
       >
-        {/* Inputs en una sola línea horizontal con labels encima */}
+
         <div className="flex flex-col md:flex-row gap-3 items-end">
           <div className="w-full md:flex-2">
             <FormLabel className="text-sm font-medium mb-2 block">
