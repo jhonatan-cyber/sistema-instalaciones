@@ -48,7 +48,7 @@ tres comandos de verificación en verde.
 | 4 | Regla `no-unused-vars` + 604 avisos | ~1 día | 🟢 Hecho (604 → 0) |
 | 5 | Imágenes / rendimiento | ~1 día | 🟢 Hecho (`next/image` + optimización activa y medida; piloto Server Component en `/dashboard`, ver §10.1) |
 | 6 | Consolidación estructural | 1–2 semanas | 🟡 Parcial: el «islote» `products-catalog` no está muerto; resto pendiente |
-| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151), sale-detail-dialog (297) y PWA DB (83) troceados <400; `prisma-order-repository` iniciado (adaptador aún 1.090 líneas), `mobile-api` reducido a 296 líneas y dividido en cinco módulos (<400); `quotations-view` reducido a 375 líneas con listado (208), formulario (388), selector de productos (146), hook del catálogo (167) y hook del formulario (372) extraídos; `lib/api` pasa de 1.181 a 1.071 líneas con reescritura de imágenes extraída, aún >400; checkout pendiente |
+| 7 | Trocear monolitos | 2–3 semanas | 🟡 Parcial: schedule (118), product (206), quotation-form (151), sale-detail-dialog (297) y PWA DB (83) troceados <400; `prisma-order-repository` iniciado (adaptador aún 1.090 líneas), `mobile-api` reducido a 296 líneas y dividido en cinco módulos (<400); `quotations-view` reducido a 375 líneas con listado (208), formulario (388), selector de productos (146), hook del catálogo (167) y hook del formulario (372) extraídos; `lib/api` reducido a 834 líneas, con URL de imágenes (130), normalizadores (276) y normalizador de productos (236) extraídos; checkout pendiente |
 
 ---
 
@@ -401,7 +401,7 @@ Orden sugerido (mayor a menor impacto):
 - [ ] `sentrix-admin/.../prisma-order-repository.ts` — 1.249 → 1.090; helpers de mapeo, metadatos y voucher extraídos, quedan los adaptadores/transacciones
 - [x] `sentrix-app/src/features/.../quotations-view.tsx` — 1.558 → 375; estilos (392), componentes (315), fecha (205), utilidades (35), picker (146), diálogos (291), pantalla del formulario (388), paso de productos (146), modelo (65), hook del catálogo (167), listado (208) y hook del formulario (372) extraídos; todos <400
 - [x] `sentrix-app/src/.../mobile-api.ts` — 1.187 → 296; ventas/cotizaciones, caja/gastos, catálogo y administración extraídos a `mobile-api-sales.ts`, `mobile-api-cash.ts`, `mobile-api-catalog.ts`, `mobile-api-management.ts` y `mobile-api-branches-brands.ts` (todos <400)
-- [ ] `sentrix-ecomerce/lib/api.ts` — 1.181 → 1.071; reescritura de URLs de imágenes extraída a `api-image-urls.ts` (120); fachada aún >400
+- [ ] `sentrix-ecomerce/lib/api.ts` — 1.181 → 834; URL de imágenes extraída a `api-image-urls.ts` (130), normalizadores a `api-normalizers.ts` (276) y productos a `api-product-normalizer.ts` (236); fachada aún >400
 - [ ] `sentrix-ecomerce/app/checkout/page.tsx` — 992
 
 Meta: ningún archivo > 400 líneas salvo generados/migraciones.
@@ -457,7 +457,8 @@ Meta: ningún archivo > 400 líneas salvo generados/migraciones.
 | 2026-12-10 | 7 | Se extraen el asistente de cotización (`quotation-form-screen.tsx`, 388 líneas), su paso de productos (146), el modelo del borrador (65) y la búsqueda/paginación del catálogo (`use-quotation-products.ts`, 167); `quotations-view.tsx` baja de 954 a 766 líneas y conserva los exports y callbacks | — | App: `typecheck`, lint sin errores ni avisos, Prettier en los cinco módulos y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
 | 2026-12-10 | 7 | Extraída la presentación del listado, filtros, métricas, carga/vacío y tarjetas a `quotation-list-screen.tsx` (208 líneas); `quotations-view.tsx` baja de 766 a 637 y conserva el estado de visibilidad y las callbacks | — | App: typecheck, lint, Prettier y `git diff --check` OK; tests no ejecutados por instrucción de `AGENTS.md` |
 | 2026-12-10 | 7 | Se traslada la carga de clientes, estado y acciones del formulario a `use-quotation-form.ts` (372 líneas), se separan los totales de conversión en el modelo; `quotations-view.tsx` baja de 637 a 375 | — | App: typecheck, lint sin advertencias y Prettier OK; tests omitidos por instrucción de `AGENTS.md` |
-| 2026-12-10 | 7 | Se extrae la reescritura de URLs de imágenes a `api-image-urls.ts` (120 líneas); `lib/api.ts` baja de 1.181 a 1.071 y sigue exportando `rewriteImageUrl` por la ruta pública | — | Ecommerce: type-check, lint, Prettier, `api.test.ts` 25/25 y `api-catalog.test.ts` 16/16 OK; fachada y otros monolitos siguen pendientes |
+| 2026-12-10 | 7 | Se extrae la reescritura de URLs de imágenes a `api-image-urls.ts` (130 líneas); `lib/api.ts` baja de 1.181 a 1.071 y sigue exportando `rewriteImageUrl` por la ruta pública | — | Ecommerce: type-check, lint, Prettier, `api.test.ts` 25/25 y `api-catalog.test.ts` 16/16 OK; fachada y otros monolitos siguen pendientes |
+| 2026-12-10 | 7 | Se extraen los normalizadores de respuestas a `api-normalizers.ts` (276 líneas) y `api-product-normalizer.ts` (236); `lib/api.ts` baja a 834 líneas y mantiene sus endpoints/fachada pública | — | Ecommerce: `api.test.ts` 25/25, `api-catalog.test.ts` 16/16, type-check, lint y Prettier OK |
 
 ---
 
