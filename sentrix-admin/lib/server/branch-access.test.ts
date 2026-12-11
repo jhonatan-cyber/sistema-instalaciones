@@ -24,14 +24,27 @@ beforeEach(() => {
   mocks.purchase.mockResolvedValue({ branchId: "branch-2" });
 });
 describe("branch access", () => {
-  it("allows trusted administrator context and staff access to their branch", async () => {
+  it("allows a persisted administrator and staff access to their branch", async () => {
+    mocks.user.mockResolvedValueOnce({
+      branchId: null,
+      role: { name: "admin" },
+    });
     await expect(
       getBranchScope({ userId: "admin", userRole: "admin" }),
-    ).resolves.toMatchObject({ isAdmin: true });
-    expect(mocks.user).not.toHaveBeenCalled();
+    ).resolves.toMatchObject({ isAdmin: true, branchId: null });
+    expect(mocks.user).toHaveBeenCalledTimes(1);
     await expect(
       requireResourceBranchAccess({ userId: "staff" }, "sale", "sale"),
     ).resolves.toBeUndefined();
+  });
+  it("uses the persisted role when the caller provides a different role", async () => {
+    await expect(
+      getBranchScope({ userId: "staff", userRole: "admin" }),
+    ).resolves.toMatchObject({ isAdmin: false, branchId: "branch-1" });
+    expect(mocks.user).toHaveBeenCalledWith({
+      where: { id: "staff" },
+      select: { branchId: true, role: { select: { name: true } } },
+    });
   });
   it("denies access to another branch", async () => {
     await expect(

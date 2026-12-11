@@ -1,36 +1,41 @@
-type UnknownRecord = Record<string, unknown>
+type UnknownRecord = Record<string, unknown>;
 
 function asRecord(value: unknown): UnknownRecord {
-  return value && typeof value === "object" ? (value as UnknownRecord) : {}
+  return value && typeof value === "object" ? (value as UnknownRecord) : {};
 }
 
 function asArray(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : []
+  return Array.isArray(value) ? value : [];
 }
 
 function getField(value: unknown, key: string) {
-  return asRecord(value)[key]
+  return asRecord(value)[key];
 }
 
 function normalizeNumber(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value) ? value : 0
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
 function normalizeText(value: unknown, fallback: string) {
-  return typeof value === "string" && value.trim().length > 0 ? value : fallback
+  return typeof value === "string" && value.trim().length > 0
+    ? value
+    : fallback;
 }
 
-function sortByStringKey<T extends Record<string, unknown>>(items: T[], key: keyof T) {
+function sortByStringKey<T extends Record<string, unknown>>(
+  items: T[],
+  key: keyof T,
+) {
   return [...items].sort((a, b) =>
     String(a[key] ?? "").localeCompare(String(b[key] ?? "")),
-  )
+  );
 }
 
 export function presentDashboardFinancialSummary(summary: unknown) {
-  const summaryRecord = asRecord(summary)
-  const expenses = asRecord(summaryRecord.expenses)
-  const inventory = asRecord(summaryRecord.inventory)
-  const sales = asRecord(summaryRecord.sales)
+  const summaryRecord = asRecord(summary);
+  const expenses = asRecord(summaryRecord.expenses);
+  const inventory = asRecord(summaryRecord.inventory);
+  const sales = asRecord(summaryRecord.sales);
 
   return {
     expenses: {
@@ -47,11 +52,11 @@ export function presentDashboardFinancialSummary(summary: unknown) {
       profit: normalizeNumber(sales.profit),
       profitPercentage: normalizeNumber(sales.profitPercentage),
     },
-  }
+  };
 }
 
 export function presentDashboardStats(stats: unknown) {
-  const statsRecord = asRecord(stats)
+  const statsRecord = asRecord(stats);
 
   return {
     todaySalesTotal: normalizeNumber(statsRecord.todaySalesTotal),
@@ -63,18 +68,28 @@ export function presentDashboardStats(stats: unknown) {
     })),
     totalProducts: normalizeNumber(statsRecord.totalProducts),
     lowStockCount: normalizeNumber(statsRecord.lowStockCount),
-    pendingCommissionsTotal: normalizeNumber(statsRecord.pendingCommissionsTotal),
-    pendingCommissionsCount: normalizeNumber(statsRecord.pendingCommissionsCount),
+    pendingCommissionsTotal: normalizeNumber(
+      statsRecord.pendingCommissionsTotal,
+    ),
+    pendingCommissionsCount: normalizeNumber(
+      statsRecord.pendingCommissionsCount,
+    ),
     recentSales: asArray(statsRecord.recentSales).map((item) => ({
       id: normalizeText(getField(item, "id"), ""),
       date: normalizeText(getField(item, "date"), ""),
       clientId: (() => {
-        const value = getField(item, "clientId")
-        return typeof value === "string" && value.length > 0 ? value : null
+        const value = getField(item, "clientId");
+        return typeof value === "string" && value.length > 0 ? value : null;
       })(),
-      clientName: normalizeText(getField(item, "clientName"), "Cliente no encontrado"),
+      clientName: normalizeText(
+        getField(item, "clientName"),
+        "Cliente no encontrado",
+      ),
       sellerUserId: normalizeText(getField(item, "sellerUserId"), ""),
-      sellerName: normalizeText(getField(item, "sellerName"), "Vendedor no encontrado"),
+      sellerName: normalizeText(
+        getField(item, "sellerName"),
+        "Vendedor no encontrado",
+      ),
       subtotal: normalizeNumber(getField(item, "subtotal")),
       tax: normalizeNumber(getField(item, "tax")),
       discount: normalizeNumber(getField(item, "discount")),
@@ -93,8 +108,8 @@ export function presentDashboardStats(stats: unknown) {
       name: normalizeText(getField(item, "name"), "Desconocido"),
       category: normalizeText(getField(item, "category"), "Sin categoria"),
       categoryId: (() => {
-        const value = getField(item, "categoryId")
-        return typeof value === "string" && value.length > 0 ? value : null
+        const value = getField(item, "categoryId");
+        return typeof value === "string" && value.length > 0 ? value : null;
       })(),
       purchasePrice: normalizeNumber(getField(item, "purchasePrice")),
       salePrice: normalizeNumber(getField(item, "salePrice")),
@@ -102,12 +117,17 @@ export function presentDashboardStats(stats: unknown) {
       minimumStock: normalizeNumber(getField(item, "minimumStock")),
       unit: normalizeText(getField(item, "unit"), "unidad"),
       supplierId: null,
-      supplierName: normalizeText(getField(item, "supplierName"), "Sin sucursal"),
+      supplierName: normalizeText(
+        getField(item, "supplierName"),
+        "Sin sucursal",
+      ),
       createdAt: normalizeText(getField(item, "createdAt"), ""),
     })),
     operationalAlerts: asArray(statsRecord.operationalAlerts).map((item) => ({
       id: normalizeText(getField(item, "id"), ""),
-      severity: ["high", "medium", "info"].includes(String(getField(item, "severity")))
+      severity: ["high", "medium", "info"].includes(
+        String(getField(item, "severity")),
+      )
         ? (getField(item, "severity") as "high" | "medium" | "info")
         : "info",
       title: normalizeText(getField(item, "title"), ""),
@@ -115,11 +135,11 @@ export function presentDashboardStats(stats: unknown) {
       href: normalizeText(getField(item, "href"), ""),
       metric: normalizeNumber(getField(item, "metric")),
     })),
-  }
+  };
 }
 
 export function presentDashboardCharts(charts: unknown) {
-  const chartsRecord = asRecord(charts)
+  const chartsRecord = asRecord(charts);
 
   return {
     salesByDay: sortByStringKey(
@@ -151,75 +171,12 @@ export function presentDashboardCharts(charts: unknown) {
       })),
       "method",
     ),
-  }
-}
-
-export function presentReportsAnalytics(analytics: unknown) {
-  const analyticsRecord = asRecord(analytics)
-  const withdrawalStats = asRecord(analyticsRecord.withdrawalStats)
-
-  return {
-    customerRetention: normalizeNumber(analyticsRecord.customerRetention),
-    averageOrderValue: normalizeNumber(analyticsRecord.averageOrderValue),
-    conversionRate: normalizeNumber(analyticsRecord.conversionRate),
-    topSellingHours: sortByStringKey(
-      asArray(analyticsRecord.topSellingHours).map((item) => ({
-        hour: normalizeText(getField(item, "hour"), "00:00"),
-        sales: normalizeNumber(getField(item, "sales")),
-      })),
-      "hour",
-    ),
-    salesTrend: sortByStringKey(
-      asArray(analyticsRecord.salesTrend).map((item) => ({
-        date: normalizeText(getField(item, "date"), ""),
-        sales: normalizeNumber(getField(item, "sales")),
-        forecast: normalizeNumber(getField(item, "forecast")),
-      })),
-      "date",
-    ),
-    customerSegments: sortByStringKey(
-      asArray(analyticsRecord.customerSegments).map((item) => ({
-        segment: normalizeText(getField(item, "segment"), "Sin segmento"),
-        count: normalizeNumber(getField(item, "count")),
-        value: normalizeNumber(getField(item, "value")),
-      })),
-      "segment",
-    ),
-    productPerformance: asArray(analyticsRecord.productPerformance)
-      .map((item) => ({
-        product: normalizeText(getField(item, "product"), "Desconocido"),
-        sales: normalizeNumber(getField(item, "sales")),
-        profit: normalizeNumber(getField(item, "profit")),
-        stock: normalizeNumber(getField(item, "stock")),
-        quantity: normalizeNumber(getField(item, "quantity")),
-      }))
-      .sort((a, b) => b.sales - a.sales),
-    branchPerformance: sortByStringKey(
-      asArray(analyticsRecord.branchPerformance).map((item) => ({
-        branch: normalizeText(getField(item, "branch"), "Sin sucursal"),
-        sales: normalizeNumber(getField(item, "sales")),
-        customers: normalizeNumber(getField(item, "customers")),
-        orders: normalizeNumber(getField(item, "orders")),
-      })),
-      "branch",
-    ),
-    withdrawalStats: {
-      total: normalizeNumber(withdrawalStats.total),
-      items: normalizeNumber(withdrawalStats.items),
-      byReason: sortByStringKey(
-        asArray(withdrawalStats.byReason).map((item) => ({
-          reason: normalizeText(getField(item, "reason"), "Sin motivo"),
-          quantity: normalizeNumber(getField(item, "quantity")),
-        })),
-        "reason",
-      ),
-    },
-  }
+  };
 }
 
 export function presentReportsFinancial(report: unknown) {
-  const reportRecord = asRecord(report)
-  const comparison = asRecord(reportRecord.comparison)
+  const reportRecord = asRecord(report);
+  const comparison = asRecord(reportRecord.comparison);
 
   return {
     totalIncome: normalizeNumber(reportRecord.totalIncome),
@@ -278,11 +235,11 @@ export function presentReportsFinancial(report: unknown) {
             profitMargin: normalizeNumber(comparison.profitMargin),
           }
         : undefined,
-  }
+  };
 }
 
 export function presentReportsInventory(report: unknown) {
-  const reportRecord = asRecord(report)
+  const reportRecord = asRecord(report);
 
   return {
     totalProducts: normalizeNumber(reportRecord.totalProducts),
@@ -348,13 +305,13 @@ export function presentReportsInventory(report: unknown) {
       }))
       .sort((a, b) => b.revenue90d - a.revenue90d),
     comparison: (() => {
-      const comp = asRecord(reportRecord.comparison)
-      if (!comp || Object.keys(comp).length === 0) return undefined
+      const comp = asRecord(reportRecord.comparison);
+      if (!comp || Object.keys(comp).length === 0) return undefined;
       return {
         totalSoldQty: normalizeNumber(comp.totalSoldQty),
         totalRevenue: normalizeNumber(comp.totalRevenue),
         totalProfit: normalizeNumber(comp.totalProfit),
-      }
+      };
     })(),
     productList: sortByStringKey(
       asArray(reportRecord.productList).map((item) => ({
@@ -372,12 +329,12 @@ export function presentReportsInventory(report: unknown) {
       })),
       "name",
     ),
-  }
+  };
 }
 
 export function presentReportsSales(report: unknown) {
-  const reportRecord = asRecord(report)
-  const comparison = asRecord(reportRecord.comparison)
+  const reportRecord = asRecord(report);
+  const comparison = asRecord(reportRecord.comparison);
 
   return {
     totalSales: normalizeNumber(reportRecord.totalSales),
@@ -438,7 +395,10 @@ export function presentReportsSales(report: unknown) {
         client: normalizeText(getField(item, "client"), "Sin cliente"),
         seller: normalizeText(getField(item, "seller"), "Sin vendedor"),
         branch: normalizeText(getField(item, "branch"), "Sin sucursal"),
-        paymentMethod: normalizeText(getField(item, "paymentMethod"), "efectivo"),
+        paymentMethod: normalizeText(
+          getField(item, "paymentMethod"),
+          "efectivo",
+        ),
         payments: asArray(getField(item, "payments")).map((payment) => ({
           method: normalizeText(getField(payment, "method"), "efectivo"),
           amount: normalizeNumber(getField(payment, "amount")),
@@ -461,33 +421,35 @@ export function presentReportsSales(report: unknown) {
             totalCustomers: normalizeNumber(comparison.totalCustomers),
           }
         : undefined,
-  }
+  };
 }
 
 export function presentAdaptiveDashboard(stats: Record<string, unknown>) {
-  const normalizedStats: Record<string, unknown> = {}
+  const normalizedStats: Record<string, unknown> = {};
 
   for (const [module, value] of Object.entries(stats)) {
     if (!value || typeof value !== "object") {
-      continue
+      continue;
     }
 
     normalizedStats[module] = Object.fromEntries(
       Object.entries(value).map(([key, fieldValue]) => {
         if (typeof fieldValue === "number") {
-          return [key, normalizeNumber(fieldValue)]
+          return [key, normalizeNumber(fieldValue)];
         }
 
         if (typeof fieldValue === "string") {
-          return [key, normalizeText(fieldValue, "")]
+          return [key, normalizeText(fieldValue, "")];
         }
 
-        return [key, fieldValue]
+        return [key, fieldValue];
       }),
-    )
+    );
   }
 
   return Object.fromEntries(
-    Object.entries(normalizedStats).sort(([left], [right]) => left.localeCompare(right)),
-  )
+    Object.entries(normalizedStats).sort(([left], [right]) =>
+      left.localeCompare(right),
+    ),
+  );
 }

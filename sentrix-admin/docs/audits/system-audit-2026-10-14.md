@@ -108,7 +108,7 @@ Corrección recomendada: definir el permiso en el catálogo y la interfaz de rol
 
 ### 11. Medio: «Guardar Todo» informa éxito sin confirmar el guardado
 
-[Configuraciones](D:/DEV/somme.com/somme/app/(protected)/settings/page.tsx:47).
+[Configuraciones](<D:/DEV/somme.com/somme/app/(protected)/settings/page.tsx:47>).
 
 El botón emite un evento, espera 1,2 segundos y muestra éxito. No recibe los resultados de las solicitudes; los errores de los componentes no se propagan a este bloque. Además, las pestañas no activas normalmente no están montadas y no reciben el evento.
 
@@ -138,22 +138,41 @@ Corrección recomendada: coordinar promesas de guardado y mostrar éxito únicam
 
 Se implementaron correcciones para los 11 hallazgos:
 
-| Hallazgo | Corrección |
-| --- | --- |
-| Recuperación por correo/CI | El endpoint público está retirado (HTTP 410). El login indica solicitar recuperación administrativa. Usuarios permite establecer una contraseña nueva, valida su fortaleza y revoca sesiones al guardarla. Cambiar el CI ya no cambia la contraseña. |
-| Roles y operaciones sin autorización | Las rutas internas identificadas requieren permisos antes de ejecutar sus operaciones. También se protegieron la invalidación de sesiones y los diagnósticos internos. |
-| Datos internos expuestos | Las consultas requieren sesión y permisos. Los precios de compra se omiten para usuarios que no son administradores. |
-| Configuración de la tienda | Se espera la comprobación de sesión y se exige `settings:edit` para cambios. Las actualizaciones parciales conservan los valores omitidos, incluido el QR. |
-| Stock negativo | Los descuentos son atómicos y están condicionados a existencias suficientes. Se verificó rollback y competencia entre ventas simultáneas. |
-| Totales y pagos | Se calculan y validan importes con aritmética decimal, tanto al crear como al editar. Los subtotales de líneas se recalculan; los pagos guardados y el ledger permanecen consistentes con el total. |
-| Productos de otra sucursal | Se verifica la pertenencia y el estado activo del producto. Las rutas de ventas y compras verifican la sucursal del usuario sin continuar cuando falla la verificación. El cuerpo de la petición no puede sustituir el ID de venta de la URL. |
-| Validación de productos | Creación y actualización comparten esquema en el servidor: precios finitos y válidos, stock entero no negativo y fechas válidas. |
-| Precio público para cotizar | Usa la misma transformación de precio de cliente que la tienda, con el multiplicador global vigente. Solo publica productos activos. |
-| Permiso inexistente | `settings:view` y `settings:edit` están definidos y disponibles en el formulario de roles. |
-| Guardado global engañoso | Se retiró «Guardar Todo». Cada sección confirma su propia operación mediante su botón de guardado. |
+| Hallazgo                             | Corrección                                                                                                                                                                                                                                           |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Recuperación por correo/CI           | El endpoint público está retirado (HTTP 410). El login indica solicitar recuperación administrativa. Usuarios permite establecer una contraseña nueva, valida su fortaleza y revoca sesiones al guardarla. Cambiar el CI ya no cambia la contraseña. |
+| Roles y operaciones sin autorización | Las rutas internas identificadas requieren permisos antes de ejecutar sus operaciones. También se protegieron la invalidación de sesiones y los diagnósticos internos.                                                                               |
+| Datos internos expuestos             | Las consultas requieren sesión y permisos. Los precios de compra se omiten para usuarios que no son administradores.                                                                                                                                 |
+| Configuración de la tienda           | Se espera la comprobación de sesión y se exige `settings:edit` para cambios. Las actualizaciones parciales conservan los valores omitidos, incluido el QR.                                                                                           |
+| Stock negativo                       | Los descuentos son atómicos y están condicionados a existencias suficientes. Se verificó rollback y competencia entre ventas simultáneas.                                                                                                            |
+| Totales y pagos                      | Se calculan y validan importes con aritmética decimal, tanto al crear como al editar. Los subtotales de líneas se recalculan; los pagos guardados y el ledger permanecen consistentes con el total.                                                  |
+| Productos de otra sucursal           | Se verifica la pertenencia y el estado activo del producto. Las rutas de ventas y compras verifican la sucursal del usuario sin continuar cuando falla la verificación. El cuerpo de la petición no puede sustituir el ID de venta de la URL.        |
+| Validación de productos              | Creación y actualización comparten esquema en el servidor: precios finitos y válidos, stock entero no negativo y fechas válidas.                                                                                                                     |
+| Precio público para cotizar          | Usa la misma transformación de precio de cliente que la tienda, con el multiplicador global vigente. Solo publica productos activos.                                                                                                                 |
+| Permiso inexistente                  | `settings:view` y `settings:edit` están definidos y disponibles en el formulario de roles.                                                                                                                                                           |
+| Guardado global engañoso             | Se retiró «Guardar Todo». Cada sección confirma su propia operación mediante su botón de guardado.                                                                                                                                                   |
 
 Además se corrigieron textos dañados por codificación y se retiraron las advertencias de lint identificadas. No se cambiaron las contraseñas existentes ni se ejecutaron ventas de prueba en la base de trabajo.
 
 La recuperación automática mediante correo no está implementada porque este proyecto no tiene configurado un proveedor de entrega. El flujo administrativo queda disponible en Usuarios → Editar → Nueva contraseña.
 
 Validación final: 1.572 pruebas en 296 archivos aprobadas; 40 pruebas de integración en 7 archivos aprobadas contra la base aislada; las dos pruebas de estadísticas y exportación se repitieron tras los últimos ajustes y aprobaron. La compilación de producción, incluida la comprobación de TypeScript, terminó correctamente. Persiste una advertencia de trazado de archivos de Turbopack en la exportación, sin impedir la compilación.
+
+## Seguimiento de cobertura — 10 de diciembre de 2026
+
+Se revisaron las barreras de autorización y sucursal de los hallazgos 1–7 y las
+pruebas que protegen los invariantes de ventas. `app/api/security-boundaries.test.ts`
+cubre rechazo anónimo y sin permiso en rutas internas, la retirada del reset
+público y los permisos de storefront; `lib/server/branch-access.test.ts` cubre
+roles, sucursal asignada, recurso de otra sucursal y errores de verificación.
+La prueba también detectó que `getBranchScope` podía confiar en un `userRole`
+discordante entregado por el llamador. Se cambió para derivar el rol y alcance
+solo del registro vigente de Prisma y se añadió una regresión para ese caso.
+
+Las pruebas de integración de creación de ventas contienen regresiones para stock
+insuficiente, productos repetidos, producto de otra sucursal, total/pago
+manipulados, producto inactivo, concurrencia y rollback. No se volvieron a
+ejecutar aquí: el setup trunca tablas en `somme_test`, y no se confirmó que esa
+base local fuera desechable. Las pruebas unitarias de autorización, sucursal y
+dominio de ventas sí se ejecutaron; esto no equivale a una auditoría de todos los
+endpoints ni a una certificación de producción.

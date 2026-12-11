@@ -5,7 +5,10 @@ import { AnalyticsTab } from "./analytics-tab";
 import { apiFetchJson } from "@/lib/api-config";
 
 vi.mock("@/lib/api-config", () => ({ apiFetchJson: vi.fn() }));
-vi.mock("@/components/reports/lazy-charts", () => import("../../test/reports-charts-mock"));
+vi.mock(
+  "@/components/reports/lazy-charts",
+  () => import("../../test/reports-charts-mock"),
+);
 
 const branches = [
   { id: "1", name: "Sucursal Centro" },
@@ -19,8 +22,12 @@ const analyticsData = {
   topSellingHours: [{ hour: "12:00", sales: 2000 }],
   salesTrend: [{ date: "2026-08-01", sales: 1500, forecast: 1600 }],
   customerSegments: [{ segment: "Frecuente", count: 10, value: 5000 }],
-  productPerformance: [{ product: "Cámara HD", sales: 3000, profit: 800, stock: 14 }],
-  branchPerformance: [{ branch: "Centro", sales: 9000, customers: 20, orders: 30 }],
+  productPerformance: [
+    { product: "Cámara HD", sales: 3000, profit: 800, stock: 14, quantity: 6 },
+  ],
+  branchPerformance: [
+    { branch: "Centro", sales: 9000, customers: 20, orders: 30 },
+  ],
   withdrawalStats: {
     total: 5,
     items: 12,
@@ -39,6 +46,7 @@ describe("AnalyticsTab", () => {
     expect(screen.getByText("Retención de Clientes")).toBeInTheDocument();
 
     expect(screen.getAllByText("-").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando analítica");
   });
 
   it("carga los datos y renderiza KPIs, gráficos y análisis", async () => {
@@ -46,15 +54,14 @@ describe("AnalyticsTab", () => {
 
     await waitFor(() =>
       expect(apiFetchJson).toHaveBeenCalledWith(
-        expect.stringContaining("/api/reports/analytics?startDate=")
-      )
+        expect.stringContaining("/api/reports/analytics?startDate="),
+        expect.objectContaining({ signal: expect.any(Object) }),
+      ),
     );
     await waitFor(() => expect(screen.getByText("45.6%")).toBeInTheDocument());
 
-
     expect(screen.getByText(/Bs\s*250/)).toBeInTheDocument();
     expect(screen.getByText("12.3%")).toBeInTheDocument();
-
 
     expect(screen.getByText("Motivos de Retiro")).toBeInTheDocument();
     expect(screen.getByText("Total de Retiros")).toBeInTheDocument();
@@ -62,22 +69,23 @@ describe("AnalyticsTab", () => {
     expect(screen.getByText("Items Retirados")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
 
-
     expect(screen.getAllByTestId("chart-stub").length).toBeGreaterThan(0);
 
-
     expect(screen.getByText("Rendimiento por Sucursal")).toBeInTheDocument();
-
+    expect(screen.getByText("Segmentos de clientes")).toBeInTheDocument();
+    expect(screen.getByText("Frecuente")).toBeInTheDocument();
 
     expect(screen.getByText("Insight Clave")).toBeInTheDocument();
     expect(screen.getByText("Oportunidad")).toBeInTheDocument();
     expect(screen.getByText("Recomendación")).toBeInTheDocument();
   });
 
-  it("traga el error de carga sin romper (sin toast)", async () => {
+  it("muestra un mensaje cuando falla la carga", async () => {
     vi.mocked(apiFetchJson).mockRejectedValue(new Error("network"));
     render(<AnalyticsTab branches={branches} isLoading={false} />);
-    await waitFor(() => expect(apiFetchJson).toHaveBeenCalled());
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se pudieron cargar las métricas. Intenta nuevamente.",
+    );
 
     expect(screen.getByText("Retención de Clientes")).toBeInTheDocument();
     expect(screen.getAllByText("-").length).toBeGreaterThanOrEqual(3);
@@ -96,9 +104,14 @@ describe("AnalyticsTab", () => {
     await user.click(option!);
 
     await waitFor(() =>
-      expect(apiFetchJson).toHaveBeenCalledWith(expect.stringContaining("branchId=2"))
+      expect(apiFetchJson).toHaveBeenCalledWith(
+        expect.stringContaining("branchId=2"),
+        expect.objectContaining({ signal: expect.any(Object) }),
+      ),
     );
 
-    expect(screen.queryByText("Rendimiento por Sucursal")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Rendimiento por Sucursal"),
+    ).not.toBeInTheDocument();
   });
 });

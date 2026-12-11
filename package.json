@@ -1,6 +1,7 @@
 {
   "name": "sistema-instalaciones",
   "private": true,
+  "packageManager": "bun@1.4.0",
   "scripts": {
     "prepare": "husky"
   },
