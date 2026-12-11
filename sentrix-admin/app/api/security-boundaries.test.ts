@@ -56,7 +56,6 @@ const loaders: Record<string, () => Promise<unknown>> = {
     import("./sales/[id]/installation/route"),
   "./auth/force-refresh/route.ts": () => import("./auth/force-refresh/route"),
   "./health-prod/route.ts": () => import("./health-prod/route"),
-  "./products/[id]/route.ts": () => import("./products/[id]/route"),
   "./settings/pricing/route.ts": () => import("./settings/pricing/route"),
 };
 const paths = [
@@ -93,7 +92,6 @@ const paths = [
   "./sales/[id]/installation/route.ts",
   "./auth/force-refresh/route.ts",
   "./health-prod/route.ts",
-  "./products/[id]/route.ts",
   "./settings/pricing/route.ts",
 ];
 type Handler = (

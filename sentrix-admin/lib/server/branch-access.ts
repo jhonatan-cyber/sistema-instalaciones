@@ -13,8 +13,6 @@ export async function getBranchScope(access: {
   userId: string;
   userRole?: string;
 }) {
-  if (["admin", "administrador"].includes(access.userRole?.toLowerCase() ?? ""))
-    return { isAdmin: true, branchId: null };
   const user = await prisma.user.findUnique({
     where: { id: access.userId },
     select: { branchId: true, role: { select: { name: true } } },
