@@ -79,6 +79,7 @@ android/
 
 backups/
 db/*.dump
+*.dump
 
 
 lighthouse-report.json

@@ -43,7 +43,8 @@ jobs:
       - name: Tests
         run: bun run test
 
-      - name: Go route tests
+      # route.go is only a unit-test contract; Next.js does not serve Go handlers.
+      - name: Go health contract tests (test-only)
         run: go test ./app/api/go-health
         env:
           GO111MODULE: off

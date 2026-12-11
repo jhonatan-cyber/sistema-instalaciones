@@ -60,8 +60,9 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.24.x"
-          cache: false
+          go-version: "1.25.x"
+          cache: true
+          cache-dependency-path: sentrix-admin/go.sum
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -75,6 +76,9 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Download Go dependencies
+        run: go mod download
 
       - name: Validate Prisma schema
         run: bunx prisma validate --schema prisma/schema.prisma
@@ -92,9 +96,7 @@ jobs:
         run: bun run test
 
       - name: Go route tests
-        run: go test ./app/api/go-health
-        env:
-          GO111MODULE: off
+        run: go test ./app/api/go-health ./app/api/reports/analytics ./app/api/reports/analytics/scheduled ./app/api/products ./app/api/products/stats ./internal/reportsanalytics ./internal/products
 
       - name: Integration tests
         run: bun run test:integration
@@ -167,7 +169,7 @@ jobs:
             test "$(bun --version)" = "1.4.0"
 
             if ! command -v go >/dev/null 2>&1; then
-              echo "Go 1.24 or newer is required on the VPS to build Go route handlers."
+              echo "Go 1.25 or newer is required on the VPS to build Go route handlers."
               exit 1
             fi
             go_version="$(go env GOVERSION)"
@@ -175,8 +177,8 @@ jobs:
             go_major="${go_version%%.*}"
             go_minor="${go_version#*.}"
             go_minor="${go_minor%%.*}"
-            if [ "$go_major" -lt 1 ] || { [ "$go_major" -eq 1 ] && [ "$go_minor" -lt 24 ]; }; then
-              echo "Go 1.24 or newer is required on the VPS; found ${go_version}."
+            if [ "$go_major" -lt 1 ] || { [ "$go_major" -eq 1 ] && [ "$go_minor" -lt 25 ]; }; then
+              echo "Go 1.25 or newer is required on the VPS; found ${go_version}."
               exit 1
             fi
             echo "Using Go ${go_version}."
@@ -190,7 +192,7 @@ jobs:
             fi
             missing_env=""
             for name in NODE_ENV DATABASE_URL NEXT_PUBLIC_APP_URL NEXT_PUBLIC_API_URL \
-              CAPACITOR_SERVER_URL CAPACITOR_USE_SERVER NEXTAUTH_SECRET NEXTAUTH_URL \
+              CAPACITOR_SERVER_URL CAPACITOR_USE_SERVER NEXTAUTH_SECRET NEXTAUTH_URL CRON_SECRET \
               NEXT_PUBLIC_VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT \
               NEXT_PUBLIC_PUSHER_KEY NEXT_PUBLIC_PUSHER_CLUSTER PUSHER_APP_ID PUSHER_SECRET \
               AI_BASE_URL AI_API_KEY AI_MODEL; do
@@ -241,6 +243,9 @@ jobs:
 
             echo "Installing dependencies..."
             bun install --frozen-lockfile
+
+            echo "Downloading Go dependencies..."
+            go -C sentrix-admin mod download
 
             echo "Generating Prisma client..."
             bunx prisma generate
