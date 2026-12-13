@@ -40,7 +40,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
-    "postinstall": "prisma generate && prisma migrate deploy",
+    "postinstall": "prisma generate",
     "start": "next start",
     "db:sync": "tsx scripts/db-sync.ts",
     "db:backup": "powershell -ExecutionPolicy Bypass -File ./scripts/db-backup.ps1",
@@ -84,7 +84,7 @@
     "@radix-ui/react-toggle": "1.1.10",
     "@radix-ui/react-toggle-group": "1.1.11",
     "@radix-ui/react-tooltip": "1.2.8",
-    "@sentrix/ui": "file:../packages/ui",
+    "@sentrix/ui": "workspace:*",
     "@tanstack/react-query": "^5.90.20",
     "bcryptjs": "^3.0.3",
     "browser-image-compression": "^2.0.2",
@@ -187,8 +187,5 @@
     "vite@<=6.4.2": "^6.4.3",
     "ws@>=8.0.0 <8.21.0": "^8.21.0",
     "ws@>=7.0.0 <7.5.11": "^7.5.11"
-  },
-  "workspaces": [
-    "."
-  ]
+  }
 }

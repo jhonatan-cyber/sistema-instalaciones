@@ -2,8 +2,18 @@
   "name": "sistema-instalaciones",
   "private": true,
   "packageManager": "bun@1.4.0",
+  "workspaces": [
+    "sentrix-admin",
+    "sentrix-ecomerce",
+    "sentrix-app",
+    "packages/ui"
+  ],
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "build": "bun run --filter 'somme' build && bun run --filter 'somme-ecommerce' build",
+    "dev:admin": "bun run --filter 'somme' dev",
+    "dev:ecomerce": "bun run --filter 'somme-ecommerce' dev",
+    "dev:mobile": "bun run --filter 'somme-mobile' start"
   },
   "devDependencies": {
     "husky": "^9.1.7"
