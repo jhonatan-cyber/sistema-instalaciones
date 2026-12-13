@@ -1,5 +1,5 @@
-import { defineConfig, defaultExclude } from "vitest/config"
-import { resolve } from "path"
+import { defineConfig, defaultExclude } from "vitest/config";
+import { resolve } from "path";
 
 export default defineConfig({
   test: {
@@ -7,15 +7,9 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./test/setup.ts"],
 
-
     testTimeout: 10_000,
     exclude: [...defaultExclude, "tests/**", "**/*.integration.test.ts"],
     coverage: {
-
-
-
-
-
       provider: "istanbul",
       reporter: ["text", "json", "html"],
       exclude: [
@@ -44,8 +38,9 @@ export default defineConfig({
     },
   },
   resolve: {
+    preserveSymlinks: true,
     alias: {
       "@": resolve(__dirname, "./"),
     },
   },
-})
+});

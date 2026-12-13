@@ -1,16 +1,6 @@
-
 import React from "react";
-
-type SWResponse = {
-  [key: string]: unknown;
-  success?: boolean;
-  error?: string | { message?: string };
-  message?: string;
-  version?: string;
-  data?: unknown;
-  isOnline?: boolean;
-  offline?: boolean;
-};
+import type { SWResponse } from "./pwa-service-worker-messaging";
+import { sendServiceWorkerMessage } from "./pwa-service-worker-messaging";
 
 interface ConnectivityChangeDetail {
   isOnline?: boolean;
@@ -70,33 +60,28 @@ export class PWAServiceWorker {
         await Promise.allSettled(
           registrations.map((registration) => registration.unregister()),
         );
-      } catch {
-
-      }
+      } catch {}
       return false;
     }
 
     try {
-
-      const swPath = '/sw.js';
+      const swPath = "/sw.js";
 
       this.registration = await navigator.serviceWorker.register(swPath, {
         scope: "/",
       });
-
 
       navigator.serviceWorker.addEventListener(
         "message",
         this.handleMessage.bind(this),
       );
 
-
       this.registration.addEventListener("updatefound", () => {
         this.handleUpdate();
       });
 
       return true;
-    } catch  {
+    } catch {
       return false;
     }
   }
@@ -123,7 +108,6 @@ export class PWAServiceWorker {
 
   private handleUpdate() {
     if (this.registration?.waiting) {
-
       const updateAvailable = new CustomEvent("pwa-update-available", {
         detail: { registration: this.registration },
       });
@@ -136,134 +120,24 @@ export class PWAServiceWorker {
     window.dispatchEvent(event);
   }
 
-  async sendMessage(type: string, data?: Record<string, unknown>): Promise<SWResponse> {
-
-    if (!this.registration?.active) {
-
-      for (let i = 0; i < 5; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        if (this.registration?.active) {
-          break;
-        }
-      }
-
-
-      if (!this.registration?.active) {
-
-        return Promise.resolve({
-          success: true,
-          offline: true,
-          message: "SW no disponible",
-        });
-      }
-    }
-
-    return new Promise((resolve, reject) => {
-      let timeoutId: NodeJS.Timeout | null = null;
-      let isResolved = false;
-
-      const cleanup = () => {
-        isResolved = true;
-        if (timeoutId) clearTimeout(timeoutId);
-      };
-
-      const handleSuccess = (response: SWResponse) => {
-        if (isResolved) return;
-        cleanup();
-        resolve(response);
-      };
-
-      const handleError = (error: string | Error) => {
-        if (isResolved) return;
-        cleanup();
-        reject(error instanceof Error ? error : new Error(error));
-      };
-
-      try {
-        const messageChannel = new MessageChannel();
-        const port1 = messageChannel.port1;
-
-
-        port1.onmessage = (event: MessageEvent) => {
-          try {
-            if (!event?.data) {
-              handleError("Respuesta vacía del Service Worker");
-              return;
-            }
-
-            const data = (event.data ?? {}) as SWResponse;
-
-
-            if ("error" in data && data.error) {
-              handleError(
-                typeof data.error === "string"
-                  ? data.error
-                  : data.error.message || "Error del Service Worker",
-              );
-              return;
-            }
-
-            if ("success" in data && data.success === true) {
-              handleSuccess(data);
-            } else if ("success" in data && data.success === false) {
-              const errorMessage = (() => {
-                if ("error" in data && typeof data.error === "string") {
-                  return data.error;
-                }
-                if ("error" in data && data.error && typeof data.error === "object" && "message" in data.error) {
-                  return data.error.message || "Error del Service Worker";
-                }
-                if ("message" in data && typeof data.message === "string") {
-                  return data.message;
-                }
-                return "Error desconocido del Service Worker";
-              })();
-              handleError(errorMessage);
-            } else {
-
-              handleSuccess(data);
-            }
-          } catch (error) {
-            handleError(
-              error instanceof Error
-                ? error.message
-                : "Error procesando respuesta",
-            );
-          }
-        };
-
-
-        timeoutId = setTimeout(() => {
-          if (!isResolved) {
-            handleError("Timeout esperando respuesta del Service Worker (5s)");
-          }
-        }, 5000);
-
-
-        this.registration!.active!.postMessage({ type, ...data }, [
-          messageChannel.port2,
-        ]);
-      } catch (error) {
-        handleError(
-          error instanceof Error
-            ? error.message
-            : "Error enviando mensaje al Service Worker",
-        );
-      }
-    });
+  async sendMessage(
+    type: string,
+    data?: Record<string, unknown>,
+  ): Promise<SWResponse> {
+    return sendServiceWorkerMessage(this.registration, type, data);
   }
 
   async getVersion(): Promise<string> {
-
     if (!this.registration) {
       return "unknown";
     }
 
     try {
       const response = await this.sendMessage("GET_VERSION");
-      return typeof response.version === "string" ? response.version : "unknown";
-    } catch  {
-
+      return typeof response.version === "string"
+        ? response.version
+        : "unknown";
+    } catch {
       return "unknown";
     }
   }
@@ -272,24 +146,20 @@ export class PWAServiceWorker {
     try {
       await this.sendMessage("CACHE_URLS", { urls });
       return true;
-    } catch  {
+    } catch {
       return false;
     }
   }
 
   async getOfflineData(): Promise<unknown[]> {
     try {
-
       if (!this.registration?.active) {
-
         return [];
       }
-
 
       const response = await this.sendMessage("GET_OFFLINE_DATA");
       return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
-
       if (
         error instanceof Error &&
         (error.message.includes("timeout") ||
@@ -297,11 +167,8 @@ export class PWAServiceWorker {
           error.message.includes("SW no disponible") ||
           error.message.includes("Timeout esperando respuesta"))
       ) {
-
         return [];
       }
-
-
 
       return [];
     }
@@ -311,7 +178,7 @@ export class PWAServiceWorker {
     try {
       await this.sendMessage("CLEAR_OFFLINE_DATA");
       return true;
-    } catch  {
+    } catch {
       return false;
     }
   }
@@ -320,16 +187,19 @@ export class PWAServiceWorker {
     try {
       await this.sendMessage("FORCE_SYNC");
       return true;
-    } catch  {
+    } catch {
       return false;
     }
   }
 
-  async storeAnalytics(event: string, data: Record<string, unknown>): Promise<boolean> {
+  async storeAnalytics(
+    event: string,
+    data: Record<string, unknown>,
+  ): Promise<boolean> {
     try {
       await this.sendMessage("STORE_ANALYTICS", { event, data });
       return true;
-    } catch  {
+    } catch {
       return false;
     }
   }
@@ -337,8 +207,10 @@ export class PWAServiceWorker {
   async checkConnectivity(): Promise<boolean> {
     try {
       const response = await this.sendMessage("CHECK_CONNECTIVITY");
-      return typeof response.isOnline === "boolean" ? response.isOnline : navigator.onLine;
-    } catch  {
+      return typeof response.isOnline === "boolean"
+        ? response.isOnline
+        : navigator.onLine;
+    } catch {
       return navigator.onLine;
     }
   }
@@ -349,7 +221,6 @@ export class PWAServiceWorker {
     }
   }
 
-
   async registerBackgroundSync(tag: string): Promise<boolean> {
     if (!hasBackgroundSync(this.registration) || !this.registration.sync) {
       return false;
@@ -359,17 +230,19 @@ export class PWAServiceWorker {
       await this.registration.sync.register(tag);
 
       return true;
-    } catch  {
+    } catch {
       return false;
     }
   }
-
 
   async registerPeriodicSync(
     tag: string,
     minInterval: number = 24 * 60 * 60 * 1000,
   ): Promise<boolean> {
-    if (!hasPeriodicSync(this.registration) || !this.registration.periodicSync) {
+    if (
+      !hasPeriodicSync(this.registration) ||
+      !this.registration.periodicSync
+    ) {
       return false;
     }
 
@@ -377,11 +250,10 @@ export class PWAServiceWorker {
       await this.registration.periodicSync.register(tag, { minInterval });
 
       return true;
-    } catch  {
+    } catch {
       return false;
     }
   }
-
 
   getState(): string {
     if (!this.registration) return "not_registered";
@@ -391,22 +263,19 @@ export class PWAServiceWorker {
     return "unknown";
   }
 
-
   async checkForUpdates(): Promise<boolean> {
     if (!this.registration) return false;
 
     try {
       await this.registration.update();
       return !!this.registration.waiting;
-    } catch  {
+    } catch {
       return false;
     }
   }
 }
 
-
 export const pwaServiceWorker = PWAServiceWorker.getInstance();
-
 
 export function usePWAServiceWorker() {
   const [isReady, setIsReady] = React.useState(false);
@@ -428,7 +297,6 @@ export function usePWAServiceWorker() {
 
     initSW();
 
-
     const handleConnectivityChange = (event: Event) => {
       const detail = (event as CustomEvent<ConnectivityChangeDetail>).detail;
       if (detail && typeof detail.isOnline === "boolean") {
@@ -445,7 +313,6 @@ export function usePWAServiceWorker() {
       handleConnectivityChange,
     );
     window.addEventListener("pwa-update-available", handleUpdateAvailable);
-
 
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);

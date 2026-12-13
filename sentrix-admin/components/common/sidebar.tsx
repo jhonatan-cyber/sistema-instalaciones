@@ -15,330 +15,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  ArrowLeftRight,
-  BarChart3,
-  BadgePercent,
-  Boxes,
-  Briefcase,
-  Building,
-  Calendar,
-
-
-  ClipboardList,
-  CreditCard,
-  DollarSign,
-  FileBarChart,
-  FileText,
-  Landmark,
-  LayoutDashboard,
-  Megaphone,
-  Package,
-  QrCode,
-  Receipt,
-  Settings2,
-  Shield,
-  ShoppingCart,
-  Search,
-  Tags,
-  Truck,
-  UserCog,
-  Users,
-  Wallet,
-  Wrench,
-  X,
-  Star,
-  type LucideIcon,
-} from "lucide-react";
+import { Search, Star, X } from "lucide-react";
 import {
   APPEARANCE_SETTINGS_EVENT,
   DEFAULT_APPEARANCE_SETTINGS,
   loadAppearanceSettings,
   type AppearanceSettings,
 } from "@/lib/appearance-settings";
-
-interface NavigationItem {
-  title: string;
-  href: string;
-  icon: LucideIcon;
-  module?: string;
-}
-
-interface NavigationSection {
-  title: string;
-  icon: LucideIcon;
-  items: NavigationItem[];
-}
-
-const navigationSections: NavigationSection[] = [
-  {
-    title: "General",
-    icon: LayoutDashboard,
-    items: [
-      {
-        title: "Dashboard",
-        href: "/dashboard",
-        icon: LayoutDashboard,
-        module: "dashboard",
-      },
-    ],
-  },
-  {
-    title: "Comercial",
-    icon: Briefcase,
-    items: [
-      {
-        title: "Ventas",
-        href: "/sales",
-        icon: DollarSign,
-        module: "sales",
-      },
-      {
-        title: "Cotizaciones",
-        href: "/quotations",
-        icon: FileText,
-        module: "quotations",
-      },
-      {
-        title: "Pedidos web",
-        href: "/store-orders",
-        icon: QrCode,
-        module: "sales",
-      },
-      {
-        title: "Comisiones",
-        href: "/commissions",
-        icon: Receipt,
-        module: "commissions",
-      },
-    ],
-  },
-  {
-    title: "Operaciones",
-    icon: ClipboardList,
-    items: [
-      {
-        title: "Instalaciones",
-        href: "/installations",
-        icon: Wrench,
-        module: "installations",
-      },
-      {
-        title: "Kits de instalación",
-        href: "/installation-kits",
-        icon: Package,
-        module: "installation_kits",
-      },
-      {
-        title: "Vehículos",
-        href: "/vehicles",
-        icon: Truck,
-        module: "vehiculos",
-      },
-    ],
-  },
-  {
-    title: "Inventario",
-    icon: Boxes,
-    items: [
-      {
-        title: "Compras",
-        href: "/purchases",
-        icon: ShoppingCart,
-        module: "purchases",
-      },
-      {
-        title: "Inventario",
-        href: "/inventory",
-        icon: Package,
-        module: "inventory",
-      },
-      {
-        title: "Transferencias",
-        href: "/inventory/transfers",
-        icon: ArrowLeftRight,
-        module: "inventory",
-      },
-      {
-        title: "Promociones",
-        href: "/promotions",
-        icon: BadgePercent,
-        module: "inventory",
-      },
-      {
-        title: "Publicidad",
-        href: "/ads",
-        icon: Megaphone,
-        module: "inventory",
-      },
-      {
-        title: "Retiros de Productos",
-        href: "/withdrawals",
-        icon: FileText,
-        module: "withdrawals",
-      },
-      {
-        title: "Categorías",
-        href: "/categories",
-        icon: Tags,
-        module: "categories",
-      },
-      {
-        title: "Marcas",
-        href: "/brands",
-        icon: Shield,
-        module: "brands",
-      },
-    ],
-  },
-  {
-    title: "Finanzas",
-    icon: Landmark,
-    items: [
-      {
-        title: "Caja Diaria",
-        href: "/cash",
-        icon: Wallet,
-        module: "cash",
-      },
-      {
-        title: "Gastos",
-        href: "/expenses",
-        icon: CreditCard,
-        module: "expenses",
-      },
-    ],
-  },
-  {
-    title: "Personas",
-    icon: Users,
-    items: [
-      {
-        title: "Asistencia",
-        href: "/attendance",
-        icon: Calendar,
-        module: "attendance",
-      },
-      {
-        title: "Planillas",
-        href: "/payrolls",
-        icon: FileBarChart,
-        module: "payrolls",
-      },
-      {
-        title: "Clientes",
-        href: "/clients",
-        icon: Users,
-        module: "clients",
-      },
-      {
-        title: "Proveedores",
-        href: "/suppliers",
-        icon: Truck,
-        module: "suppliers",
-      },
-    ],
-  },
-  {
-    title: "Configuración",
-    icon: Settings2,
-    items: [
-      {
-        title: "Sucursales",
-        href: "/branches",
-        icon: Building,
-        module: "branches",
-      },
-      {
-        title: "Usuarios",
-        href: "/users",
-        icon: UserCog,
-        module: "users",
-      },
-      {
-        title: "Roles",
-        href: "/roles",
-        icon: Shield,
-        module: "roles",
-      },
-      {
-        title: "Permisos",
-        href: "/permissions",
-        icon: UserCog,
-        module: "permissions",
-      },
-    ],
-  },
-  {
-    title: "Reportes",
-    icon: BarChart3,
-    items: [
-      {
-        title: "Reportes",
-        href: "/reports",
-        icon: BarChart3,
-        module: "reports",
-      },
-    ],
-  },
-];
-
-const TASK_GROUPS: Array<{ title: string; icon: LucideIcon; paths: string[] }> = [
-  {
-    title: "Inicio",
-    icon: LayoutDashboard,
-    paths: ["/dashboard"],
-  },
-  {
-    title: "Comercial",
-    icon: Briefcase,
-    paths: ["/sales", "/quotations", "/store-orders", "/commissions"],
-  },
-  {
-    title: "Operaciones",
-    icon: ClipboardList,
-    paths: ["/installations", "/installation-kits", "/vehicles"],
-  },
-  {
-    title: "Contactos",
-    icon: Users,
-    paths: ["/clients", "/suppliers"],
-  },
-  {
-    title: "Inventario",
-    icon: Boxes,
-    paths: ["/inventory", "/purchases", "/inventory/transfers", "/categories", "/brands", "/promotions", "/ads", "/withdrawals"],
-  },
-  {
-    title: "Finanzas",
-    icon: Landmark,
-    paths: ["/cash", "/expenses"],
-  },
-  {
-    title: "Personal",
-    icon: Calendar,
-    paths: ["/attendance", "/payrolls"],
-  },
-  {
-    title: "Análisis",
-    icon: BarChart3,
-    paths: ["/reports"],
-  },
-  {
-    title: "Administración",
-    icon: Settings2,
-    paths: ["/branches", "/users", "/roles", "/permissions"],
-  },
-];
-
-const allNavigationItems = navigationSections.flatMap((section) => section.items);
-const taskNavigationSections: NavigationSection[] = TASK_GROUPS.map((group) => ({
-  title: group.title,
-  icon: group.icon,
-  items: group.paths.flatMap((path) =>
-    allNavigationItems.filter((item) => item.href === path),
-  ),
-}));
+import { taskNavigationSections } from "./sidebar-navigation";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -347,18 +31,26 @@ interface SidebarProps {
   setCollapsed?: (v: boolean) => void;
 }
 
-export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollapsed: setCollapsedProp }: SidebarProps) {
+export function Sidebar({
+  isOpen,
+  setIsOpen,
+  collapsed: collapsedProp,
+  setCollapsed: setCollapsedProp,
+}: SidebarProps) {
   const pathname = usePathname();
   const { hasPermission } = useAuth();
   const [internalCollapsed, setInternalCollapsed] = useState(false);
-  const collapsed = typeof collapsedProp === "boolean" ? collapsedProp : internalCollapsed;
+  const collapsed =
+    typeof collapsedProp === "boolean" ? collapsedProp : internalCollapsed;
   const setCollapsed = setCollapsedProp ?? setInternalCollapsed;
   const [moduleSearch, setModuleSearch] = useState("");
   const [favoritePaths, setFavoritePaths] = useState<string[]>([]);
 
   useEffect(() => {
     try {
-      setFavoritePaths(JSON.parse(localStorage.getItem("somme:navigation-favorites") || "[]"));
+      setFavoritePaths(
+        JSON.parse(localStorage.getItem("somme:navigation-favorites") || "[]"),
+      );
     } catch {
       setFavoritePaths([]);
     }
@@ -370,7 +62,9 @@ export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollap
         event.preventDefault();
         setCollapsed(false);
         setIsOpen(true);
-        requestAnimationFrame(() => document.getElementById("module-search")?.focus());
+        requestAnimationFrame(() =>
+          document.getElementById("module-search")?.focus(),
+        );
       }
     };
     window.addEventListener("keydown", handleShortcut);
@@ -389,21 +83,24 @@ export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollap
 
   useEffect(() => {
     const applyCollapsedState = (settings: AppearanceSettings) => {
-      setCollapsed(settings.sidebarCollapsed)
-    }
+      setCollapsed(settings.sidebarCollapsed);
+    };
 
-    applyCollapsedState(loadAppearanceSettings())
+    applyCollapsedState(loadAppearanceSettings());
 
     const handleAppearanceUpdate = (event: Event) => {
-      const customEvent = event as CustomEvent<AppearanceSettings>
-      applyCollapsedState(customEvent.detail ?? DEFAULT_APPEARANCE_SETTINGS)
-    }
+      const customEvent = event as CustomEvent<AppearanceSettings>;
+      applyCollapsedState(customEvent.detail ?? DEFAULT_APPEARANCE_SETTINGS);
+    };
 
-    window.addEventListener(APPEARANCE_SETTINGS_EVENT, handleAppearanceUpdate)
+    window.addEventListener(APPEARANCE_SETTINGS_EVENT, handleAppearanceUpdate);
     return () => {
-      window.removeEventListener(APPEARANCE_SETTINGS_EVENT, handleAppearanceUpdate)
-    }
-  }, [])
+      window.removeEventListener(
+        APPEARANCE_SETTINGS_EVENT,
+        handleAppearanceUpdate,
+      );
+    };
+  }, []);
 
   const visibleSections = taskNavigationSections
     .map((section) => ({
@@ -416,13 +113,18 @@ export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollap
 
   const favoriteItems = visibleSections
     .flatMap((section) => section.items)
-    .filter((item, index, items) =>
-      favoritePaths.includes(item.href) &&
-      items.findIndex((candidate) => candidate.href === item.href) === index,
+    .filter(
+      (item, index, items) =>
+        favoritePaths.includes(item.href) &&
+        items.findIndex((candidate) => candidate.href === item.href) === index,
     );
-  const sectionsWithFavorites = favoriteItems.length > 0
-    ? [{ title: "Favoritos", icon: Star, items: favoriteItems }, ...visibleSections]
-    : visibleSections;
+  const sectionsWithFavorites =
+    favoriteItems.length > 0
+      ? [
+          { title: "Favoritos", icon: Star, items: favoriteItems },
+          ...visibleSections,
+        ]
+      : visibleSections;
 
   const normalizedSearch = moduleSearch.trim().toLowerCase();
   const filteredSections = sectionsWithFavorites
@@ -506,8 +208,6 @@ export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollap
                 </div>
               )}
             </div>
-
-
           </div>
 
           <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
@@ -551,7 +251,9 @@ export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollap
                           </div>
                         )}
 
-                        <div className={cn("space-y-1", collapsed && "space-y-2")}>
+                        <div
+                          className={cn("space-y-1", collapsed && "space-y-2")}
+                        >
                           {section.items.map((item) => {
                             const isActive =
                               pathname === item.href ||
@@ -560,50 +262,71 @@ export function Sidebar({ isOpen, setIsOpen, collapsed: collapsedProp, setCollap
                             const Icon = item.icon;
 
                             const button = (
-                              <div key={item.href} className="group relative flex items-center">
-                              <Button
-                                asChild
-                                variant="ghost"
-                                className={cn(
-                                  "relative h-10 w-full rounded-2xl transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none",
-                                  collapsed
-                                    ? "justify-center px-0"
-                                    : "justify-start gap-3 px-3",
-                                  isActive
-                                    ? "bg-primary/10 font-medium text-primary shadow-sm hover:bg-primary/10"
-                                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-                                )}
+                              <div
+                                key={item.href}
+                                className="group relative flex items-center"
                               >
-                                <Link href={item.href} onClick={() => setIsOpen(false)}>
-                                {isActive && !collapsed && (
-                                  <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-primary" />
-                                )}
-                                <Icon size={18} />
-                                {!collapsed && (
-                                  <span className="truncate text-sm">
-                                    {item.title}
-                                  </span>
-                                )}
-                                </Link>
-                              </Button>
-                              {!collapsed && (
-                                <button
-                                  type="button"
-                                  aria-label={favoritePaths.includes(item.href) ? `Quitar ${item.title} de favoritos` : `Agregar ${item.title} a favoritos`}
-                                  aria-pressed={favoritePaths.includes(item.href)}
-                                  onClick={() => toggleFavorite(item.href)}
-                                  className="absolute right-2 rounded-lg p-1 text-muted-foreground opacity-0 transition-opacity hover:text-amber-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
+                                <Button
+                                  asChild
+                                  variant="ghost"
+                                  className={cn(
+                                    "relative h-10 w-full rounded-2xl transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none",
+                                    collapsed
+                                      ? "justify-center px-0"
+                                      : "justify-start gap-3 px-3",
+                                    isActive
+                                      ? "bg-primary/10 font-medium text-primary shadow-sm hover:bg-primary/10"
+                                      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                                  )}
                                 >
-                                  <Star className={cn("h-4 w-4", favoritePaths.includes(item.href) && "fill-amber-400 text-amber-500 opacity-100")} aria-hidden="true" />
-                                </button>
-                              )}
+                                  <Link
+                                    href={item.href}
+                                    onClick={() => setIsOpen(false)}
+                                  >
+                                    {isActive && !collapsed && (
+                                      <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-primary" />
+                                    )}
+                                    <Icon size={18} />
+                                    {!collapsed && (
+                                      <span className="truncate text-sm">
+                                        {item.title}
+                                      </span>
+                                    )}
+                                  </Link>
+                                </Button>
+                                {!collapsed && (
+                                  <button
+                                    type="button"
+                                    aria-label={
+                                      favoritePaths.includes(item.href)
+                                        ? `Quitar ${item.title} de favoritos`
+                                        : `Agregar ${item.title} a favoritos`
+                                    }
+                                    aria-pressed={favoritePaths.includes(
+                                      item.href,
+                                    )}
+                                    onClick={() => toggleFavorite(item.href)}
+                                    className="absolute right-2 rounded-lg p-1 text-muted-foreground opacity-0 transition-opacity hover:text-amber-500 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
+                                  >
+                                    <Star
+                                      className={cn(
+                                        "h-4 w-4",
+                                        favoritePaths.includes(item.href) &&
+                                          "fill-amber-400 text-amber-500 opacity-100",
+                                      )}
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                )}
                               </div>
                             );
 
                             if (collapsed) {
                               return (
                                 <Tooltip key={item.href}>
-                                  <TooltipTrigger asChild>{button}</TooltipTrigger>
+                                  <TooltipTrigger asChild>
+                                    {button}
+                                  </TooltipTrigger>
                                   <TooltipContent side="right">
                                     <p>{item.title}</p>
                                   </TooltipContent>

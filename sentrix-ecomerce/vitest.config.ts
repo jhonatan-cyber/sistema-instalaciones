@@ -1,5 +1,5 @@
-import { configDefaults, defineConfig } from "vitest/config"
-import path from "path"
+import { configDefaults, defineConfig } from "vitest/config";
+import path from "path";
 
 export default defineConfig({
   test: {
@@ -33,9 +33,6 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json-summary", "html"],
 
-
-
-
       thresholds: {
         lines: 25,
         functions: 24,
@@ -58,14 +55,11 @@ export default defineConfig({
     },
   },
   resolve: {
+    preserveSymlinks: true,
     alias: {
       "@": path.resolve(__dirname, "."),
-
-
-
-
 
       "server-only": path.resolve(__dirname, "test/server-only.ts"),
     },
   },
-})
+});

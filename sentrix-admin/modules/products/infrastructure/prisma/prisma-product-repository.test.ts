@@ -71,4 +71,44 @@ describe("PrismaProductQueryRepository.getHistory", () => {
       }),
     );
   });
+
+  it("maps stock entries and returns the cross-source timeline in descending time order", async () => {
+    prismaMock.stockEntry.findMany.mockResolvedValue([
+      {
+        id: "stock-entry-1",
+        date: new Date("2026-12-03T09:00:00Z"),
+        quantity: 4,
+        stockBefore: 1,
+        stockAfter: 5,
+        reason: "compra",
+        notes:
+          "Entrada por compra. | proveedor=Proveedor Norte | metodoPago=transferencia",
+        productId: "product-1",
+        productCatalogId: "catalog-1",
+        branchId: "branch-1",
+        userId: "user-1",
+        branch: { name: "Sucursal Norte" },
+        user: { firstName: "Ana", lastName: "Vega" },
+      },
+    ] as never);
+    const repository = new PrismaProductQueryRepository();
+
+    const history = await repository.getHistory("product-1");
+
+    expect(history?.map((entry) => entry.id)).toEqual([
+      "sale-sale-item-1",
+      "entry-stock-entry-1",
+      "synthetic-create-product-1",
+    ]);
+    expect(history?.[1]).toMatchObject({
+      sourceType: "stock_entry",
+      direction: "in",
+      quantity: 4,
+      stockBefore: 1,
+      stockAfter: 5,
+      detail: "Proveedor: Proveedor Norte | Metodo: transferencia",
+      branchName: "Sucursal Norte",
+      actorName: "Ana Vega",
+    });
+  });
 });

@@ -81,7 +81,7 @@ monto; la suma debe cubrir el total de la venta (se muestra "Completo",
   "X de Y" en el encabezado). Mientras el modal está abierto, la barra del
   miniBar de la sucursal de la venta se resalta en **ámbar** y el resto se
   atenúa, para mantener el contexto visual. Además, al filtrar por una
-  sucursal  específica desde el selector global, el card "Ventas por
+  sucursal específica desde el selector global, el card "Ventas por
   Sucursal" se muestra con esa sucursal **resaltada en verde oscuro** (la
   barra única con el total del período, mismo fallback que el PDF). Debajo
   del miniBar hay una **leyenda de colores** (verde = sin filtro, verde
@@ -108,7 +108,7 @@ monto; la suma debe cubrir el total de la venta (se muestra "Completo",
   ("Mixto (Efectivo Bs 25 + QR Bs 15)"). La leyenda del gráfico de métodos
   del dashboard es **interactiva** (click para ocultar/mostrar métodos en
   el BarChart), igual que la del reporte: al ocultar un método su **barra
-  queda atenuada en gris** en el BarChart (no desaparece),  sincronizada con la fila tachada de la leyenda, con la leyenda de estado
+  queda atenuada en gris** en el BarChart (no desaparece), sincronizada con la fila tachada de la leyenda, con la leyenda de estado
   "Oculto (atenuado)" bajo el gráfico. La lógica visible/oculto vive en
   `lib/payment-method-state.ts` (`toggleHiddenMethod`, `hasHiddenMethods`,
   `getVisiblePaymentMethods`, `getPaymentBarColor`,
@@ -283,8 +283,8 @@ bun run test:coverage:components
 ```
 
 - **Provider: `istanbul`** (no `v8`), con `all: true`. Razón: el provider `v8`
-  reporta los archivos que nunca se importan como *"1 función, 1 rama,
-  cubiertos"* (el wrapper del módulo), lo que infla `functions`/`branches`.
+  reporta los archivos que nunca se importan como _"1 función, 1 rama,
+  cubiertos"_ (el wrapper del módulo), lo que infla `functions`/`branches`.
   Ejemplo real: `components/attendance/attendance-cards.tsx` (134 statements,
   0 ejecutados) reportaba `funcs 1/1, br 1/1` con v8; con istanbul reporta
   `funcs 0/6, br 0/35`. Istanbul instrumenta el código y cuenta las 4 métricas
@@ -420,12 +420,13 @@ ocultar QR desde la leyenda del pie, el **segmento SVG queda atenuado en gris**
 (`path[fill="#d1d5db"]`) mientras Efectivo conserva su color, la fila de la
 leyenda pasa a `opacity-40`, y "Mostrar todos" restaura el color.
 
-`tests/global-setup.ts` (globalSetup de Playwright) y `tests/e2e-fixtures.ts`
-siembran y limpian los datos de los tests en la base de desarrollo. Todos los
-fixtures usan marcadores únicos (`Sucursal E2E`, `e2e.vendedor@test.local`,
-`E2E-PROD-001`, etc.), así que el cleanup nunca borra datos reales. El rol
-`admin` se reutiliza (find-or-create) si ya existe. Requisitos: PostgreSQL
-local accesible desde `DATABASE_URL` en `.env`.
+`tests/global-setup.ts` y `tests/e2e-fixtures.ts` limpian y siembran los datos
+de prueba antes de ejecutar Playwright. El rol `admin` se reutiliza si ya existe.
+Como el setup puede eliminar registros, requiere una base PostgreSQL local
+desechable: configura `DATABASE_URL` y `E2E_DATABASE_URL` con la misma URL, el
+host debe ser `localhost`/loopback y el nombre de la base debe terminar en
+`_e2e` o `_test`. El setup rechaza la ejecución antes de conectarse si estas
+condiciones no se cumplen; no uses la base de desarrollo ni producción.
 
 ## Scripts útiles
 

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AlertTriangle, CalendarClock } from "lucide-react";
-import type {  InstallationRow, Sale, User } from "@/lib/types";
+import type { InstallationRow, Sale, User } from "@/lib/types";
 import { apiFetchJson } from "@/lib/api-config";
 import { toast } from "sonner";
 import { formatDate as formatGlobalDate } from "@/lib/format-utils";
@@ -22,8 +22,9 @@ import { logger } from "@/lib/server/logger";
 export default function InstallationsPage() {
   const router = useRouter();
   const { canView, canCreate } = usePermissions();
+  const canViewInstallations = canView("installations");
   const { user } = useAuth();
-  const { safeCallback,  safeTimeout } = useOptimizedEffects();
+  const { safeCallback, safeTimeout } = useOptimizedEffects();
 
   const [sales, setSales] = useState<Sale[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,12 +33,18 @@ export default function InstallationsPage() {
   const [, setRefreshKey] = useState(0);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [showDayView, setShowDayView] = useState(false);
-  const [installationToCancel, setInstallationToCancel] = useState<Sale | null>(null);
+  const [installationToCancel, setInstallationToCancel] = useState<Sale | null>(
+    null,
+  );
   const [isCancelling, setIsCancelling] = useState(false);
-  const [installationToDelete, setInstallationToDelete] = useState<Sale | null>(null);
+  const [installationToDelete, setInstallationToDelete] = useState<Sale | null>(
+    null,
+  );
   const [isDeleting, setIsDeleting] = useState(false);
 
   const loadInstallations = useCallback(async () => {
+    if (!canViewInstallations) return;
+
     try {
       setIsLoading(true);
 
@@ -50,71 +57,77 @@ export default function InstallationsPage() {
         installationsUrl = `/api/installations?installerId=${user.id}`;
       }
 
-      const installations = await apiFetchJson<InstallationRow[]>(installationsUrl);
+      const installations =
+        await apiFetchJson<InstallationRow[]>(installationsUrl);
 
-      const salesFromInstallations = installations.map((installation): Sale => ({
-        id: installation.saleId || installation.id,
-        installationId: installation.id,
-        date: installation.sale?.date ?? installation.scheduledAt ?? new Date(),
-        clientId: installation.clientId || null,
-        client: installation.client,
-        clientName: installation.clientName,
-        clientPhone: installation.clientPhone,
-        clientAddress: installation.clientAddress,
-        installers: installation.installers || [],
-        installerName:
-          installation.installers && installation.installers.length > 0
-            ? installation.installers
-                .map(
-                  (installer: User) =>
-                    `${installer.firstName} ${installer.lastName}`,
-                )
-                .join(", ")
-            : undefined,
-        installerCommission: installation.installerCommission || 0,
-        vehicleId: installation.vehicleId,
-        vehicle: installation.vehicle,
-        timeStart: installation.timeStart ?? undefined,
-        timeEnd: installation.timeEnd ?? undefined,
-        installationCost: installation.installationCost || 0,
-        installationStatus: installation.status,
-        installationScheduledAt: installation.scheduledAt,
-        installationDetails: installation.installationDetails ?? undefined,
-        startedAt: installation.startedAt ?? undefined,
-        startedBy: installation.startedBy ?? undefined,
-        completedAt: installation.completedAt ?? undefined,
-        completedBy: installation.completedBy ?? undefined,
-        completionNotes: installation.notes ?? undefined,
-        usedProducts: installation.usedProducts || [],
-        warrantyPhotoUrl: installation.warrantyPhotoUrl ?? undefined,
+      const salesFromInstallations = installations.map(
+        (installation): Sale => ({
+          id: installation.saleId || installation.id,
+          installationId: installation.id,
+          date:
+            installation.sale?.date ?? installation.scheduledAt ?? new Date(),
+          clientId: installation.clientId || null,
+          client: installation.client,
+          clientName: installation.clientName,
+          clientPhone: installation.clientPhone,
+          clientAddress: installation.clientAddress,
+          installers: installation.installers || [],
+          installerName:
+            installation.installers && installation.installers.length > 0
+              ? installation.installers
+                  .map(
+                    (installer: User) =>
+                      `${installer.firstName} ${installer.lastName}`,
+                  )
+                  .join(", ")
+              : undefined,
+          installerCommission: installation.installerCommission || 0,
+          vehicleId: installation.vehicleId,
+          vehicle: installation.vehicle,
+          timeStart: installation.timeStart ?? undefined,
+          timeEnd: installation.timeEnd ?? undefined,
+          installationCost: installation.installationCost || 0,
+          installationStatus: installation.status,
+          installationScheduledAt: installation.scheduledAt,
+          installationDetails: installation.installationDetails ?? undefined,
+          startedAt: installation.startedAt ?? undefined,
+          startedBy: installation.startedBy ?? undefined,
+          completedAt: installation.completedAt ?? undefined,
+          completedBy: installation.completedBy ?? undefined,
+          completionNotes: installation.notes ?? undefined,
+          usedProducts: installation.usedProducts || [],
+          warrantyPhotoUrl: installation.warrantyPhotoUrl ?? undefined,
 
-        serviceType: installation.serviceType || "installation",
-        shift: installation.shift ?? undefined,
-        technicalDescription: installation.technicalDescription ?? undefined,
-        technicalDiagnosis: installation.technicalDiagnosis ?? undefined,
-        kits: installation.kits || [],
+          serviceType: installation.serviceType || "installation",
+          shift: installation.shift ?? undefined,
+          technicalDescription: installation.technicalDescription ?? undefined,
+          technicalDiagnosis: installation.technicalDiagnosis ?? undefined,
+          kits: installation.kits || [],
 
-        total: installation.sale?.total ?? 0,
-        subtotal: installation.sale?.subtotal ?? 0,
-        tax: installation.sale?.tax ?? 0,
-        discount: installation.sale?.discount ?? 0,
-        sellerUserId: installation.sale?.sellerUserId ?? installation.createdBy ?? "",
-        createdAt: installation.createdAt
-          ? new Date(installation.createdAt)
-          : new Date(),
-        paymentMethod: installation.sale?.paymentMethod ?? "N/A",
-        status: installation.sale?.status ?? "instalacion_manual",
-        items: installation.sale?.items ?? [],
+          total: installation.sale?.total ?? 0,
+          subtotal: installation.sale?.subtotal ?? 0,
+          tax: installation.sale?.tax ?? 0,
+          discount: installation.sale?.discount ?? 0,
+          sellerUserId:
+            installation.sale?.sellerUserId ?? installation.createdBy ?? "",
+          createdAt: installation.createdAt
+            ? new Date(installation.createdAt)
+            : new Date(),
+          paymentMethod: installation.sale?.paymentMethod ?? "N/A",
+          status: installation.sale?.status ?? "instalacion_manual",
+          items: installation.sale?.items ?? [],
 
-        isInstallationOnly: !installation.saleId,
-      }));
+          isInstallationOnly: !installation.saleId,
+        }),
+      );
 
       safeCallback(() => {
         setSales(salesFromInstallations);
       });
     } catch (error) {
       logger.error("Error loading installations:", error);
-      const errorMessage = error instanceof Error ? error.message : "Error desconocido";
+      const errorMessage =
+        error instanceof Error ? error.message : "Error desconocido";
       const isSessionExpired =
         errorMessage.includes("SESSION_EXPIRED") ||
         errorMessage.includes("Sesin expirada") ||
@@ -134,16 +147,14 @@ export default function InstallationsPage() {
         setIsLoading(false);
       });
     }
-  }, [user, safeCallback]);
+  }, [user, safeCallback, canViewInstallations]);
 
   useEffect(() => {
     loadInstallations();
   }, [loadInstallations]);
 
-
   const registerCommission = useCallback(async (sale: Sale) => {
     try {
-
       if (!sale.installerId) {
         toast.error("Error: La instalación no tiene un instalador asignado");
         return;
@@ -154,7 +165,6 @@ export default function InstallationsPage() {
         return;
       }
 
-
       const commissionData = {
         userId: sale.installerId,
         saleId: sale.id,
@@ -164,7 +174,6 @@ export default function InstallationsPage() {
         date: new Date(),
         status: "pendiente",
 
-
         installerId: sale.installerId,
         installerName:
           sale.installerName ||
@@ -173,7 +182,6 @@ export default function InstallationsPage() {
             : "N/A"),
         installerCommission: Number(sale.installerCommission),
 
-
         installationDate: sale.installationCompletedAt || new Date(),
         clientName:
           sale.clientName ||
@@ -181,12 +189,15 @@ export default function InstallationsPage() {
             ? `${sale.client.firstName} ${sale.client.lastName}`
             : "N/A"),
 
-
         description: `Comisión por instalación - Instalador: ${sale.installerName || (sale.installer ? `${sale.installer.firstName} ${sale.installer.lastName}` : "N/A")} - Cliente: ${sale.clientName || (sale.client ? `${sale.client.firstName} ${sale.client.lastName}` : "N/A")} - Comisión: ${formatCurrency(sale.installerCommission)}`,
       };
 
       try {
-        const commissionResponse = await apiFetchJson<{ success?: boolean; commission?: { id?: string }; message?: string }>("/api/commissions", {
+        const commissionResponse = await apiFetchJson<{
+          success?: boolean;
+          commission?: { id?: string };
+          message?: string;
+        }>("/api/commissions", {
           method: "POST",
           body: JSON.stringify(commissionData),
         });
@@ -195,7 +206,6 @@ export default function InstallationsPage() {
           toast.success(
             `Comisión de ${formatCurrency(sale.installerCommission)} registrada para ${commissionData.installerName}`,
           );
-
 
           window.dispatchEvent(
             new CustomEvent("commission-created", {
@@ -208,10 +218,10 @@ export default function InstallationsPage() {
           );
         }
       } catch (apiError) {
-
         if (
           (apiError as Error).message &&
-          ((apiError as Error).message.includes("404") || (apiError as Error).message.includes("405"))
+          ((apiError as Error).message.includes("404") ||
+            (apiError as Error).message.includes("405"))
         ) {
           toast.info(
             `Instalación finalizada. Nota: El registro de comisiones (${formatCurrency(sale.installerCommission)}) estará disponible próximamente.`,
@@ -227,108 +237,128 @@ export default function InstallationsPage() {
     }
   }, []);
 
-  const handleUpdateStatus = useCallback(async (
-    saleId: string,
-    status: string,
-    saleData?: {
-      items: { productId: string; quantity: number; price: number }[];
-      discount: number;
-      iva: number;
-      paymentMethod: string;
-      installationDetails: string;
-    },
-  ) => {
-    const installation = sales.find(
-      (s) => s.id === saleId || s.installationId === saleId,
-    );
-    if (!installation) {
-      toast.error("Instalacin no encontrada");
-      return;
-    }
-
-    try {
-      const installationId = installation.installationId || installation.id;
-      const requestBody = JSON.stringify({
-        status,
-        ...(status === "completada" && {
-          completedAt: new Date().toISOString(),
-          notes: saleData?.installationDetails || installation.installationDetails,
-        }),
-      });
-
-      await apiFetchJson(`/api/installations/${installationId}`, {
-        method: "PATCH",
-        body: requestBody,
-      });
-
-      if (!installation.isInstallationOnly && installation.id !== installation.installationId) {
-        await apiFetchJson(`/api/sales/${installation.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            installationStatus: status,
-            ...(status === "completada" && {
-              installationCompletedAt: new Date().toISOString(),
-              installationDetails:
-                saleData?.installationDetails || installation.installationDetails,
-            }),
-          }),
-        });
-      }
-
-      if (
-        status === "completada" &&
-        installation.installerCommission &&
-        installation.installerCommission > 0
-      ) {
-        await registerCommission(installation);
-      }
-
-      toast.success(
-        status === "completada"
-          ? "Instalacin finalizada correctamente"
-          : "Estado actualizado correctamente",
+  const handleUpdateStatus = useCallback(
+    async (
+      saleId: string,
+      status: string,
+      saleData?: {
+        items: { productId: string; quantity: number; price: number }[];
+        discount: number;
+        iva: number;
+        paymentMethod: string;
+        installationDetails: string;
+      },
+    ) => {
+      const installation = sales.find(
+        (s) => s.id === saleId || s.installationId === saleId,
       );
-
-      safeTimeout(() => {
-        setRefreshKey((prev) => prev + 1);
-        setDetailsOpen(false);
-      }, 100);
-
-      window.dispatchEvent(
-        new CustomEvent("installation-updated", {
-          detail: { installationId, status },
-        }),
-      );
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Error desconocido";
-      const isSessionExpired =
-        errorMessage.includes("SESSION_EXPIRED") ||
-        errorMessage.includes("Sesin expirada") ||
-        errorMessage.includes("sesin expirada") ||
-        errorMessage.includes("invlida");
-
-      if (isSessionExpired) {
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("session-expired"));
-        }
+      if (!installation) {
+        toast.error("Instalacin no encontrada");
         return;
       }
 
-      toast.error(`Error al actualizar estado: ${errorMessage}`);
-      throw error;
-    }
-  }, [sales, safeTimeout, registerCommission]);
+      try {
+        const installationId = installation.installationId || installation.id;
+        const requestBody = JSON.stringify({
+          status,
+          ...(status === "completada" && {
+            completedAt: new Date().toISOString(),
+            notes:
+              saleData?.installationDetails || installation.installationDetails,
+          }),
+        });
 
-  const getInstallationsForDate = useCallback((date: Date) => {
-    const target = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-    return sales.filter((sale) => {
-      const sourceDate = sale.installationScheduledAt || sale.date;
-      if (!sourceDate) return false;
-      const d = new Date(sourceDate as string | Date);
-      const normalized = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-      return normalized === target;
-    });
-  }, [sales]);
+        await apiFetchJson(`/api/installations/${installationId}`, {
+          method: "PATCH",
+          body: requestBody,
+        });
+
+        if (
+          !installation.isInstallationOnly &&
+          installation.id !== installation.installationId
+        ) {
+          await apiFetchJson(`/api/sales/${installation.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              installationStatus: status,
+              ...(status === "completada" && {
+                installationCompletedAt: new Date().toISOString(),
+                installationDetails:
+                  saleData?.installationDetails ||
+                  installation.installationDetails,
+              }),
+            }),
+          });
+        }
+
+        if (
+          status === "completada" &&
+          installation.installerCommission &&
+          installation.installerCommission > 0
+        ) {
+          await registerCommission(installation);
+        }
+
+        toast.success(
+          status === "completada"
+            ? "Instalacin finalizada correctamente"
+            : "Estado actualizado correctamente",
+        );
+
+        safeTimeout(() => {
+          setRefreshKey((prev) => prev + 1);
+          setDetailsOpen(false);
+        }, 100);
+
+        window.dispatchEvent(
+          new CustomEvent("installation-updated", {
+            detail: { installationId, status },
+          }),
+        );
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Error desconocido";
+        const isSessionExpired =
+          errorMessage.includes("SESSION_EXPIRED") ||
+          errorMessage.includes("Sesin expirada") ||
+          errorMessage.includes("sesin expirada") ||
+          errorMessage.includes("invlida");
+
+        if (isSessionExpired) {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("session-expired"));
+          }
+          return;
+        }
+
+        toast.error(`Error al actualizar estado: ${errorMessage}`);
+        throw error;
+      }
+    },
+    [sales, safeTimeout, registerCommission],
+  );
+
+  const getInstallationsForDate = useCallback(
+    (date: Date) => {
+      const target = new Date(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate(),
+      ).getTime();
+      return sales.filter((sale) => {
+        const sourceDate = sale.installationScheduledAt || sale.date;
+        if (!sourceDate) return false;
+        const d = new Date(sourceDate as string | Date);
+        const normalized = new Date(
+          d.getFullYear(),
+          d.getMonth(),
+          d.getDate(),
+        ).getTime();
+        return normalized === target;
+      });
+    },
+    [sales],
+  );
 
   const handleDateSelect = useCallback((date: Date) => {
     setSelectedDate(date);
@@ -345,22 +375,28 @@ export default function InstallationsPage() {
     setDetailsOpen(true);
   }, []);
 
-  const handleSchedule = useCallback((saleId?: string) => {
-    if (saleId) {
-      const sale = sales.find((s) => s.id === saleId || s.installationId === saleId);
-      if (sale) {
-        const installationId = sale.installationId || sale.id;
-        router.push(`/installations/${installationId}/edit`);
+  const handleSchedule = useCallback(
+    (saleId?: string) => {
+      if (saleId) {
+        const sale = sales.find(
+          (s) => s.id === saleId || s.installationId === saleId,
+        );
+        if (sale) {
+          const installationId = sale.installationId || sale.id;
+          router.push(`/installations/${installationId}/edit`);
+        }
+      } else {
+        router.push("/installations/new");
       }
-    } else {
-      router.push("/installations/new");
-    }
-  }, [sales, router]);
+    },
+    [sales, router],
+  );
 
   const handleCancelInstallation = useCallback(() => {
     if (installationToCancel) {
       setIsCancelling(true);
-      const installationId = installationToCancel.installationId || installationToCancel.id;
+      const installationId =
+        installationToCancel.installationId || installationToCancel.id;
       handleUpdateStatus(installationId, "cancelada")
         .then(() => {
           setInstallationToCancel(null);
@@ -372,12 +408,17 @@ export default function InstallationsPage() {
     }
   }, [installationToCancel, handleUpdateStatus]);
 
-  const handleDeleteInstallation = useCallback((saleId: string) => {
-    const sale = sales.find(s => s.id === saleId || s.installationId === saleId);
-    if (sale) {
-      setInstallationToDelete(sale);
-    }
-  }, [sales]);
+  const handleDeleteInstallation = useCallback(
+    (saleId: string) => {
+      const sale = sales.find(
+        (s) => s.id === saleId || s.installationId === saleId,
+      );
+      if (sale) {
+        setInstallationToDelete(sale);
+      }
+    },
+    [sales],
+  );
 
   const handleDeleteConfirm = useCallback(async () => {
     if (!installationToDelete) return;
@@ -414,10 +455,11 @@ export default function InstallationsPage() {
       toast.success("Instalación eliminada correctamente");
       setInstallationToDelete(null);
 
-
-      window.dispatchEvent(new CustomEvent("installation-deleted", {
-        detail: { installationId: id }
-      }));
+      window.dispatchEvent(
+        new CustomEvent("installation-deleted", {
+          detail: { installationId: id },
+        }),
+      );
     } catch (error) {
       logger.error("Error deleting installation:", error);
       toast.error("Error al eliminar la instalación");
@@ -427,7 +469,6 @@ export default function InstallationsPage() {
       setIsDeleting(false);
     }
   }, [installationToDelete, selectedSale, loadInstallations]);
-
 
   const headerDescription = useMemo(() => {
     if (showDayView && selectedDate) {
@@ -442,7 +483,7 @@ export default function InstallationsPage() {
       : "Gestiona tus instalaciones asignadas y su estado";
   }, [showDayView, selectedDate, getInstallationsForDate, user]);
 
-  if (!canView("installations")) {
+  if (!canViewInstallations) {
     return <NoPermission />;
   }
 
@@ -488,7 +529,6 @@ export default function InstallationsPage() {
         </div>
       </PageHeader>
 
-
       {showDayView && selectedDate ? (
         <DayInstallationsView
           date={selectedDate}
@@ -508,7 +548,6 @@ export default function InstallationsPage() {
           onDateSelect={handleDateSelect}
         />
       )}
-
 
       <InstallationDetailsDialog
         sale={selectedSale}
@@ -539,7 +578,8 @@ export default function InstallationsPage() {
           ?
         </p>
         <p className="mt-2 text-muted-foreground">
-          Esta acción no se puede deshacer. La instalación quedará marcada como cancelada.
+          Esta acción no se puede deshacer. La instalación quedará marcada como
+          cancelada.
         </p>
       </ConfirmDialog>
 
@@ -563,10 +603,11 @@ export default function InstallationsPage() {
           ?
         </p>
         <p className="mt-2 text-muted-foreground">
-          Esta acción eliminará la programación de la instalación. Si la instalación tiene una venta asociada, la venta NO se eliminará, pero perderá su estado de programación.
+          Esta acción eliminará la programación de la instalación. Si la
+          instalación tiene una venta asociada, la venta NO se eliminará, pero
+          perderá su estado de programación.
         </p>
       </ConfirmDialog>
     </div>
   );
 }
-

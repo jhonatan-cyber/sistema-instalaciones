@@ -1,4 +1,3 @@
-import { logger } from "@/lib/server/logger";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import {
@@ -6,6 +5,8 @@ import {
   syncVehicleStockFromWarehouse,
   withdrawVehicleStock,
 } from "@/modules/products-vehicles/infrastructure/services/VehicleStockService";
+import { serializeProductVehicle } from "./product-vehicle-mapper";
+import { consolidateVehicleDuplicateProducts } from "./vehicle-product-consolidation";
 import type {
   ProductVehicleInput,
   ProductVehicleUpdateInput,
@@ -16,124 +17,6 @@ import type {
 } from "../../application/ports/product-vehicle-repository";
 
 export { ProductVehicleInput, ProductVehicleUpdateInput };
-
-type VehicleProductWithIncludes = Prisma.VehicleProductGetPayload<{
-  include: {
-    product: { include: { category: true; brand: true } };
-    vehicle: true;
-    creator: true;
-    updater: true;
-  };
-}>;
-
-async function consolidateVehicleDuplicateProducts(
-  vehicleId: string,
-): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const assignments = await tx.vehicleProduct.findMany({
-      where: { vehicleId },
-      include: {
-        product: {
-          select: {
-            id: true,
-            catalogProductId: true,
-          },
-        },
-      },
-      orderBy: { createdAt: "asc" },
-    });
-
-    const grouped = new Map<string, typeof assignments>();
-    for (const assignment of assignments) {
-      const groupKey =
-        assignment.product?.catalogProductId ?? assignment.productId;
-      const group = grouped.get(groupKey) ?? [];
-      group.push(assignment);
-      grouped.set(groupKey, group);
-    }
-
-    for (const [, group] of grouped) {
-      if (group.length <= 1) continue;
-
-      const [keeper, ...duplicates] = group;
-      const totalStock = group.reduce(
-        (sum, item) => sum + (item.stock ?? 0),
-        0,
-      );
-
-      await tx.vehicleProduct.update({
-        where: { id: keeper.id },
-        data: { stock: totalStock },
-      });
-
-      await tx.vehicleProduct.deleteMany({
-        where: { id: { in: duplicates.map((d) => d.id) } },
-      });
-
-      logger.info(
-        `[VEHICLE_PRODUCTS] Consolidado ${duplicates.length} duplicado(s) en vehículo ${vehicleId} para catálogo ${keeper.product?.catalogProductId ?? keeper.productId}.`,
-      );
-    }
-  });
-}
-
-function serializeProductVehicle(
-  assignment: unknown,
-): ProductVehicleResponse | null {
-
-  const a = assignment as VehicleProductWithIncludes;
-  if (!a) return null;
-
-  return {
-    id: a.id,
-    vehicleId: a.vehicleId,
-    productId: a.productId,
-    stock: a.stock,
-    createdAt: a.createdAt.toISOString(),
-    updatedAt: a.updatedAt.toISOString(),
-    createdBy: a.createdBy ?? undefined,
-    updatedBy: a.updatedBy ?? undefined,
-    product: a.product
-      ? {
-          id: a.product.id,
-          name: a.product.name,
-          code: a.product.code,
-          description: a.product.description ?? null,
-          photo: a.product.photo ?? null,
-          unit: a.product.unit ?? null,
-          brand: a.product.brandText ?? a.product.brand?.name ?? null,
-          stock: a.product.stock,
-          category: a.product.category
-            ? {
-                id: a.product.category.id,
-                name: a.product.category.name,
-              }
-            : null,
-        }
-      : undefined,
-
-    vehicle: a.vehicle
-      ? {
-          id: a.vehicle.id,
-          name: [a.vehicle.marca, a.vehicle.modelo].filter(Boolean).join(" "),
-          plate: a.vehicle.placa ?? null,
-        }
-      : undefined,
-
-    creator: a.creator
-      ? {
-          id: a.creator.id,
-          name: `${a.creator.firstName} ${a.creator.lastName}`.trim(),
-        }
-      : null,
-    updater: a.updater
-      ? {
-          id: a.updater.id,
-          name: `${a.updater.firstName} ${a.updater.lastName}`.trim(),
-        }
-      : null,
-  };
-}
 
 export class PrismaListProductVehicleRepository {
   async list(params: {
@@ -313,7 +196,6 @@ export class PrismaUpdateProductVehicleRepository {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-
       const warehouse = await tx.branch.findFirst({
         where: { type: "warehouse" },
       });
@@ -321,7 +203,6 @@ export class PrismaUpdateProductVehicleRepository {
       if (!warehouse) {
         throw new Error("No se encontró el depósito central.");
       }
-
 
       const warehouseProduct = await tx.product.findFirst({
         where: {
@@ -334,19 +215,16 @@ export class PrismaUpdateProductVehicleRepository {
         throw new Error("El producto no existe en el depósito central.");
       }
 
-
       if (stockDifference > 0 && warehouseProduct.stock < stockDifference) {
         throw new Error(
           `Stock insuficiente en depósito. Disponible: ${warehouseProduct.stock}`,
         );
       }
 
-
       await tx.product.update({
         where: { id: warehouseProduct.id },
         data: { stock: { decrement: stockDifference } },
       });
-
 
       const updated = await tx.vehicleProduct.update({
         where: { id },
@@ -363,7 +241,6 @@ export class PrismaUpdateProductVehicleRepository {
           updater: true,
         },
       });
-
 
       await tx.vehicleMovement.create({
         data: {
@@ -404,7 +281,6 @@ export class PrismaDeleteProductVehicleRepository {
         throw new Error("Asignación no encontrada");
       }
 
-
       if (currentAssignment.stock > 0) {
         const warehouse = await tx.branch.findFirst({
           where: { type: "warehouse" },
@@ -422,7 +298,6 @@ export class PrismaDeleteProductVehicleRepository {
               where: { id: warehouseProduct.id },
               data: { stock: { increment: currentAssignment.stock } },
             });
-
 
             await tx.vehicleMovement.create({
               data: {
@@ -443,7 +318,6 @@ export class PrismaDeleteProductVehicleRepository {
           }
         }
       }
-
 
       await tx.vehicleProduct.delete({ where: { id } });
     });

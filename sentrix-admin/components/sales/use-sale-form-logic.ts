@@ -4,7 +4,6 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { apiFetchJson } from "@/lib/api-config";
 import { db } from "@/lib/pwa-db";
 import { getNetworkManager } from "@/lib/network-manager";
@@ -20,101 +19,15 @@ import type {
 } from "@/lib/types";
 
 import { getProductForBranch } from "./sale-product-utils";
+import {
+  EMPTY_ITEM,
+  getDefaultValues,
+  SaleFormSchema,
+  type SaleFormData,
+} from "./sale-form-schema";
 
-
-
-export const SaleFormSchema = z.object({
-  clientId: z.string().optional(),
-  clientName: z.string().optional(),
-  clientPhone: z.string().optional(),
-  clientAddress: z.string().optional(),
-  clientCi: z.string().optional(),
-  branchId: z.string().optional(),
-  phone: z.string().optional(),
-  items: z
-    .array(
-      z.object({
-        productId: z.string().min(1, "El producto es requerido"),
-        productName: z.string().min(1, "El producto es requerido"),
-        quantity: z.number().int().positive("La cantidad debe ser positiva"),
-        price: z.number().min(0, "El precio debe ser positivo"),
-        priceType: z
-          .enum(["installer", "customer", "custom"])
-          .nullable()
-          .optional(),
-        subtotal: z.number(),
-        serialNumbers: z
-          .string()
-          .optional()
-          .transform((value) => (value ? value.trim().toUpperCase() : "")),
-      }),
-    )
-    .min(1, "Debe agregar al menos un producto"),
-  discount: z.number().min(0).default(0),
-  iva: z.number().min(0).max(100).default(0),
-  paymentMethod: z.string().min(1, "El método de pago es requerido"),
-  payments: z
-    .array(
-      z.object({
-        method: z.string().min(1),
-        amount: z.number().min(0),
-      }),
-    )
-    .optional(),
-  saleDetails: z.string().optional(),
-  notes: z
-          .string()
-    .max(2000, "La nota no puede superar los 2000 caracteres")
-    .optional(),
-  isManualClient: z.boolean().default(false),
-});
-
-export type SaleFormData = z.infer<typeof SaleFormSchema>;
-
-export interface SaleItemForm {
-  productId: string;
-  productName: string;
-  quantity: number;
-  price: number;
-  priceType?: "installer" | "customer" | "custom" | null;
-  subtotal: number;
-  serialNumbers: string;
-}
-
-
-
-const EMPTY_ITEM: SaleItemForm = {
-  productId: "",
-  productName: "",
-  quantity: 1,
-  price: 0,
-  priceType: null,
-  subtotal: 0,
-  serialNumbers: "",
-};
-
-function getDefaultValues(overrides?: Partial<SaleFormData>): SaleFormData {
-  return {
-    clientId: "",
-    clientName: "",
-    clientPhone: "",
-    clientAddress: "",
-    clientCi: "",
-    branchId: "",
-    phone: "",
-    items: [EMPTY_ITEM],
-    discount: 0,
-    iva: 0,
-    paymentMethod: "efectivo",
-    payments: [{ method: "efectivo", amount: 0 }],
-    saleDetails: "",
-    notes: "",
-    isManualClient: false,
-    ...overrides,
-  };
-}
-
-
+export { SaleFormSchema };
+export type { SaleFormData, SaleItemForm } from "./sale-form-schema";
 
 interface UseSaleFormLogicOptions {
   sale: Sale | null;
@@ -161,15 +74,11 @@ export function useSaleFormLogic({
     name: "items",
   });
 
-
-
   const selectedBranchId = form.watch("branchId");
   const watchItems = useWatch({ control: form.control, name: "items" }) || [];
   const watchDiscount =
     useWatch({ control: form.control, name: "discount" }) || 0;
   const watchIva = useWatch({ control: form.control, name: "iva" }) ?? 0;
-
-
 
   const subtotal = useMemo(() => {
     return watchItems.reduce((sum, item) => {
@@ -187,8 +96,6 @@ export function useSaleFormLogic({
     return Number((subtotal + tax - (watchDiscount || 0)).toFixed(2));
   }, [subtotal, tax, watchDiscount]);
 
-
-
   useEffect(() => {
     watchItems.forEach((item, index) => {
       const itemSubtotal = item.quantity * item.price;
@@ -200,24 +107,18 @@ export function useSaleFormLogic({
     });
   }, [watchItems, form]);
 
-
-
   const fetchClients = useCallback(async () => {
     try {
       const data = await apiFetchJson<Client[]>("/api/clients");
       setClients(Array.isArray(data) ? data : []);
-    } catch {
-
-    }
+    } catch {}
   }, []);
 
   const fetchBranches = useCallback(async () => {
     try {
       const data = await apiFetchJson<Branch[]>("/api/branches");
       setBranches(Array.isArray(data) ? data : []);
-    } catch {
-
-    }
+    } catch {}
   }, []);
 
   const fetchOpenCashBranches = useCallback(async () => {
@@ -237,18 +138,12 @@ export function useSaleFormLogic({
         .map((r) => r.branchId)
         .filter((id): id is string => typeof id === "string");
       setOpenCashBranchIds(ids);
-    } catch {
-
-    }
+    } catch {}
   }, [isAdmin, user?.branchId]);
-
 
   const [formInitialized, setFormInitialized] = useState(false);
 
-
-
   useEffect(() => {
-
     if (!sale && !quotation && clients.length === 0 && !formInitialized) return;
 
     if (quotation) {
@@ -350,17 +245,11 @@ export function useSaleFormLogic({
     setFormInitialized(true);
   }, [quotation, sale, form, clients, isAdmin, user, formInitialized]);
 
-
-
-
-
   useEffect(() => {
     if (!isAdmin && user?.branchId && user.branchId !== "none") {
       form.setValue("branchId", user.branchId);
     }
   }, [user, isAdmin, form, formInitialized]);
-
-
 
   const handleClientSelect = useCallback(
     (client: Client) => {
@@ -394,11 +283,9 @@ export function useSaleFormLogic({
         shouldDirty: true,
       });
 
-      form.setValue(
-        `items.${index}.priceType`,
-        "installer",
-        { shouldDirty: true },
-      );
+      form.setValue(`items.${index}.priceType`, "installer", {
+        shouldDirty: true,
+      });
 
       const quantity = Math.min(
         form.getValues(`items.${index}.quantity`),
@@ -408,8 +295,8 @@ export function useSaleFormLogic({
         `items.${index}.subtotal`,
         quantity * (product as Product).salePrice,
         {
-        shouldDirty: true,
-      },
+          shouldDirty: true,
+        },
       );
       setProductOpen((prev) => ({ ...prev, [index]: false }));
     },
@@ -503,10 +390,7 @@ export function useSaleFormLogic({
             `items.${emptyItemIndex}.price`,
             branchProduct.salePrice,
           );
-          form.setValue(
-            `items.${emptyItemIndex}.priceType`,
-            "installer",
-          );
+          form.setValue(`items.${emptyItemIndex}.priceType`, "installer");
           form.setValue(
             `items.${emptyItemIndex}.subtotal`,
             branchProduct.salePrice,
@@ -529,8 +413,6 @@ export function useSaleFormLogic({
     },
     [form, openCashBranchIds, append],
   );
-
-
 
   const validateStock = useCallback(
     (
@@ -573,7 +455,6 @@ export function useSaleFormLogic({
           items.find((item) => item.productId === productId)?.productName ||
           "Producto";
 
-
         let availableStock = Infinity;
         if (products) {
           for (const ficha of products) {
@@ -598,9 +479,6 @@ export function useSaleFormLogic({
     [sale, watchItems, isAdmin, form, user],
   );
 
-
-
-
   const [validateProducts, setValidateProducts] = useState<Product[]>([]);
 
   const onSubmit = useCallback(
@@ -611,7 +489,6 @@ export function useSaleFormLogic({
           toast.error("No se encontró el usuario actual.");
           return;
         }
-
 
         let finalBranchId: string | undefined = data.branchId || undefined;
         if (isAdmin) {
@@ -628,7 +505,6 @@ export function useSaleFormLogic({
             return;
           }
         }
-
 
         try {
           const cashResponse = await apiFetchJson<{ isOpen: boolean }>(
@@ -657,7 +533,6 @@ export function useSaleFormLogic({
         }));
 
         if (!validateStock(data.items, validateProducts)) return;
-
 
         const activePayments = (data.payments || []).filter(
           (payment) => Number(payment.amount) > 0,
@@ -714,7 +589,6 @@ export function useSaleFormLogic({
           );
           onSuccess();
         } catch (fetchError) {
-
           const isNetworkError =
             fetchError instanceof Error &&
             (fetchError.message.includes("Failed to fetch") ||
@@ -758,8 +632,8 @@ export function useSaleFormLogic({
           toast.error(
             "No hay una caja abierta para esta sucursal. Abre una caja primero.",
             {
-                duration: 5000,
-              },
+              duration: 5000,
+            },
           );
           return;
         }
@@ -785,31 +659,31 @@ export function useSaleFormLogic({
     ],
   );
 
-
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (form.formState.isDirty && !isSubmitting) {
-        e.preventDefault()
-        e.returnValue = ""
+        e.preventDefault();
+        e.returnValue = "";
       }
-    }
-    window.addEventListener("beforeunload", handler)
-    return () => window.removeEventListener("beforeunload", handler)
-  }, [form.formState.isDirty, isSubmitting])
-
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [form.formState.isDirty, isSubmitting]);
 
   useEffect(() => {
-    const errors = form.formState.errors
-    if (Object.keys(errors).length === 0) return
+    const errors = form.formState.errors;
+    if (Object.keys(errors).length === 0) return;
 
-    const firstErrorKey = Object.keys(errors)[0]
-    const el = document.querySelector(`[name="${firstErrorKey}"]`) as HTMLElement | null
+    const firstErrorKey = Object.keys(errors)[0];
+    const el = document.querySelector(
+      `[name="${firstErrorKey}"]`,
+    ) as HTMLElement | null;
 
-    const fallback = document.querySelector(`[id*="${firstErrorKey.split(".")[0]}"]`) as HTMLElement | null
-    ;(el ?? fallback)?.focus()
-  }, [form.formState.errors])
-
-
+    const fallback = document.querySelector(
+      `[id*="${firstErrorKey.split(".")[0]}"]`,
+    ) as HTMLElement | null;
+    (el ?? fallback)?.focus();
+  }, [form.formState.errors]);
 
   useEffect(() => {
     const handleBarcodeAddToCart = (
@@ -832,7 +706,6 @@ export function useSaleFormLogic({
   }, [addProductToCart]);
 
   return {
-
     form,
     fields,
 
