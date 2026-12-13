@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react"
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Link, router, useLocalSearchParams } from "expo-router"
 import { AppButton } from "../../../components/app-button"
@@ -35,7 +35,7 @@ export default function ProductDetailScreen() {
   const [failedPhotoUris, setFailedPhotoUris] = useState<Set<string>>(new Set())
   const [photoGalleryWidth, setPhotoGalleryWidth] = useState(0)
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
-  const photoGalleryRef = useRef<ComponentRef<typeof ScrollView>>(null)
+  const photoGalleryRef = useRef<ScrollViewInstance>(null)
 
   const loadProduct = useCallback(async () => {
     if (!productId) {

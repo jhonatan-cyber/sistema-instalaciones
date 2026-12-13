@@ -100,7 +100,7 @@ export function DashboardCharts({
                 tickFormatter={(value) => formatCurrency(value)}
               />
               <Tooltip
-                formatter={(value: number) => formatCurrency(value)}
+                formatter={(value) => formatCurrency(Number(value ?? 0))}
                 contentStyle={{
                   backgroundColor: "var(--popover)",
                   borderColor: "var(--border)",
@@ -139,7 +139,7 @@ export function DashboardCharts({
               />
               <YAxis dataKey="name" type="category" width={80} fontSize={9} stroke="var(--muted-foreground)" />
               <Tooltip
-                formatter={(value: number) => formatCurrency(value)}
+                formatter={(value) => formatCurrency(Number(value ?? 0))}
                 contentStyle={{
                   backgroundColor: "var(--popover)",
                   borderColor: "var(--border)",
@@ -182,17 +182,14 @@ export function DashboardCharts({
                 ))}
               </Pie>
               <Tooltip
-                formatter={(
-                  value: number,
-                  _name,
-                  payload: { payload?: { category?: string } },
-                ) => {
+                formatter={(value, _name, payload) => {
+                  const amount = Number(value ?? 0);
                   const percent =
                     totalCategorySales > 0
-                      ? (value / totalCategorySales) * 100
+                      ? (amount / totalCategorySales) * 100
                       : 0;
                   return [
-                    `${formatCurrency(value)} (${percent.toFixed(1)}%)`,
+                    `${formatCurrency(amount)} (${percent.toFixed(1)}%)`,
                     payload?.payload?.category ?? "Categoría",
                   ];
                 }}

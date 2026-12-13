@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ComponentRef, type ReactNode } from "react"
+import { useEffect, useId, useRef, type ReactNode } from "react"
 import {
   KeyboardAvoidingView,
   Modal,
@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type ScrollViewInstance,
 } from "react-native"
 import { AppButton } from "./app-button"
 import { AppIconButton } from "./app-icon-button"
@@ -37,7 +38,7 @@ export function AppFormSheet({
   const styles = useThemeStyles(createStyles)
   const { registerModalOverlay } = useAppToast()
   const modalOverlayId = useId()
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
+  const scrollRef = useRef<ScrollViewInstance>(null)
 
   useEffect(() => {
     registerModalOverlay(modalOverlayId, visible)
