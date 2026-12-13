@@ -138,9 +138,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: verify
-    defaults:
-      run:
-        working-directory: sentrix-admin
     environment: production
     env:
       SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
@@ -241,7 +238,7 @@ jobs:
             /usr/lib/postgresql/18/bin/pg_restore --version
 
             echo "Creating backup..."
-            tar -czf backup-$(date +%Y%m%d-%H%M%S).tar.gz .next prisma node_modules --ignore-failed-read 2>/dev/null || true
+            tar -czf backup-$(date +%Y%m%d-%H%M%S).tar.gz sentrix-admin/.next sentrix-admin/prisma sentrix-admin/node_modules --ignore-failed-read 2>/dev/null || true
 
             echo "Updating source..."
             git fetch origin --prune
@@ -261,11 +258,14 @@ jobs:
             node -e 'const fs=require("node:fs");const path=".env";const entries=["PG_DUMP_BIN=/usr/lib/postgresql/18/bin/pg_dump","PG_RESTORE_BIN=/usr/lib/postgresql/18/bin/pg_restore"];const lines=fs.readFileSync(path,"utf8").split(/\r?\n/).filter(line=>!/^(PG_DUMP_BIN|PG_RESTORE_BIN)=/.test(line));while(lines.length&&lines[lines.length-1]==="")lines.pop();const updated=lines.concat(entries).join("\n")+"\n";const tempPath=path+".tmp-"+process.pid;fs.writeFileSync(tempPath,updated,{mode:0o600,flag:"wx"});fs.renameSync(tempPath,path);fs.chmodSync(path,0o600)'
             echo "VPS .env updated."
 
+            cd /var/www/somme/sentrix-admin
+            export DOTENV_CONFIG_PATH=/var/www/somme/.env
+
             echo "Installing dependencies..."
             bun install --frozen-lockfile
 
             echo "Downloading Go dependencies..."
-            go -C sentrix-admin mod download
+            go mod download
 
             echo "Generating Prisma client..."
             bunx prisma generate
@@ -274,14 +274,14 @@ jobs:
             bunx prisma migrate deploy
 
             echo "Building application..."
-            bun run build
+            bun run --env-file=/var/www/somme/.env build
 
             echo "Restarting PM2..."
-            pm2 reload somme --update-env || pm2 start ecosystem.config.json --env production
+            pm2 startOrReload ecosystem.config.json
             pm2 save
 
             echo "Checking the public application..."
-            APP_URL="$(sed -n 's/^NEXT_PUBLIC_APP_URL=//p' .env | head -n 1 | tr -d '\r')"
+            APP_URL="$(sed -n 's/^NEXT_PUBLIC_APP_URL=//p' /var/www/somme/.env | head -n 1 | tr -d '\r')"
             if [ -z "$APP_URL" ]; then
               echo "Could not read NEXT_PUBLIC_APP_URL from VPS .env."
               exit 1

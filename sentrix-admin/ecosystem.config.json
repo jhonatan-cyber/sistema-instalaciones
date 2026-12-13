@@ -2,7 +2,7 @@
   "apps": [
     {
       "name": "somme",
-      "cwd": "/var/www/somme",
+      "cwd": "/var/www/somme/sentrix-admin",
       "script": "start-with-env.sh",
       "interpreter": "/bin/bash",
       "autorestart": true,
