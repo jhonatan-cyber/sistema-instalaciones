@@ -54,7 +54,7 @@ tests de IA, PWA, Storefront, payroll y flujos móviles.
 | 0    | Basura y artefactos                 | ~1 h        | 🟢 Hecho (assets y respaldos verificados ausentes; PWA regenerada)                                                         |
 | 1    | Código muerto                       | ~2–3 h      | 🟢 Hecho (149 archivos borrados)                                                                                           |
 | 2    | Dependencias y scripts muertos      | ~2 h        | 🟢 Hecho (inventario repetido; falsos positivos documentados)                                                              |
-| 3    | CI, Husky y workspace               | ~3 h        | 🟡 Parcial (configurado; falta verlo correr en un PR real)                                                                 |
+| 3    | CI, Husky y workspace               | ~3 h        | 🟢 Hecho (PR #3: checks de las tres apps y E2E críticos de admin en verde)                                                  |
 | 4    | Regla `no-unused-vars` + 604 avisos | ~1 día      | 🟢 Hecho (604 → 0)                                                                                                         |
 | 5    | Imágenes / rendimiento              | ~1 día      | 🟢 Hecho (`next/image` + optimización activa y medida; piloto Server Component en `/dashboard`, ver §10.1)                 |
 | 6    | Consolidación estructural           | 1–2 semanas | 🟢 Hecho en el alcance acordado: transferencias consolidadas, seis componentes UI compartidos y dominios activos separados |
@@ -1342,15 +1342,25 @@ fixtures/transacciones; las decisiones siguientes conservan cada suite cohesiva:
   separar modelo/cálculo, formato e interfaz CLI únicamente si sus contratos
   pueden probarse; conservar el punto de entrada existente.
 
-### Dependencias operativas externas (2026-12-11)
+### Dependencias operativas externas (actualizado 2026-12-13)
 
-- La validación local no sustituye una ejecución real de
-  `.github/workflows/affected-tests.yml` en un PR. Se necesita que el equipo
-  publique/abra el PR y que GitHub Actions lo ejecute; `.github/workflows/deploy-admin.yml`
-  aún conserva Playwright como TODO hasta cerrar el seed aislado.
-- EAS no se declara listo: faltan assets oficiales de marca y se deben verificar
-  el vínculo/cuenta de proyecto, credenciales y variables de backend aportadas
-  por el equipo. No se inventarán ni se añadirán secretos al repositorio.
+- PR #3 (`refactor/cleanup-and-admin-e2e`, commit `f2738be`) valida ambos
+  workflows: `affected-tests.yml`, ejecución `49070141149`, pasó para admin,
+  móvil y ecommerce; `deploy-admin.yml`, ejecución `49070141159`, pasó
+  migraciones, lint, type-check, tests unitarios/integración/Go, E2E críticos de
+  autenticación y negocio, y build. El job de despliegue a VPS se omitió en el
+  evento `pull_request`.
+- Los E2E usaron PostgreSQL 16 desechable y valores de prueba; no requirieron
+  `.env` de producción ni secretos reales. `tests/global-setup.ts` exige
+  `DATABASE_URL` y `E2E_DATABASE_URL` idénticas, PostgreSQL en loopback y una
+  base con sufijo `_e2e` o `_test` antes de instanciar Prisma o limpiar fixtures.
+- EAS no se declara listo. `app.json` ya especifica `owner`/`projectId` y
+  `eas.json` define `preview` interno y `production` con Bun 1.4.0; los seis
+  archivos de icono referenciados existen, pero `sentrix-app/README.md` confirma
+  que aún son assets del template Expo. Faltan los assets oficiales, acceso a la
+  cuenta EAS/credenciales de firma y los valores de backend (`EXPO_PUBLIC_API_URL`
+  y `MOBILE_WEB_ORIGINS`) para verificar o generar builds; no se ejecutó EAS ni
+  se declarará lista la distribución móvil. No se inventan ni guardan secretos.
 
 ### Lockfiles y `go-health`
 
@@ -1383,7 +1393,8 @@ fixtures/transacciones; las decisiones siguientes conservan cada suite cohesiva:
 - [x] 0 archivos muertos confirmados por escaneo de imports (Fase 1)
 - [x] 0 dependencias declaradas sin uso confirmado — inventario repetido con
       Knip; se documentan `sharp` (uso indirecto de Next) y los plugins Expo
-- [ ] CI raíz ejecutándose en push/PR — configurado, sin validar en un PR real
+- [x] CI de las tres apps y E2E críticos de admin ejecutados en PR #3; checks
+      `49070141149` y `49070141159` en verde, incluido el build de admin
 - [x] `git status` sin artefactos (quedan 3 carpetas vacías preexistentes:
       `sentrix-admin/public/img/ads`, `sentrix-admin/public/img/slide`,
       `sentrix-ecomerce/app/__tests__`)
@@ -1444,6 +1455,8 @@ fixtures/transacciones; las decisiones siguientes conservan cada suite cohesiva:
 | 2026-12-11 | 5    | Listado de ventas y paginación extraídos a `sales-report-list.tsx` (176 líneas); `sales-report-tab.tsx` sigue C5 con 985 líneas formateadas. El componente mantiene el contrato de `ReportSaleRow`                                                                                                                                                    | —                                                                     | Admin: `sales-report-tab.test.tsx` 23/23 (incluye paginación de 11 filas), `tsc --noEmit`, lint (0 errores/1 aviso), Prettier y `git diff --check` OK                                                                                               |
 | 2026-12-11 | 5    | Extraídas tendencia diaria, top de productos y ventas por hora a `sales-report-trend-charts.tsx`; `sales-report-tab.tsx` baja de 906 a 748 líneas y sigue en C5. Censo: 2.163 fuentes/105 grandes, 89 C5                                                                                                                                              | —                                                                     | Admin: `sales-report-tab.test.tsx` 23/23, suite completa 1.788/367, `tsc --noEmit`, lint (0 errores/1 aviso preexistente), Prettier y `git diff --check` OK                                                                                         |
 | 2026-12-11 | 5    | Generación de compra extraída a `lib/purchase-pdf.ts` (229 líneas); `lib/pdf-generator.ts` conserva la fachada y baja de 900 a 628. Censo posterior: 2.165 fuentes/105 grandes, 89 C5                                                                                                                                                                 | —                                                                     | Admin: prueba de compra 1/1 antes y después; compra + kit 3/3, `tsc --noEmit`, ESLint focalizado, Prettier y `git diff --check` OK                                                                                                                  |
+| 2026-12-13 | 6    | Integrados los E2E críticos de admin al workflow de CI con PostgreSQL 16 aislado; el setup valida URL, loopback y sufijo de base antes de conectar, y se eliminaron secretos de producción de la verificación                                                                                                                                       | `f2738be`                                                             | PR #3: `affected-tests` 49070141149 (tres apps) y `deploy-admin` 49070141159 (migraciones, suites, E2E auth/negocio y build) OK; despliegue VPS omitido en PR                                                                                                                                                 |
+| 2026-12-13 | 7    | Verificados `owner`/`projectId`, perfiles EAS y existencia de assets; la distribución queda bloqueada hasta recibir arte oficial, acceso/credenciales EAS y variables backend; no se simula disponibilidad ni se declara listo el build                                                                                                            | —                                                                     | `app.json` referencia seis archivos existentes; README confirma que son assets de template. `eas.json` configura preview/production; builds EAS no ejecutados por falta de inputs externos                                                                                                                                 |
 
 ---
 
@@ -1466,6 +1479,8 @@ cd ../sentrix-app && bun install
 ```
 
 > La bitácora distingue cambios ejecutados de estados ya existentes. Las fases 6 y
-> 7 están completas en el alcance acordado: 95 fuentes >400 clasificadas y C5 sin
-> candidatas pendientes. CI en un PR y builds EAS siguen dependiendo de ejecución,
-> assets, credenciales y configuración externa; no se declaran completados.
+> 7 de cohesión están completas en el alcance acordado: 95 fuentes >400
+> clasificadas y C5 sin candidatas pendientes. CI/E2E se validaron en PR #3; los
+> builds EAS siguen bloqueados por assets oficiales, acceso/credenciales de firma
+> y configuración backend externa, por lo que la distribución móvil no se declara
+> lista.
