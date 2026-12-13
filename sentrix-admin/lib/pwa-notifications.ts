@@ -1,270 +1,52 @@
 import { logger } from "@/lib/server/logger";
 
-
+import { incrementAppBadge } from "./app-badges";
 import {
-  incrementAppBadge,
+  notifyAttendanceReminder as buildAttendanceReminder,
+  notifyInstallationReminder as buildInstallationReminder,
+  notifyLowStock as buildLowStockNotification,
+  notifySaleCompleted as buildSaleCompletedNotification,
+} from "./pwa-notification-events";
+import { PWANotificationScheduler } from "./pwa-notification-scheduler";
+import { PWAPushSubscriptionManager } from "./pwa-push-subscription";
+import type {
+  CompletedSaleNotification,
+  ExtendedNotificationOptions,
+  InstallationNotification,
+  NotificationConfig,
+  ProductStockNotification,
+} from "./pwa-notification-types";
 
-
-} from "./app-badges";
+export type {
+  CompletedSaleNotification,
+  ExtendedNotificationOptions,
+  InstallationNotification,
+  NotificationAction,
+  NotificationConfig,
+  NotificationSchedule,
+  ProductStockNotification,
+} from "./pwa-notification-types";
 
 const CONFIG = {
   NOTIFICATIONS_PREFIX: "🔔",
   DEFAULT_ICON: "/icons/manifest-icon-192.maskable.png",
   DEFAULT_BADGE: "/icons/favicon-196.png",
   VIBRATE_PATTERN: [200, 100, 200],
-  VAPID_TIMEOUT: 20000,
-  PUSH_ENDPOINT: "/api/push/subscribe",
-  STORAGE_KEY: "pwa-notification-subscription",
 } as const;
 
 const notificationsPrefix = `${CONFIG.NOTIFICATIONS_PREFIX} PWANotifications`;
 
-
-
-
-
-
-export interface NotificationAction {
-  action: string;
-  title: string;
-  icon?: string;
-}
-
-
-
-
-export interface ExtendedNotificationOptions extends NotificationOptions {
-  actions?: NotificationAction[];
-}
-
-
-
-
-export interface NotificationConfig {
-  title: string;
-  body: string;
-  icon?: string;
-  badge?: string;
-  tag?: string;
-  data?: unknown;
-  actions?: NotificationAction[];
-  requireInteraction?: boolean;
-}
-
-
-
-
-export interface NotificationSchedule {
-  hour: number;
-  minute: number;
-  weekdays?: number[];
-}
-
-
-
-
-export interface ProductStockNotification {
-  name: string;
-  stock: number;
-  minStock: number;
-}
-
-
-
-
-export interface InstallationNotification {
-  id: string;
-  client: string;
-  date: string;
-}
-
-
-
-
-export interface CompletedSaleNotification {
-  id: string;
-  total: number;
-  client: string;
-}
-
-
-
-
-
 class PWANotifications {
   private static instance: PWANotifications;
-  private registration: ServiceWorkerRegistration | null = null;
-  private scheduledNotifications: Map<string, NodeJS.Timeout> = new Map();
+  private readonly scheduler: PWANotificationScheduler;
+  private readonly pushSubscriptionManager: PWAPushSubscriptionManager;
 
-
-
-
-
-  private async withTimeoutRetry<T>(
-    task: () => Promise<T>,
-    retries = 1,
-    delayMs = 1200,
-  ): Promise<T> {
-    let lastError: unknown;
-
-    for (let attempt = 0; attempt <= retries; attempt++) {
-      try {
-        return await task();
-      } catch (error) {
-        lastError = error;
-        const isAbort =
-          error instanceof Error && error.name === "AbortError";
-        const canRetry = isAbort && attempt < retries;
-
-        if (!canRetry) {
-          throw error;
-        }
-
-        await new Promise((resolve) => setTimeout(resolve, delayMs));
-      }
-    }
-
-    throw lastError;
-  }
-
-
-
-
-
-  private async retrySubscribeAfterCleanup(
-    registration: ServiceWorkerRegistration,
-    convertedVapidKey: Uint8Array<ArrayBuffer>,
-  ): Promise<PushSubscription> {
-    const staleSubscription = await registration.pushManager.getSubscription();
-    if (staleSubscription) {
-      await staleSubscription.unsubscribe().catch(() => {});
-    }
-
-    return registration.pushManager.subscribe({
-      userVisibleOnly: true,
-
-      applicationServerKey: new Uint8Array(convertedVapidKey).buffer,
-    });
-  }
-
-
-
-
-
-  private async hardResetPushAndSubscribe(
-    convertedVapidKey: Uint8Array<ArrayBuffer>,
-  ): Promise<PushSubscription> {
-    const registrations = await navigator.serviceWorker.getRegistrations();
-
-
-    await Promise.allSettled(
-      registrations.map(async (reg) => {
-        const sub = await reg.pushManager.getSubscription();
-        await sub?.unsubscribe().catch(() => {});
-        await reg.unregister().catch(() => {});
-      }),
+  constructor() {
+    this.scheduler = new PWANotificationScheduler((config) =>
+      this.sendNotification(config),
     );
-
-
-    await new Promise((resolve) => setTimeout(resolve, 300));
-
-    const freshRegistration = await navigator.serviceWorker.register("/sw.js", {
-      scope: "/",
-    });
-
-
-    await this.waitForServiceWorkerController();
-
-
-    const activeRegistration: ServiceWorkerRegistration =
-      freshRegistration.active ? freshRegistration : await navigator.serviceWorker.ready;
-
-    return this.subscribeWithBackoff(activeRegistration, convertedVapidKey);
+    this.pushSubscriptionManager = new PWAPushSubscriptionManager();
   }
-
-
-
-
-
-  private async waitForServiceWorkerController(timeoutMs = 6000): Promise<void> {
-    if (navigator.serviceWorker.controller) return;
-
-    await new Promise<void>((resolve) => {
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        resolve();
-      };
-
-      const timer = window.setTimeout(finish, timeoutMs);
-      navigator.serviceWorker.addEventListener(
-        "controllerchange",
-        () => {
-          window.clearTimeout(timer);
-          finish();
-        },
-        { once: true },
-      );
-    });
-  }
-
-
-
-
-
-  private async subscribeWithBackoff(
-    registration: ServiceWorkerRegistration,
-    convertedVapidKey: Uint8Array<ArrayBuffer>,
-  ): Promise<PushSubscription> {
-    const delays = [0, 700, 1500];
-    let lastError: unknown;
-
-    for (const delay of delays) {
-      if (delay > 0) {
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-      try {
-        return await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-
-          applicationServerKey: new Uint8Array(convertedVapidKey).buffer,
-        });
-      } catch (error) {
-        lastError = error;
-      }
-    }
-
-    throw lastError;
-  }
-
-
-
-
-
-  private async ensureActivePushRegistration(): Promise<ServiceWorkerRegistration> {
-    if (!window.isSecureContext) {
-      throw new Error("Las notificaciones push requieren HTTPS o localhost.");
-    }
-
-    if (!("PushManager" in window)) {
-      throw new Error("Tu navegador no soporta notificaciones push");
-    }
-
-    const existingRegistration =
-      await navigator.serviceWorker.getRegistration("/");
-    const registration =
-      existingRegistration ??
-      (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
-
-    const readyRegistration = await navigator.serviceWorker.ready;
-    await this.waitForServiceWorkerController();
-
-    return readyRegistration.active ? readyRegistration : registration;
-  }
-
-
-
 
   static getInstance(): PWANotifications {
     if (!PWANotifications.instance) {
@@ -272,12 +54,6 @@ class PWANotifications {
     }
     return PWANotifications.instance;
   }
-
-
-
-
-
-
 
   async requestPermission(): Promise<NotificationPermission> {
     try {
@@ -290,43 +66,20 @@ class PWANotifications {
       }
 
       if (Notification.permission === "denied") {
-        logger.warn(
-          `${notificationsPrefix} Permisos denegados por el usuario`,
-        );
+        logger.warn(`${notificationsPrefix} Permisos denegados por el usuario`);
         return "denied";
       }
       const permission = await Notification.requestPermission();
       return permission;
     } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error solicitando permisos:`,
-        error,
-      );
+      logger.error(`${notificationsPrefix} Error solicitando permisos:`, error);
       throw error;
     }
   }
 
-
-
-
   async setupServiceWorker(): Promise<void> {
-    try {
-      if ("serviceWorker" in navigator) {
-        this.registration = await navigator.serviceWorker.ready;
-      }
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error configurando Service Worker:`,
-        error,
-      );
-    }
+    return this.pushSubscriptionManager.setupServiceWorker();
   }
-
-
-
-
-
-
 
   async sendNotification(config: NotificationConfig): Promise<void> {
     try {
@@ -346,9 +99,9 @@ class PWANotifications {
       const icon = config.icon || CONFIG.DEFAULT_ICON;
       const badge = config.badge || CONFIG.DEFAULT_BADGE;
 
-      if (this.registration) {
-
-        await this.registration.showNotification(config.title, {
+      const registration = this.pushSubscriptionManager.getRegistration();
+      if (registration) {
+        await registration.showNotification(config.title, {
           body: config.body,
           icon,
           badge,
@@ -360,7 +113,6 @@ class PWANotifications {
           timestamp: Date.now(),
         } as ExtendedNotificationOptions);
       } else {
-
         new Notification(config.title, {
           body: config.body,
           icon,
@@ -368,7 +120,6 @@ class PWANotifications {
           data: config.data,
         });
       }
-
 
       await incrementAppBadge();
     } catch (error) {
@@ -380,504 +131,58 @@ class PWANotifications {
     }
   }
 
-
-
-
-
-
   async notifyLowStock(product: ProductStockNotification): Promise<void> {
-    try {
-      if (
-        !product.name ||
-        product.stock === undefined ||
-        product.minStock === undefined
-      ) {
-        throw new Error(
-          `${notificationsPrefix} Información de producto incompleta`,
-        );
-      }
-
-      await this.sendNotification({
-        title: "⚠️ Stock Bajo",
-        body: `${product.name}: ${product.stock} unidades (mín: ${product.minStock})`,
-        tag: `low-stock-${product.name}`,
-        data: { type: "low-stock", productName: product.name },
-        actions: [
-          { action: "view-inventory", title: "Ver Inventario" },
-          { action: "dismiss", title: "Descartar" },
-        ],
-        requireInteraction: true,
-      });
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error notificando stock bajo:`,
-        error,
-      );
-    }
+    return buildLowStockNotification(
+      (config) => this.sendNotification(config),
+      product,
+    );
   }
-
-
-
 
   async notifyInstallationReminder(
     installation: InstallationNotification,
   ): Promise<void> {
-    try {
-      if (!installation.id || !installation.client) {
-        throw new Error(
-          `${notificationsPrefix} Información de instalación incompleta`,
-        );
-      }
-
-      await this.sendNotification({
-        title: "📅 Instalación Programada",
-        body: `Instalación para ${installation.client} hoy`,
-        tag: `installation-${installation.id}`,
-        data: { type: "installation", installationId: installation.id },
-        actions: [
-          { action: "view-installation", title: "Ver Detalles" },
-          { action: "mark-completed", title: "Marcar Completada" },
-        ],
-      });
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error notificando instalación:`,
-        error,
-      );
-    }
+    return buildInstallationReminder(
+      (config) => this.sendNotification(config),
+      installation,
+    );
   }
-
-
-
 
   async notifyAttendanceReminder(): Promise<void> {
-    try {
-      await this.sendNotification({
-        title: "⏰ Recordatorio de Asistencia",
-        body: "No olvides registrar tu entrada/salida",
-        tag: "attendance-reminder",
-        data: { type: "attendance" },
-        actions: [
-          { action: "check-in", title: "Registrar Entrada" },
-          { action: "check-out", title: "Registrar Salida" },
-        ],
-      });
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error notificando asistencia:`,
-        error,
-      );
-    }
+    return buildAttendanceReminder((config) => this.sendNotification(config));
   }
-
-
-
 
   async notifySaleCompleted(sale: CompletedSaleNotification): Promise<void> {
-    try {
-      if (!sale.id || !sale.client || sale.total === undefined) {
-        throw new Error(
-          `${notificationsPrefix} Información de venta incompleta`,
-        );
-      }
-
-      await this.sendNotification({
-        title: "✅ Venta Completada",
-        body: `Venta a ${sale.client}: $${sale.total.toLocaleString()}`,
-        tag: `sale-${sale.id}`,
-        data: { type: "sale", saleId: sale.id },
-        actions: [
-          { action: "view-sale", title: "Ver Venta" },
-          { action: "print-receipt", title: "Imprimir" },
-        ],
-      });
-    } catch (error) {
-      logger.error(`${notificationsPrefix} Error notificando venta:`, error);
-    }
+    return buildSaleCompletedNotification(
+      (config) => this.sendNotification(config),
+      sale,
+    );
   }
-
-
-
-
-
 
   scheduleRecurringNotifications(): void {
-    try {
-
-      this.scheduleNotificationRecurring(
-        "attendance-morning",
-        {
-          title: "🌅 Buenos días",
-          body: "Recuerda registrar tu entrada",
-          tag: "attendance-morning",
-        },
-        { hour: 8, minute: 0, weekdays: [1, 2, 3, 4, 5] },
-      );
-
-
-      this.scheduleNotificationRecurring(
-        "cash-close-reminder",
-        {
-          title: "💰 Cierre de Caja",
-          body: "Es hora de cerrar la caja del día",
-          tag: "cash-close",
-        },
-        { hour: 18, minute: 0, weekdays: [1, 2, 3, 4, 5] },
-      );
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error programando notificaciones recurrentes:`,
-        error,
-      );
-    }
+    this.scheduler.scheduleRecurringNotifications();
   }
-
-
-
-
-
-  private scheduleNotificationRecurring(
-    id: string,
-    config: NotificationConfig,
-    schedule: NotificationSchedule,
-  ): void {
-    try {
-
-      if (this.scheduledNotifications.has(id)) {
-        clearTimeout(this.scheduledNotifications.get(id)!);
-      }
-
-      const nextTime = this.calculateNextNotificationTime(schedule);
-      const timeUntilNotification = nextTime.getTime() - Date.now();
-
-      const timeoutId = setTimeout(async () => {
-        try {
-          await this.sendNotification(config);
-
-          this.scheduleNotificationRecurring(id, config, schedule);
-        } catch (error) {
-          logger.error(
-            `${notificationsPrefix} Error ejecutando notificación programada:`,
-            error,
-          );
-        }
-      }, timeUntilNotification);
-
-      this.scheduledNotifications.set(id, timeoutId);
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error programando notificación:`,
-        error,
-      );
-    }
-  }
-
-
-
-
-
-  private calculateNextNotificationTime(schedule: NotificationSchedule): Date {
-    const now = new Date();
-    const nextTime = new Date();
-    nextTime.setHours(schedule.hour, schedule.minute, 0, 0);
-
-
-    if (nextTime <= now) {
-      nextTime.setDate(nextTime.getDate() + 1);
-    }
-
-
-    if (schedule.weekdays && schedule.weekdays.length > 0) {
-      while (!schedule.weekdays.includes(nextTime.getDay())) {
-        nextTime.setDate(nextTime.getDate() + 1);
-      }
-    }
-
-    return nextTime;
-  }
-
-
-
 
   cancelScheduledNotification(id: string): void {
-    try {
-      if (this.scheduledNotifications.has(id)) {
-        clearTimeout(this.scheduledNotifications.get(id)!);
-        this.scheduledNotifications.delete(id);
-      }
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error cancelando notificación:`,
-        error,
-      );
-    }
+    this.scheduler.cancelScheduledNotification(id);
   }
-
-
-
 
   cancelAllScheduledNotifications(): void {
-    try {
-      this.scheduledNotifications.forEach((timeoutId) =>
-        clearTimeout(timeoutId),
-      );
-      this.scheduledNotifications.clear();
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error cancelando todas las notificaciones:`,
-        error,
-      );
-    }
+    this.scheduler.cancelAllScheduledNotifications();
   }
-
-
-
-
-
-
-
-  private urlBase64ToUint8Array(
-    base64String: string,
-  ): Uint8Array<ArrayBuffer> {
-    try {
-      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding)
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
-      const rawData = window.atob(base64);
-      const outputArray = new Uint8Array(rawData.length);
-
-      for (let i = 0; i < rawData.length; ++i) {
-        outputArray[i] = rawData.charCodeAt(i);
-      }
-
-      return outputArray;
-    } catch (error) {
-      logger.error(`${notificationsPrefix} Error convirtiendo VAPID:`, error);
-      throw new Error("VAPID key invalida", { cause: error });
-    }
-  }
-
-
-
-
 
   async subscribeToPush(): Promise<boolean> {
-    if (!("serviceWorker" in navigator)) {
-      logger.error(`${notificationsPrefix} Service Worker no soportado`);
-      return false;
-    }
-
-
-    if (
-      process.env.NODE_ENV === "development" &&
-      !process.env.NEXT_PUBLIC_ENABLE_PUSH_DEV
-    ) {
-      logger.warn(
-        `${notificationsPrefix} Push desactivado en desarrollo. Seteá NEXT_PUBLIC_ENABLE_PUSH_DEV=true para probar.`,
-      );
-      return false;
-    }
-
-    try {
-      const activeRegistration = await this.ensureActivePushRegistration();
-
-
-      const existingSubscription =
-        await activeRegistration.pushManager.getSubscription();
-      if (existingSubscription) {
-        return await this.syncSubscriptionWithServer(existingSubscription);
-      }
-
-
-      const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!vapidPublicKey) {
-        logger.error(`${notificationsPrefix} VAPID Public Key no configurada`);
-        throw new Error("VAPID Public Key no disponible");
-      }
-
-      const convertedVapidKey = this.urlBase64ToUint8Array(vapidPublicKey);
-
-      let subscription: PushSubscription;
-      try {
-        subscription = await activeRegistration.pushManager.subscribe({
-          userVisibleOnly: true,
-
-          applicationServerKey: new Uint8Array(convertedVapidKey).buffer,
-        });
-      } catch (subscribeError) {
-        const message =
-          subscribeError instanceof Error ? subscribeError.message : "";
-        const shouldRetryWithCleanup =
-          message.includes("Registration failed - push service error") ||
-          message.includes("different application server key");
-
-        if (!shouldRetryWithCleanup) {
-          throw subscribeError;
-        }
-        try {
-          subscription = await this.retrySubscribeAfterCleanup(
-            activeRegistration,
-            convertedVapidKey,
-          );
-        } catch {
-          try {
-            subscription = await this.hardResetPushAndSubscribe(
-              convertedVapidKey,
-            );
-          } catch {
-
-            const fallbackRegistration = await navigator.serviceWorker.ready;
-            const fallbackSubscription =
-              await fallbackRegistration.pushManager.getSubscription();
-            if (!fallbackSubscription) {
-              throw subscribeError;
-            }
-            subscription = fallbackSubscription;
-          }
-        }
-      }
-
-      return await this.sendSubscriptionToServer(subscription);
-    } catch (error) {
-      return this.handlePushSubscriptionError(error);
-    }
+    return this.pushSubscriptionManager.subscribeToPush();
   }
-
-
-
-
-
-  private async syncSubscriptionWithServer(
-    subscription: PushSubscription,
-  ): Promise<boolean> {
-    try {
-      const response = await this.withTimeoutRetry(() =>
-        this.fetchWithTimeout(CONFIG.PUSH_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ subscription }),
-          credentials: "include",
-        }),
-      );
-
-      if (response.ok) {
-        return true;
-      }
-
-      const errorData = (await response.json().catch(() => ({}))) as { message?: string };
-      throw new Error(errorData.message || `HTTP ${response.status}`);
-    } catch (error) {
-      logger.warn(
-        `${notificationsPrefix} Error sincronizando suscripción:`,
-        error,
-      );
-      return false;
-    }
-  }
-
-
-
-
-
-  private async sendSubscriptionToServer(
-    subscription: PushSubscription,
-  ): Promise<boolean> {
-    try {
-      const response = await this.withTimeoutRetry(() =>
-        this.fetchWithTimeout(CONFIG.PUSH_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ subscription }),
-          credentials: "include",
-        }),
-      );
-
-      if (!response.ok) {
-        const errorData = (await response.json().catch(() => ({}))) as { message?: string };
-        throw new Error(errorData.message || `HTTP ${response.status}`);
-      }
-
-      return true;
-    } catch (error) {
-      logger.error(
-        `${notificationsPrefix} Error enviando suscripción:`,
-        error,
-      );
-      throw error;
-    }
-  }
-
-
-
-
-
-  private async fetchWithTimeout(
-    url: string,
-    options: RequestInit,
-    timeout = CONFIG.VAPID_TIMEOUT,
-  ): Promise<Response> {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-    try {
-      return await fetch(url, {
-        ...options,
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  }
-
-
-
-
-
-
-
-  private handlePushSubscriptionError(error: unknown): boolean {
-    logger.error(`${notificationsPrefix} Error en suscripción a push:`, error);
-
-    if (error instanceof Error) {
-      if (error.name === "AbortError") {
-        if (error.message.includes("push service error")) {
-          logger.warn(
-            `${notificationsPrefix} [transitorio] El servicio push del navegador rechazó la suscripción. Se puede reintentar.`,
-          );
-          return false;
-        }
-        logger.warn(`${notificationsPrefix} [transitorio] Timeout en suscripción`);
-        return false;
-      }
-      if (error.message.includes("not supported")) {
-        logger.warn(`${notificationsPrefix} [permanente] Navegador no soporta push`);
-        return false;
-      }
-      if (error.message.includes("permission")) {
-        logger.warn(`${notificationsPrefix} [permanente] Permisos de notificación denegados`);
-        return false;
-      }
-    }
-
-    logger.warn(`${notificationsPrefix} [transitorio] Error desconocido en suscripción`);
-    return false;
-  }
-
-
-
-
-
-
 
   async clearNotifications(tag?: string): Promise<void> {
     try {
-      if (!this.registration) {
+      const registration = this.pushSubscriptionManager.getRegistration();
+      if (!registration) {
         logger.warn(`${notificationsPrefix} Service Worker no disponible`);
         return;
       }
 
-      const notifications = await this.registration.getNotifications({ tag });
+      const notifications = await registration.getNotifications({ tag });
       notifications.forEach((notification) => notification.close());
     } catch (error) {
       logger.error(
@@ -887,17 +192,15 @@ class PWANotifications {
     }
   }
 
-
-
-
   async clearAllNotifications(): Promise<void> {
     try {
-      if (!this.registration) {
+      const registration = this.pushSubscriptionManager.getRegistration();
+      if (!registration) {
         logger.warn(`${notificationsPrefix} Service Worker no disponible`);
         return;
       }
 
-      const notifications = await this.registration.getNotifications();
+      const notifications = await registration.getNotifications();
       notifications.forEach((notification) => notification.close());
     } catch (error) {
       logger.error(
@@ -906,9 +209,6 @@ class PWANotifications {
       );
     }
   }
-
-
-
 
   destroy(): void {
     try {
@@ -922,17 +222,7 @@ class PWANotifications {
   }
 }
 
-
-
-
-
-
 export const pwaNotiifications = PWANotifications.getInstance();
-
-
-
-
-
 
 export function usePWANotifications() {
   return {

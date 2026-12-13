@@ -3,7 +3,10 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { InstallationKitSchema, InstallationKitInput } from "@/modules/installation-kits/application/validations/installation-kit";
+import {
+  InstallationKitSchema,
+  InstallationKitInput,
+} from "@/modules/installation-kits/application/validations/installation-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -21,7 +24,6 @@ import {
 } from "@/components/ui/form";
 import { ModalLayout } from "@/components/ui/modal-layout";
 
-
 import {
   Popover,
   PopoverContent,
@@ -29,26 +31,11 @@ import {
 } from "@/components/ui/popover";
 import {
   Command,
-
-
   CommandInput,
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import {
-  Plus,
-  X,
-  Package,
-
-
-
-
-
-  Search,
-  Check,
-  ChevronsUpDown,
-
-} from "lucide-react";
+import { Plus, X, Package, Search, Check, ChevronsUpDown } from "lucide-react";
 
 import { toast } from "sonner";
 import {
@@ -61,6 +48,11 @@ import { cn } from "@/lib/utils";
 import { Product } from "@/lib/types";
 import { useDebounce } from "@/hooks/use-debounce";
 import { logger } from "@/lib/server/logger";
+import {
+  getInstallationKitStats,
+  normalizeInstallationKitComponents,
+  prepareInstallationKitPayload,
+} from "./installation-kit-dialog-model";
 
 interface InstallationKitDialogProps {
   open: boolean;
@@ -75,35 +67,14 @@ export function InstallationKitDialog({
   kit,
   onSuccess,
 }: InstallationKitDialogProps) {
-
   const [productSearch, setProductSearch] = useState("");
   const debouncedSearch = useDebounce(productSearch, 500);
   const [popoverOpen, setPopoverOpen] = useState<Record<number, boolean>>({});
 
-
-  const normalizeComponents = (
-    comps: unknown[],
-  ): { name: string; quantity: number; productId?: string }[] => {
-    if (!comps || !Array.isArray(comps)) return [{ name: "", quantity: 1 }];
-    return comps.map((c) => {
-      if (typeof c === "string") return { name: c, quantity: 1 };
-      if (typeof c === "object" && c !== null) {
-        const comp = c as { name?: string; quantity?: number; productId?: string };
-        return {
-          name: comp.name || "",
-          quantity: comp.quantity || 1,
-          productId: comp.productId || undefined,
-        };
-      }
-      return { name: "", quantity: 1 };
-    });
-  };
-
   const [components, setComponents] = useState<
     { name: string; quantity: number; productId?: string }[]
-  >(normalizeComponents(kit?.components || []));
+  >(normalizeInstallationKitComponents(kit?.components || []));
   const [features, setFeatures] = useState<string[]>(kit?.features || []);
-
 
   const { data: productsData, isLoading: isLoadingProducts } = useProducts({
     search: debouncedSearch,
@@ -124,7 +95,7 @@ export function InstallationKitDialog({
       name: kit?.name || "",
       description: kit?.description || "",
       price: kit?.price || 0,
-      components: normalizeComponents(kit?.components || []),
+      components: normalizeInstallationKitComponents(kit?.components || []),
       features: kit?.features || [],
       warranty: kit?.warranty || "1",
       installationIncluded: kit?.installationIncluded ?? true,
@@ -135,19 +106,11 @@ export function InstallationKitDialog({
 
   const {
     watch,
-    formState: {  isValid },
+    formState: { isValid },
   } = form;
   const watchedValues = watch();
 
-
-  const stats = {
-    totalComponents: components.filter((c) => c.name.trim() !== "").length,
-    totalFeatures: features.filter((f) => f.trim() !== "").length,
-    totalItems: components.reduce(
-      (sum, c) => sum + (Number(c.quantity) || 0),
-      0,
-    ),
-  };
+  const stats = getInstallationKitStats(components, features);
 
   const addComponent = () => {
     const newComponents = [...components, { name: "", quantity: 1 }];
@@ -176,14 +139,12 @@ export function InstallationKitDialog({
     const newComponents = [...components];
     const currentItem = newComponents[index];
 
-
     const baseItem =
       typeof currentItem === "string"
         ? { name: currentItem, quantity: 1 }
         : { ...currentItem };
 
     newComponents[index] = { ...baseItem, ...updates };
-
 
     if (updates.name && updates.productId === undefined) {
       newComponents[index].productId = undefined;
@@ -205,8 +166,6 @@ export function InstallationKitDialog({
     });
   };
 
-
-
   const updateFeature = (index: number, value: string) => {
     const newFeatures = [...features];
     newFeatures[index] = value;
@@ -227,14 +186,9 @@ export function InstallationKitDialog({
 
   const onSubmit = async (data: InstallationKitInput) => {
     try {
-      const filteredData: InstallationKitInput = {
-        ...data,
-        status: "active",
-        components: data.components.filter((c) => c.name.trim() !== ""),
-        features: data.features?.filter((f) => f.trim() !== "") || [],
-      };
+      const filteredData = prepareInstallationKitPayload(data);
 
-if (kit?.id) {
+      if (kit?.id) {
         await updateKitMutation.mutateAsync({
           id: kit.id,
           data: filteredData,
@@ -260,7 +214,9 @@ if (kit?.id) {
 
   useEffect(() => {
     if (kit) {
-      const normalized = normalizeComponents(kit.components || []);
+      const normalized = normalizeInstallationKitComponents(
+        kit.components || [],
+      );
       form.reset({
         ...kit,
         components: normalized,
@@ -319,7 +275,6 @@ if (kit?.id) {
       formId="installation-kit-form"
     >
       <div className="flex flex-col xl:flex-row gap-6">
-
         <div className="w-full xl:w-3/5 overflow-y-auto pb-10">
           <Form {...form}>
             <form
@@ -327,7 +282,6 @@ if (kit?.id) {
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-6"
             >
-
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField
@@ -415,7 +369,6 @@ if (kit?.id) {
                 </div>
               </div>
 
-
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-sm font-semibold">Componentes del Kit</h3>
@@ -427,7 +380,6 @@ if (kit?.id) {
                       key={index}
                       className="flex gap-3 items-end bg-muted/30 p-3 rounded-lg border group relative"
                     >
-
                       <div className="flex-1 min-w-0">
                         <Popover
                           open={popoverOpen[index]}
@@ -459,7 +411,10 @@ if (kit?.id) {
                             className="w-[calc(100vw-2rem)] md:w-[400px] p-0"
                             align="start"
                           >
-                            <Command shouldFilter={false} className="rounded-lg">
+                            <Command
+                              shouldFilter={false}
+                              className="rounded-lg"
+                            >
                               <div className="flex items-center border-b px-3">
                                 <Search className="h-4 w-4 mr-2" />
                                 <CommandInput
@@ -478,11 +433,12 @@ if (kit?.id) {
                                     Cargando...
                                   </div>
                                 )}
-                                {!isLoadingProducts && products.length === 0 && (
-                                  <div className="p-4 text-center text-sm text-muted-foreground">
-                                    No se encontraron productos
-                                  </div>
-                                )}
+                                {!isLoadingProducts &&
+                                  products.length === 0 && (
+                                    <div className="p-4 text-center text-sm text-muted-foreground">
+                                      No se encontraron productos
+                                    </div>
+                                  )}
                                 {products.map((p: Product) => (
                                   <CommandItem
                                     key={p.id}
@@ -496,7 +452,9 @@ if (kit?.id) {
                                       {p.stock}
                                     </div>
                                     <div className="flex-1">
-                                      <p className="font-medium text-sm">{p.name}</p>
+                                      <p className="font-medium text-sm">
+                                        {p.name}
+                                      </p>
                                       <p className="text-xs text-muted-foreground">
                                         {p.code} • Bs {p.salePrice}
                                       </p>
@@ -517,7 +475,6 @@ if (kit?.id) {
                         </Popover>
                       </div>
 
-
                       <div className="w-20">
                         <Input
                           type="number"
@@ -532,7 +489,6 @@ if (kit?.id) {
                         />
                       </div>
 
-
                       <Button
                         type="button"
                         variant="ghost"
@@ -546,7 +502,6 @@ if (kit?.id) {
                     </div>
                   ))}
 
-
                   <Button
                     type="button"
                     variant="outline"
@@ -558,7 +513,6 @@ if (kit?.id) {
                   </Button>
                 </div>
               </div>
-
 
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold">Beneficios Extra</h3>
@@ -587,10 +541,8 @@ if (kit?.id) {
           </Form>
         </div>
 
-
         <div className="w-full xl:w-2/5 xl:pl-0 xl:border-l border-border">
           <div className="sticky top-0 space-y-4">
-
             <div className="bg-muted/30 rounded-xl p-4">
               <h4 className="text-sm font-semibold mb-3">Vista Previa</h4>
               <div className="space-y-2 text-sm">
@@ -633,21 +585,21 @@ if (kit?.id) {
               </div>
             )}
 
-
-            {features.filter(f => f.trim()).length > 0 && (
+            {features.filter((f) => f.trim()).length > 0 && (
               <div className="bg-muted/30 rounded-xl p-4">
                 <h4 className="text-xs font-semibold mb-2">Beneficios</h4>
                 <div className="space-y-1">
-                  {features.filter(f => f.trim()).map((f, i) => (
-                    <div key={i} className="text-xs flex items-start gap-1">
-                      <span className="text-primary">•</span>
-                      <span>{f}</span>
-                    </div>
-                  ))}
+                  {features
+                    .filter((f) => f.trim())
+                    .map((f, i) => (
+                      <div key={i} className="text-xs flex items-start gap-1">
+                        <span className="text-primary">•</span>
+                        <span>{f}</span>
+                      </div>
+                    ))}
                 </div>
               </div>
             )}
-
 
             {watchedValues.installationIncluded && (
               <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-xl p-3 text-xs text-green-800 dark:text-green-200">

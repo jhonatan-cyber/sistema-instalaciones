@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,23 +15,41 @@ import {
   Search,
   Trash2,
   Wrench,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { StoreImage } from "@/components/store/store-image"
-import { Textarea } from "@/components/ui/textarea"
-import type { Product, QuoteRequest } from "@/lib/types"
-import { formatPrice } from "@/lib/utils"
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { StoreImage } from "@/components/store/store-image";
+import { Textarea } from "@/components/ui/textarea";
+import type { Product, QuoteRequest } from "@/lib/types";
+import { formatPrice } from "@/lib/utils";
+import {
+  calculateQuotePricing,
+  formatVolumeRange,
+  getPrimaryImage,
+  PRODUCT_PAGE_SIZE,
+  validateQuoteCustomer,
+  VOLUME_DISCOUNTS,
+} from "./quote-generator-model";
 
 interface QuoteGeneratorProps {
-  products: Product[]
-  selectedProducts?: Array<{ product: Product; quantity: number; notes?: string }>
-  onQuoteSubmit?: (quote: QuoteRequest) => void
+  products: Product[];
+  selectedProducts?: Array<{
+    product: Product;
+    quantity: number;
+    notes?: string;
+  }>;
+  onQuoteSubmit?: (quote: QuoteRequest) => void;
 }
 
 const projectTypes = [
@@ -53,176 +71,128 @@ const projectTypes = [
     icon: Factory,
     description: "Plantas, bodegas y proyectos de alto volumen.",
   },
-]
-
-const volumeDiscounts = [
-  { min: 1, max: 4, discount: 0 },
-  { min: 5, max: 9, discount: 5 },
-  { min: 10, max: 24, discount: 10 },
-  { min: 25, max: 49, discount: 15 },
-  { min: 50, max: Infinity, discount: 20 },
-]
-
-const PRODUCT_PAGE_SIZE = 8
-
-function getPrimaryImage(product: Product) {
-  return [product.image_url, ...(product.images ?? [])].find(Boolean) ?? null
-}
-
-function formatVolumeRange(min: number, max: number) {
-  if (max === Infinity) return `${min}+ unidades`
-  return `${min}-${max} unidades`
-}
+];
 
 export function QuoteGenerator({
   products,
   selectedProducts = [],
   onQuoteSubmit,
 }: QuoteGeneratorProps) {
-  const [quoteItems, setQuoteItems] = useState(selectedProducts)
-  const [projectType, setProjectType] = useState<QuoteRequest["project_type"]>("commercial")
-  const [installationRequired, setInstallationRequired] = useState(true)
-  const [productSearch, setProductSearch] = useState("")
-  const [productPage, setProductPage] = useState(1)
+  const [quoteItems, setQuoteItems] = useState(selectedProducts);
+  const [projectType, setProjectType] =
+    useState<QuoteRequest["project_type"]>("commercial");
+  const [installationRequired, setInstallationRequired] = useState(true);
+  const [productSearch, setProductSearch] = useState("");
+  const [productPage, setProductPage] = useState(1);
   const [customerInfo, setCustomerInfo] = useState({
     name: "",
     email: "",
     phone: "",
     address: "",
     company: "",
-  })
-  const [additionalNotes, setAdditionalNotes] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+  });
+  const [additionalNotes, setAdditionalNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const normalizedProductSearch = productSearch.trim().toLowerCase()
+  const normalizedProductSearch = productSearch.trim().toLowerCase();
   const availableProducts = products
-    .filter((product) => !quoteItems.some((item) => item.product.id === product.id))
+    .filter(
+      (product) => !quoteItems.some((item) => item.product.id === product.id),
+    )
     .filter((product) => {
-      if (!normalizedProductSearch) return true
+      if (!normalizedProductSearch) return true;
 
       const haystack = [product.name, product.brand, product.category]
         .filter(Boolean)
         .join(" ")
-        .toLowerCase()
+        .toLowerCase();
 
-      return haystack.includes(normalizedProductSearch)
-    })
+      return haystack.includes(normalizedProductSearch);
+    });
   const availableProductPages = Math.max(
     1,
     Math.ceil(availableProducts.length / PRODUCT_PAGE_SIZE),
-  )
-  const safeProductPage = Math.min(productPage, availableProductPages)
+  );
+  const safeProductPage = Math.min(productPage, availableProductPages);
   const paginatedAvailableProducts = availableProducts.slice(
     (safeProductPage - 1) * PRODUCT_PAGE_SIZE,
     safeProductPage * PRODUCT_PAGE_SIZE,
-  )
+  );
 
-  const totalQuantity = quoteItems.reduce((total, item) => total + item.quantity, 0)
+  const totalQuantity = quoteItems.reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
 
   const addProduct = (product: Product) => {
-    const existingItem = quoteItems.find((item) => item.product.id === product.id)
+    const existingItem = quoteItems.find(
+      (item) => item.product.id === product.id,
+    );
     if (existingItem) {
-      updateQuantity(product.id, existingItem.quantity + 1)
-      return
+      updateQuantity(product.id, existingItem.quantity + 1);
+      return;
     }
 
-    setQuoteItems([...quoteItems, { product, quantity: 1 }])
-  }
+    setQuoteItems([...quoteItems, { product, quantity: 1 }]);
+  };
 
   const removeProduct = (productId: string) => {
-    setQuoteItems(quoteItems.filter((item) => item.product.id !== productId))
-  }
+    setQuoteItems(quoteItems.filter((item) => item.product.id !== productId));
+  };
 
   const updateQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeProduct(productId)
-      return
+      removeProduct(productId);
+      return;
     }
 
     setQuoteItems(
       quoteItems.map((item) =>
         item.product.id === productId ? { ...item, quantity } : item,
       ),
-    )
-  }
+    );
+  };
 
   const updateNotes = (productId: string, notes: string) => {
     setQuoteItems(
       quoteItems.map((item) =>
         item.product.id === productId ? { ...item, notes } : item,
       ),
-    )
-  }
+    );
+  };
 
-  const calculateSubtotal = () =>
-    quoteItems.reduce((total, item) => total + item.product.price * item.quantity, 0)
-
-  const calculateVolumeDiscount = () => {
-    const activeDiscount = volumeDiscounts.find(
-      (discount) => totalQuantity >= discount.min && totalQuantity <= discount.max,
-    )
-    return activeDiscount?.discount ?? 0
-  }
-
-  const calculateInstallationCost = () => {
-    if (!installationRequired) return 0
-    return 150 + totalQuantity * 50
-  }
-
-  const calculateTotal = () => {
-    const subtotal = calculateSubtotal()
-    const discountPercentage = calculateVolumeDiscount()
-    const discountAmount = subtotal * (discountPercentage / 100)
-
-    return subtotal - discountAmount + calculateInstallationCost()
-  }
+  const quotePricing = calculateQuotePricing(quoteItems, installationRequired);
 
   const resetForm = () => {
-    setIsSubmitted(false)
-    setQuoteItems([])
+    setIsSubmitted(false);
+    setQuoteItems([]);
     setCustomerInfo({
       name: "",
       email: "",
       phone: "",
       address: "",
       company: "",
-    })
-    setAdditionalNotes("")
-    setProductSearch("")
-    setProjectType("commercial")
-    setInstallationRequired(true)
-    setFormErrors({})
-  }
+    });
+    setAdditionalNotes("");
+    setProductSearch("");
+    setProjectType("commercial");
+    setInstallationRequired(true);
+    setFormErrors({});
+  };
 
   const handleSubmit = async () => {
-    const errors: Record<string, string> = {}
-
-    if (!customerInfo.name.trim()) {
-      errors.name = "El nombre es requerido"
-    }
-
-    if (!customerInfo.email.trim()) {
-      errors.email = "El email es requerido"
-    }
-
-    if (!customerInfo.address.trim()) {
-      errors.address = "La dirección es requerida"
-    } else if (customerInfo.address.trim().length < 10) {
-      errors.address = "La dirección debe tener al menos 10 caracteres"
-    } else if (customerInfo.address.trim().length > 500) {
-      errors.address = "La dirección no puede exceder 500 caracteres"
-    }
+    const errors = validateQuoteCustomer(customerInfo);
 
     if (Object.keys(errors).length > 0) {
-      setFormErrors(errors)
-      return
+      setFormErrors(errors);
+      return;
     }
 
-    setFormErrors({})
+    setFormErrors({});
 
-    setIsSubmitting(true)
+    setIsSubmitting(true);
 
     const quoteRequest: QuoteRequest = {
       customer: {
@@ -240,19 +210,19 @@ export function QuoteGenerator({
       project_type: projectType,
       installation_required: installationRequired,
       notes: additionalNotes.trim() || undefined,
-    }
+    };
 
     try {
       if (onQuoteSubmit) {
-        await onQuoteSubmit(quoteRequest)
+        await onQuoteSubmit(quoteRequest);
       }
-      setIsSubmitted(true)
+      setIsSubmitted(true);
     } catch (error) {
-      console.error("Error submitting quote:", error)
+      console.error("Error submitting quote:", error);
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   if (isSubmitted) {
     return (
@@ -267,7 +237,9 @@ export function QuoteGenerator({
         </CardHeader>
         <CardContent className="text-center">
           <p className="mx-auto max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-            Tu solicitud ya quedo registrada para ventas. El equipo comercial ya puede revisarla en dashboard y responder con una propuesta por volumen.
+            Tu solicitud ya quedo registrada para ventas. El equipo comercial ya
+            puede revisarla en dashboard y responder con una propuesta por
+            volumen.
           </p>
           <div className="mt-6 flex justify-center">
             <Button
@@ -279,7 +251,7 @@ export function QuoteGenerator({
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -293,9 +265,12 @@ export function QuoteGenerator({
                   Arma la base de tu cotizacion
                 </CardTitle>
                 <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
-                  Busca referencias, agrega equipos al pedido y deja una mezcla lista para negociar precio por volumen.
+                  Busca referencias, agrega equipos al pedido y deja una mezcla
+                  lista para negociar precio por volumen.
                 </p>
-                <p className="mt-3 text-xs font-medium text-muted-foreground">Seleccion de productos</p>
+                <p className="mt-3 text-xs font-medium text-muted-foreground">
+                  Seleccion de productos
+                </p>
               </div>
             </div>
           </CardHeader>
@@ -305,8 +280,8 @@ export function QuoteGenerator({
               <Input
                 value={productSearch}
                 onChange={(event) => {
-                  setProductSearch(event.target.value)
-                  setProductPage(1)
+                  setProductSearch(event.target.value);
+                  setProductPage(1);
                 }}
                 placeholder="Buscar por producto, marca o categoria"
                 className="h-12 rounded-lg border-input pl-11 text-sm"
@@ -322,75 +297,83 @@ export function QuoteGenerator({
             ) : (
               <div className="mt-5 space-y-4">
                 <div className="grid gap-3 md:grid-cols-2">
-                {paginatedAvailableProducts.map((product) => {
-                  const image = getPrimaryImage(product)
-                  const hasPromotion =
-                    Boolean(product.onSale) &&
-                    typeof product.originalPrice === "number" &&
-                    product.originalPrice > product.price
+                  {paginatedAvailableProducts.map((product) => {
+                    const image = getPrimaryImage(product);
+                    const hasPromotion =
+                      Boolean(product.onSale) &&
+                      typeof product.originalPrice === "number" &&
+                      product.originalPrice > product.price;
 
-                  return (
-                    <article
-                      key={product.id}
-                      className={`flex items-center gap-4 rounded-lg border p-3 transition-colors ${
-                        hasPromotion
-                          ? "border-primary/40 bg-muted/40"
-                          : "border-border bg-card hover:border-primary/40"
-                      }`}
-                    >
-                      <div className="relative aspect-square w-18 overflow-hidden rounded-lg bg-muted">
-                        {hasPromotion ? (
-                          <div className="absolute left-2 top-2 z-10 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-950 dark:bg-amber-500/15 dark:text-amber-300">
-                            -{product.discountPercent ?? 0}%
-                          </div>
-                        ) : null}
-                        <StoreImage
-                          src={image}
-                          alt={product.name}
-                          fill
-                          sizes="72px"
-                          unoptimized
-                          className="object-cover"
-                        />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <h4 className="line-clamp-2 text-sm font-semibold text-foreground">
-                          {product.name}
-                        </h4>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {[product.brand, product.category].filter(Boolean).join(" • ") || "Producto disponible"}
-                        </p>
-                        <div className="mt-2">
-                          {hasPromotion ? (
-                            <p className="text-xs font-semibold text-muted-foreground line-through">
-                              {formatPrice(product.originalPrice!)}
-                            </p>
-                          ) : null}
-                          <p className="text-base font-semibold text-foreground">
-                            {formatPrice(product.price)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <Button
-                        type="button"
-                        onClick={() => addProduct(product)}
-                        className="rounded-lg bg-primary px-4 text-primary-foreground transition-colors hover:opacity-90 cursor-pointer"
+                    return (
+                      <article
+                        key={product.id}
+                        className={`flex items-center gap-4 rounded-lg border p-3 transition-colors ${
+                          hasPromotion
+                            ? "border-primary/40 bg-muted/40"
+                            : "border-border bg-card hover:border-primary/40"
+                        }`}
                       >
-                        <Plus className="h-4 w-4" />
-                        Agregar
-                      </Button>
-                    </article>
-                  )
+                        <div className="relative aspect-square w-18 overflow-hidden rounded-lg bg-muted">
+                          {hasPromotion ? (
+                            <div className="absolute left-2 top-2 z-10 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-950 dark:bg-amber-500/15 dark:text-amber-300">
+                              -{product.discountPercent ?? 0}%
+                            </div>
+                          ) : null}
+                          <StoreImage
+                            src={image}
+                            alt={product.name}
+                            fill
+                            sizes="72px"
+                            unoptimized
+                            className="object-cover"
+                          />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <h4 className="line-clamp-2 text-sm font-semibold text-foreground">
+                            {product.name}
+                          </h4>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {[product.brand, product.category]
+                              .filter(Boolean)
+                              .join(" • ") || "Producto disponible"}
+                          </p>
+                          <div className="mt-2">
+                            {hasPromotion ? (
+                              <p className="text-xs font-semibold text-muted-foreground line-through">
+                                {formatPrice(product.originalPrice!)}
+                              </p>
+                            ) : null}
+                            <p className="text-base font-semibold text-foreground">
+                              {formatPrice(product.price)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <Button
+                          type="button"
+                          onClick={() => addProduct(product)}
+                          className="rounded-lg bg-primary px-4 text-primary-foreground transition-colors hover:opacity-90 cursor-pointer"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Agregar
+                        </Button>
+                      </article>
+                    );
                   })}
                 </div>
 
                 {availableProductPages > 1 ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3">
                     <p className="text-sm text-muted-foreground">
-                      Pagina <span className="font-bold text-foreground">{safeProductPage}</span> de{" "}
-                      <span className="font-bold text-foreground">{availableProductPages}</span>
+                      Pagina{" "}
+                      <span className="font-bold text-foreground">
+                        {safeProductPage}
+                      </span>{" "}
+                      de{" "}
+                      <span className="font-bold text-foreground">
+                        {availableProductPages}
+                      </span>
                     </p>
 
                     <div className="flex items-center gap-2">
@@ -398,7 +381,9 @@ export function QuoteGenerator({
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setProductPage((current) => Math.max(1, current - 1))}
+                        onClick={() =>
+                          setProductPage((current) => Math.max(1, current - 1))
+                        }
                         disabled={safeProductPage <= 1}
                         className="rounded-lg transition-colors cursor-pointer"
                       >
@@ -455,11 +440,11 @@ export function QuoteGenerator({
             ) : (
               <div className="space-y-4">
                 {quoteItems.map((item) => {
-                  const image = getPrimaryImage(item.product)
+                  const image = getPrimaryImage(item.product);
                   const hasPromotion =
                     Boolean(item.product.onSale) &&
                     typeof item.product.originalPrice === "number" &&
-                    item.product.originalPrice > item.product.price
+                    item.product.originalPrice > item.product.price;
 
                   return (
                     <article
@@ -489,7 +474,9 @@ export function QuoteGenerator({
                               {item.product.name}
                             </h4>
                             <p className="mt-1 text-xs text-muted-foreground">
-                              {[item.product.brand, item.product.category].filter(Boolean).join(" • ")}
+                              {[item.product.brand, item.product.category]
+                                .filter(Boolean)
+                                .join(" • ")}
                             </p>
                             <div className="mt-2">
                               {hasPromotion ? (
@@ -511,7 +498,12 @@ export function QuoteGenerator({
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                                onClick={() =>
+                                  updateQuantity(
+                                    item.product.id,
+                                    item.quantity - 1,
+                                  )
+                                }
                                 className="h-8 rounded-md px-3 transition-colors hover:bg-muted cursor-pointer"
                               >
                                 -
@@ -523,7 +515,12 @@ export function QuoteGenerator({
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                                onClick={() =>
+                                  updateQuantity(
+                                    item.product.id,
+                                    item.quantity + 1,
+                                  )
+                                }
                                 className="h-8 rounded-md px-3 transition-colors hover:bg-muted cursor-pointer"
                               >
                                 +
@@ -544,13 +541,15 @@ export function QuoteGenerator({
                           <Input
                             placeholder="Notas por item: color, ubicacion, prioridad, compatibilidad..."
                             value={item.notes || ""}
-                            onChange={(event) => updateNotes(item.product.id, event.target.value)}
+                            onChange={(event) =>
+                              updateNotes(item.product.id, event.target.value)
+                            }
                             className="rounded-xl border-input"
                           />
                         </div>
                       </div>
                     </article>
-                  )
+                  );
                 })}
               </div>
             )}
@@ -583,15 +582,20 @@ export function QuoteGenerator({
                       id="name"
                       value={customerInfo.name}
                       onChange={(event) => {
-                        setCustomerInfo({ ...customerInfo, name: event.target.value })
+                        setCustomerInfo({
+                          ...customerInfo,
+                          name: event.target.value,
+                        });
 
                         if (formErrors.name) {
-                          setFormErrors(prev => ({ ...prev, name: "" }))
+                          setFormErrors((prev) => ({ ...prev, name: "" }));
                         }
                       }}
                       placeholder="Nombre del contacto"
                       className={`rounded-xl border-input ${
-                        formErrors.name ? "border-red-500 focus:border-red-500" : ""
+                        formErrors.name
+                          ? "border-red-500 focus:border-red-500"
+                          : ""
                       }`}
                     />
                     {formErrors.name && (
@@ -605,7 +609,10 @@ export function QuoteGenerator({
                       type="email"
                       value={customerInfo.email}
                       onChange={(event) =>
-                        setCustomerInfo({ ...customerInfo, email: event.target.value })
+                        setCustomerInfo({
+                          ...customerInfo,
+                          email: event.target.value,
+                        })
                       }
                       placeholder="correo@empresa.com"
                       className="rounded-xl border-input"
@@ -617,7 +624,10 @@ export function QuoteGenerator({
                       id="phone"
                       value={customerInfo.phone}
                       onChange={(event) =>
-                        setCustomerInfo({ ...customerInfo, phone: event.target.value })
+                        setCustomerInfo({
+                          ...customerInfo,
+                          phone: event.target.value,
+                        })
                       }
                       placeholder="+591 ..."
                       className="rounded-xl border-input"
@@ -629,7 +639,10 @@ export function QuoteGenerator({
                       id="company"
                       value={customerInfo.company}
                       onChange={(event) =>
-                        setCustomerInfo({ ...customerInfo, company: event.target.value })
+                        setCustomerInfo({
+                          ...customerInfo,
+                          company: event.target.value,
+                        })
                       }
                       placeholder="Empresa o integrador"
                       className="rounded-xl border-input"
@@ -643,16 +656,21 @@ export function QuoteGenerator({
                     id="address"
                     value={customerInfo.address}
                     onChange={(event) => {
-                      setCustomerInfo({ ...customerInfo, address: event.target.value })
+                      setCustomerInfo({
+                        ...customerInfo,
+                        address: event.target.value,
+                      });
 
                       if (formErrors.address) {
-                        setFormErrors(prev => ({ ...prev, address: "" }))
+                        setFormErrors((prev) => ({ ...prev, address: "" }));
                       }
                     }}
                     placeholder="Direccion, ciudad, zona y referencias del proyecto (mínimo 10 caracteres)"
                     rows={5}
                     className={`rounded-lg border-input ${
-                      formErrors.address ? "border-red-500 focus:border-red-500" : ""
+                      formErrors.address
+                        ? "border-red-500 focus:border-red-500"
+                        : ""
                     }`}
                   />
                   {formErrors.address && (
@@ -666,25 +684,34 @@ export function QuoteGenerator({
                   <Label htmlFor="project-type">Tipo de proyecto</Label>
                   <Select
                     value={projectType}
-                    onValueChange={(value: QuoteRequest["project_type"]) => setProjectType(value)}
+                    onValueChange={(value: QuoteRequest["project_type"]) =>
+                      setProjectType(value)
+                    }
                   >
-                    <SelectTrigger id="project-type" className="h-12 rounded-xl border-input">
+                    <SelectTrigger
+                      id="project-type"
+                      className="h-12 rounded-xl border-input"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {projectTypes.map((type) => {
-                        const Icon = type.icon
+                        const Icon = type.icon;
                         return (
                           <SelectItem key={type.value} value={type.value}>
                             <div className="flex items-start gap-2">
                               <Icon className="mt-0.5 h-4 w-4" />
                               <div>
-                                <div className="font-semibold">{type.label}</div>
-                                <div className="text-xs text-muted-foreground">{type.description}</div>
+                                <div className="font-semibold">
+                                  {type.label}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  {type.description}
+                                </div>
                               </div>
                             </div>
                           </SelectItem>
-                        )
+                        );
                       })}
                     </SelectContent>
                   </Select>
@@ -695,7 +722,9 @@ export function QuoteGenerator({
                     <Checkbox
                       id="installation"
                       checked={installationRequired}
-                      onCheckedChange={(checked) => setInstallationRequired(Boolean(checked))}
+                      onCheckedChange={(checked) =>
+                        setInstallationRequired(Boolean(checked))
+                      }
                       className="mt-1"
                     />
                     <div>
@@ -707,7 +736,8 @@ export function QuoteGenerator({
                         Requiero servicio de instalacion
                       </Label>
                       <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                        Ideal para proyectos llave en mano, integracion y puesta en marcha.
+                        Ideal para proyectos llave en mano, integracion y puesta
+                        en marcha.
                       </p>
                     </div>
                   </div>
@@ -757,34 +787,48 @@ export function QuoteGenerator({
             <dl className="grid grid-cols-3 gap-3 border-b border-border pb-4">
               <div>
                 <dt className="text-xs text-muted-foreground">Items</dt>
-                <dd className="mt-1 text-lg font-semibold text-foreground">{quoteItems.length}</dd>
+                <dd className="mt-1 text-lg font-semibold text-foreground">
+                  {quoteItems.length}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Unidades</dt>
-                <dd className="mt-1 text-lg font-semibold text-foreground">{totalQuantity}</dd>
+                <dd className="mt-1 text-lg font-semibold text-foreground">
+                  {totalQuantity}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Descuento</dt>
-                <dd className="mt-1 text-lg font-semibold text-foreground">{calculateVolumeDiscount()}%</dd>
+                <dd className="mt-1 text-lg font-semibold text-foreground">
+                  {quotePricing.discountPercentage}%
+                </dd>
               </div>
             </dl>
 
             <div className="border-b border-border pb-4">
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-4">
-                  <span className="font-medium text-muted-foreground">Subtotal</span>
-                  <span className="font-semibold text-foreground">{formatPrice(calculateSubtotal())}</span>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="font-medium text-muted-foreground">Descuento por volumen</span>
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                    -{formatPrice(calculateSubtotal() * (calculateVolumeDiscount() / 100))}
+                  <span className="font-medium text-muted-foreground">
+                    Subtotal
+                  </span>
+                  <span className="font-semibold text-foreground">
+                    {formatPrice(quotePricing.subtotal)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <span className="font-medium text-muted-foreground">Instalacion</span>
+                  <span className="font-medium text-muted-foreground">
+                    Descuento por volumen
+                  </span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    -{formatPrice(quotePricing.discountAmount)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-medium text-muted-foreground">
+                    Instalacion
+                  </span>
                   <span className="font-semibold text-foreground">
-                    {formatPrice(installationRequired ? calculateInstallationCost() : 0)}
+                    {formatPrice(quotePricing.installationCost)}
                   </span>
                 </div>
                 <div className="border-t border-border pt-3">
@@ -793,7 +837,7 @@ export function QuoteGenerator({
                       Total referencial
                     </span>
                     <span className="text-xl font-semibold text-foreground">
-                      {formatPrice(calculateTotal())}
+                      {formatPrice(quotePricing.total)}
                     </span>
                   </div>
                 </div>
@@ -807,8 +851,10 @@ export function QuoteGenerator({
                 </p>
               </div>
               <div className="space-y-2">
-                {volumeDiscounts.map((discount) => {
-                  const isActive = totalQuantity >= discount.min && totalQuantity <= discount.max
+                {VOLUME_DISCOUNTS.map((discount) => {
+                  const isActive =
+                    totalQuantity >= discount.min &&
+                    totalQuantity <= discount.max;
 
                   return (
                     <div
@@ -819,10 +865,12 @@ export function QuoteGenerator({
                           : "text-muted-foreground"
                       }`}
                     >
-                      <span>{formatVolumeRange(discount.min, discount.max)}</span>
+                      <span>
+                        {formatVolumeRange(discount.min, discount.max)}
+                      </span>
                       <span className="font-black">{discount.discount}%</span>
                     </div>
-                  )
+                  );
                 })}
               </div>
             </div>
@@ -853,8 +901,7 @@ export function QuoteGenerator({
             </Button>
           </CardContent>
         </Card>
-
       </div>
     </div>
-  )
+  );
 }

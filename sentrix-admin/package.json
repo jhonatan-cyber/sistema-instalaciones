@@ -84,6 +84,7 @@
     "@radix-ui/react-toggle": "1.1.10",
     "@radix-ui/react-toggle-group": "1.1.11",
     "@radix-ui/react-tooltip": "1.2.8",
+    "@sentrix/ui": "file:../packages/ui",
     "@tanstack/react-query": "^5.90.20",
     "bcryptjs": "^3.0.3",
     "browser-image-compression": "^2.0.2",
@@ -187,5 +188,7 @@
     "ws@>=8.0.0 <8.21.0": "^8.21.0",
     "ws@>=7.0.0 <7.5.11": "^7.5.11"
   },
-  "workspaces": ["."]
+  "workspaces": [
+    "."
+  ]
 }

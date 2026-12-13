@@ -1,10 +1,6 @@
 {
   "compilerOptions": {
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "target": "ES2022",
     "skipLibCheck": true,
@@ -26,9 +22,14 @@
       }
     ],
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/*": ["./*"],
+      "react": ["./node_modules/@types/react/index.d.ts"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "@radix-ui/react-checkbox": ["./node_modules/@radix-ui/react-checkbox"],
+      "@radix-ui/react-label": ["./node_modules/@radix-ui/react-label"],
+      "@radix-ui/react-toast": ["./node_modules/@radix-ui/react-toast"],
+      "@radix-ui/react-tooltip": ["./node_modules/@radix-ui/react-tooltip"],
+      "clsx": ["./node_modules/clsx"]
     }
   },
   "include": [
@@ -38,7 +39,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }
