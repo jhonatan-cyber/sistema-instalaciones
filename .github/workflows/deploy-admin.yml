@@ -38,8 +38,8 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgresql://somme:somme@localhost:5432/somme_e2e?schema=public
-      E2E_DATABASE_URL: postgresql://somme:somme@localhost:5432/somme_e2e?schema=public
+      DATABASE_URL: postgresql://somme:somme@localhost:5432/somme_e2e
+      E2E_DATABASE_URL: postgresql://somme:somme@localhost:5432/somme_e2e
       NEXT_PUBLIC_APP_URL: https://somme.test
       NEXT_PUBLIC_API_URL: https://somme.test
       CAPACITOR_SERVER_URL: https://somme.test
@@ -117,6 +117,17 @@ jobs:
         env:
           NODE_ENV: development
         run: bun run test:e2e:business
+
+      - name: Upload Playwright diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-playwright-diagnostics
+          path: |
+            sentrix-admin/test-results/
+            sentrix-admin/playwright-report.html
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build application
         run: bun run build
